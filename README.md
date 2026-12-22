@@ -23,12 +23,31 @@ The browser tests need `npx playwright install chromium webkit` once. To use a C
 
 ## Publishing
 
-1. **Choose the final web address first.** Browser data belongs to the exact address, so moving later leaves every child with an empty app. Do not use `name.github.io/project`: all projects of that account would share one storage area. A domain or subdomain of its own is right.
-2. Fill in `site.config.ts` (imprint and privacy page). The build warns while they are empty. What has to be there is for the owner to decide.
-3. Run `npm run build` and upload `dist/` to any static host with HTTPS. Without HTTPS the app does not work offline.
-4. Paths are relative, so any folder works. If the host needs an absolute path, build with `LERNPFAD_BASE=/some/path/`.
-5. The content security policy is in the page as a meta tag. If the host allows headers, send the same policy (`CSP` in `vite.config.ts`) as a header and add `frame-ancestors 'none'`, which only works there.
-6. Let `index.html` and `sw.js` be revalidated on each visit (`Cache-Control: no-cache`). Files in `assets/` have a hash in their name and can be cached for good.
+Cloudflare builds and publishes every merge into `main` as static files. GitHub needs no secrets for that. `wrangler.jsonc` holds the settings of the site, `vite.config.ts` the response headers.
+
+**The site has no address yet, on purpose.** The test addresses that Cloudflare offers are switched off, because browser data belongs to the exact address: a child who starts on a test address begins again with an empty app on the final one. To try the site with its real headers, run `npm run build && npm run serve` and open http://localhost:4173.
+
+**Setting up Cloudflare once**
+
+1. Under Workers & Pages, import this repository with the name `lernpfad`, the build command `npm run build` and the deploy command `npx wrangler deploy`. Switch off builds for other branches, because each would get a public address.
+2. Add the build variables `LERNPFAD_OWNER` (name and postal address in one line) and `LERNPFAD_EMAIL`. They fill the imprint. This repository is public, so they must never be committed. A change shows up with the next build.
+3. Add the domain to the same account and set it up so that the site keeps its promises:
+
+   | Setting | Value | Why |
+   |---|---|---|
+   | Web Analytics | off | no tracking |
+   | Network Error Logging | off | browsers would report to another address |
+   | Bot Fight Mode | off | it sets a cookie |
+   | Always Use HTTPS | on | `http://` is another address with its own data, and cannot work offline |
+   | Browser Cache TTL | Respect Existing Headers | the default of 4 hours delays updates |
+
+**Going live** is a pull request of its own:
+
+1. Fill in the privacy page in `site.config.ts`, and let the build fail instead of warn while a page is empty.
+2. Add the final address to `wrangler.jsonc`: `"routes": [{ "pattern": "example.org", "custom_domain": true }]`.
+3. After the merge, check that the live site sends no `NEL`, `Report-To` or `Set-Cookie` header and asks no other server, before anyone gets the address.
+
+**Another host** works too: upload `dist/` to any static host with HTTPS. Paths are relative, so any folder works. If the host needs an absolute path, build with `LERNPFAD_BASE=/some/path/`. If it does not read `dist/_headers`, set the same headers there. Do not use `name.github.io/project`: all projects of that account would share one storage area.
 
 After an update, open pages show "Neue Version verfügbar" with a button. They never reload by themselves.
 
