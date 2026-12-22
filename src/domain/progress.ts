@@ -128,5 +128,11 @@ export const isTest = (g: Goal): boolean =>
 export const isOver = (g: Goal, today: Day): boolean =>
   g.doneAt !== undefined || (isTest(g) && g.date !== null && g.date < today);
 
+/** Goals the child is asked to work on: those of a subject that was put away rest, but their records still count. */
+export function activeGoals(d: Pick<ProfileData, 'goals' | 'subjects'>): Goal[] {
+  const archived = new Set(d.subjects.filter((s) => s.archived).map((s) => s.id));
+  return d.goals.filter((g) => !archived.has(g.subjectId));
+}
+
 /** Faces make sense where a child learns something, not for homework or a daily routine. */
 export const hasFaces = (g: Goal): boolean => g.repeat !== 'daily' && g.type !== 'homework';

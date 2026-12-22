@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
-import { flatSteps } from '../../domain/progress.ts';
+import { activeGoals, flatSteps } from '../../domain/progress.ts';
 import type { Goal, ID } from '../../domain/types.ts';
 import { nextStepId, stepAccess, type StepAccess } from '../../domain/unlock.ts';
 import { groupOf } from '../../ui/Goals/Goals.tsx';
@@ -25,7 +25,9 @@ export function useSelection(): JourneySelection {
   const { data, progress, ctx } = useApp();
   const [picked, setPicked] = useState(NONE);
   const select = (patch: Partial<Selection>) => setPicked((old) => ({ ...old, ...patch }));
-  const goals = data.goals.filter((g) => !picked.subjectId || g.subjectId === picked.subjectId);
+  const goals = activeGoals(data).filter(
+    (g) => !picked.subjectId || g.subjectId === picked.subjectId,
+  );
   const goal =
     goals.find((g) => g.id === picked.goalId) ??
     goals.find((g) => groupOf(g, progress, ctx.today) === 'main') ??
