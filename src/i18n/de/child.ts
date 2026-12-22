@@ -286,8 +286,8 @@ export const child = {
   },
   today: {
     planTitle: 'Heute',
-    intro: (c: number, min: number) =>
-      `${count(c, 'kleine Aufgabe', 'kleine Aufgaben')}, ca. ${min} Min. Tauschen erlaubt.`,
+    intro: (c: number, started: boolean, min: number) =>
+      `${started ? `noch ${count(c, 'Aufgabe', 'Aufgaben')}` : count(c, 'kleine Aufgabe', 'kleine Aufgaben')}, ca. ${min} Min.`,
     doneTitle: 'Fertig für heute!',
     doneText: 'Mehr ist heute nicht nötig.',
     offTitle: 'Heute frei',
@@ -296,9 +296,9 @@ export const child = {
     routineText: 'Tippe auf deine Routine und hake ab.',
     emptyTitle: 'Heute frei',
     emptyText: 'Gerade ist nichts offen.',
-    way: 'Weg zum nächsten Test',
-    wayLabel: (a: number, b: number) => `${a} von ${b} Aufgaben für die nächsten Tests erledigt`,
-    nextTest: (title: string, when: string) => `${title}, ${when}`,
+    done: 'Geschafft',
+    doneLabel: (x: string) => `Geschafft: ${x}`,
+    later: 'Später',
     swap: 'Tauschen',
     swapLabel: (x: string) => `Aufgabe tauschen: ${x}`,
     noSwap: 'Gerade gibt es keine andere Aufgabe.',

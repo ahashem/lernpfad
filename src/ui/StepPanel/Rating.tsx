@@ -12,7 +12,15 @@ import s from './StepPanel.module.css';
 const LEVELS: readonly Level[] = [4, 3, 2, 1];
 
 /** The four faces. The best one asks for a short proof first. */
-export function Rating({ goalId, stepId }: { goalId: ID; stepId: ID }) {
+export function Rating({
+  goalId,
+  stepId,
+  onRated,
+}: {
+  goalId: ID;
+  stepId: ID;
+  onRated?: () => void;
+}) {
   const { data, progress, ctx, run } = useApp();
   const [asking, setAsking] = useState(false);
   const level = levelOf(progress, goalId, stepId);
@@ -22,9 +30,10 @@ export function Rating({ goalId, stepId }: { goalId: ID; stepId: ID }) {
       addRating(data.profile.id, ctx, { goalId, stepId }, { level: to, proof }),
       level && to > level ? t.step.better(t.level[level], t.level[to]) : undefined,
     );
+    onRated?.();
   };
   const pick = (to: Level) => {
-    if (to === level) return;
+    if (to === level) return onRated?.();
     if (to === 4) setAsking(true);
     else rate(to, false);
   };
