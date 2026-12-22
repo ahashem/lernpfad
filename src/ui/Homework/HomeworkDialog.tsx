@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../../app/context.ts';
+import { attempt } from '../../app/feedback.ts';
 import { makeHomework, saveGoal } from '../../db/goals.ts';
 import { addDays } from '../../domain/dates.ts';
 import type { ID } from '../../domain/types.ts';
@@ -15,7 +16,7 @@ export function HomeworkDialog({
   subjectId: ID | null;
   onClose: (goalId?: ID) => void;
 }) {
-  const { data, ctx, attempt } = useApp();
+  const { data, ctx } = useApp();
   const subjects = data.subjects.filter((x) => !x.archived),
     tomorrow = addDays(ctx.today, 1);
   const [subject, setSubject] = useState(subjectId ?? subjects[0]?.id ?? ''),
@@ -30,12 +31,11 @@ export function HomeworkDialog({
       return;
     }
     const goal = makeHomework(data.profile.id, target, text.trim(), due || tomorrow);
-    await attempt(saveGoal(goal));
-    onClose(goal.id);
+    if (await attempt(saveGoal(goal))) onClose(goal.id);
   };
   return (
     <Dialog title={t.homework.title} onClose={() => onClose()}>
-      <form className={shared.stack} onSubmit={(e) => void submit(e)}>
+      <form className={shared.stack} onSubmit={(e) => void attempt(submit(e))}>
         <label className={shared.field}>
           {t.homework.what}
           <input

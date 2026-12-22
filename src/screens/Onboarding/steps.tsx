@@ -34,7 +34,7 @@ export function ChildStep({ draft, set }: Props) {
         <span className={shared.help}>{t.start.nicknameHint}</span>
       </label>
       <label className={shared.field}>
-        {t.start.grade}
+        {t.start.gradeField}
         <select
           value={grade}
           onChange={(e) => {
@@ -45,7 +45,7 @@ export function ChildStep({ draft, set }: Props) {
         >
           {GRADES.map((g) => (
             <option key={g} value={g}>
-              {t.grade(g)}
+              {t.gradeName(g)}
             </option>
           ))}
         </select>

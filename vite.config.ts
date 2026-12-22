@@ -31,7 +31,8 @@ const legalWarning = (): Plugin => ({
 export default defineConfig({
   // './' works in any folder. Set LERNPFAD_BASE=/some/path/ if a host needs an absolute one.
   base: process.env.LERNPFAD_BASE ?? './',
-  build: { assetsInlineLimit: 0, target: 'es2022' },
+  // One file for all: the budget is 200 KB gzipped, `npm run size` checks it.
+  build: { assetsInlineLimit: 0, target: 'es2022', chunkSizeWarningLimit: 700 },
   plugins: [
     react(),
     csp(),

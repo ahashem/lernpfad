@@ -17,11 +17,8 @@ export interface AppState {
   /** Students who edit their own goals get neutral wording. */
   neutral: boolean;
   subject: (id: ID) => Subject | undefined;
-  toast: (text: string) => void;
   /** Runs a child's action and shows its one celebration. */
-  run: (action: Promise<Celebration | null>) => Promise<void>;
-  /** Runs any other change; failures become a toast. */
-  attempt: <T>(action: Promise<T>) => Promise<T | undefined>;
+  run: (action: Promise<Celebration | null>) => Promise<boolean>;
   switchTo: (id: ID | null) => void;
   calendar: {
     missing: boolean;

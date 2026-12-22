@@ -14,7 +14,7 @@ export const legacyTaskId = (text: string) => 'k' + hash(text);
 
 const text = z.string().max(LIMITS.text);
 const opt = text.nullish();
-const flag = z.unknown().transform(Boolean);
+const flag = z.unknown().optional().transform(Boolean);
 const key = z.string().min(1).max(200);
 const oldStep = z.object({
   id: key,
@@ -58,7 +58,7 @@ const oldProg = z.object({
   lvl: level,
   first: level,
   at: z.number().finite().nonnegative().nullish(),
-  proof: z.unknown(),
+  proof: z.unknown().optional(),
 });
 const oldFile = z.object({
   goals: z.record(z.string().max(200), oldGoal),
@@ -68,10 +68,10 @@ const oldFile = z.object({
       days: z.array(z.unknown()).max(5000).nullish(),
       badges: z.array(z.unknown()).max(500).nullish(),
       open: z.record(z.string(), z.array(z.string())).nullish(),
-      wg: z.unknown(),
-      skin: z.unknown(),
+      wg: z.unknown().optional(),
+      skin: z.unknown().optional(),
     })
-    .default({ wg: null, skin: null }),
+    .default({}),
   res: z
     .record(
       z.string().max(200),

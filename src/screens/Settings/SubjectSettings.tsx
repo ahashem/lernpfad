@@ -3,6 +3,7 @@ import IconArrowUp from '@tabler/icons-react/icons/IconArrowUp';
 import IconTrash from '@tabler/icons-react/icons/IconTrash';
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
+import { attempt } from '../../app/feedback.ts';
 import { SUGGESTIONS, type SubjectKey } from '../../config/subjects.ts';
 import { makeSubject, moveSubject, saveSubject } from '../../db/subjects.ts';
 import { SWATCHES, type Subject } from '../../domain/types.ts';
@@ -13,7 +14,7 @@ import shared from '../../ui/shared.module.css';
 import s from './Settings.module.css';
 
 function SubjectRow({ subject, first, last }: { subject: Subject; first: boolean; last: boolean }) {
-  const { data, attempt } = useApp();
+  const { data } = useApp();
   const [book, setBook] = useState('');
   const save = (patch: Partial<Subject>) => void attempt(saveSubject({ ...subject, ...patch }));
   const move = (by: -1 | 1) => void attempt(moveSubject(data.profile.id, subject.id, by));
@@ -131,7 +132,7 @@ function SubjectRow({ subject, first, last }: { subject: Subject; first: boolean
 }
 
 export function SubjectSettings() {
-  const { data, attempt } = useApp();
+  const { data } = useApp();
   const [own, setOwn] = useState('');
   const { profile, subjects } = data,
     active = subjects.filter((x) => !x.archived),

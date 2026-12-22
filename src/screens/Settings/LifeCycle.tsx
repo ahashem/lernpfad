@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
+import { attempt, toast } from '../../app/feedback.ts';
 import { MAX_GRADE } from '../../config/stages.ts';
 import { deleteProfile, openGoals, startSchoolYear } from '../../db/profiles.ts';
 import { stageValues, type StageValues } from '../../domain/newProfile.ts';
@@ -8,7 +9,7 @@ import shared from '../../ui/shared.module.css';
 
 /** Shows what a new school year would change. Nothing happens until it is confirmed. */
 export function SchoolYear() {
-  const { data, ctx, attempt, toast } = useApp();
+  const { data, ctx } = useApp();
   const [open, setOpen] = useState(false),
     [useStage, setUseStage] = useState(true);
   const { profile } = data,
@@ -31,7 +32,7 @@ export function SchoolYear() {
       <li key={key}>{c(label, show[key](profile[key]), show[key](next[key]))}</li>
     );
   const start = async () => {
-    await attempt(startSchoolYear(profile.id, grade, useStage));
+    if (!(await attempt(startSchoolYear(profile.id, grade, useStage)))) return;
     setOpen(false);
     toast(t.settings.yearDone);
   };
@@ -47,7 +48,7 @@ export function SchoolYear() {
           <h3>{t.settings.yearPreview}</h3>
           <ul>
             <li>
-              {t.grade(now)} → {t.grade(grade)}
+              {t.gradeName(now)} → {t.gradeName(grade)}
             </li>
             <li>{t.settings.yearGoals(openGoals(data, ctx.today).length)}</li>
             {useStage && [
@@ -72,7 +73,7 @@ export function SchoolYear() {
             <button type="button" className={shared.btn} onClick={() => setOpen(false)}>
               {t.common.cancel}
             </button>
-            <button type="button" className={shared.primary} onClick={() => void start()}>
+            <button type="button" className={shared.primary} onClick={() => void attempt(start())}>
               {t.settings.yearConfirm}
             </button>
           </div>
@@ -83,15 +84,19 @@ export function SchoolYear() {
 }
 
 export function DeleteProfile() {
-  const { data, attempt, switchTo } = useApp();
+  const { data, switchTo } = useApp();
   const [typed, setTyped] = useState('');
   const { nickname, id } = data.profile;
+  const remove = async () => {
+    await deleteProfile(id);
+    switchTo(null);
+  };
   return (
     <form
       className={shared.stack}
       onSubmit={(e) => {
         e.preventDefault();
-        if (typed.trim() === nickname) void attempt(deleteProfile(id)).then(() => switchTo(null));
+        if (typed.trim() === nickname) void attempt(remove());
       }}
     >
       <p>{t.settings.deleteText(nickname)}</p>

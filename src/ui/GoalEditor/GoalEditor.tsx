@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../../app/context.ts';
+import { attempt } from '../../app/feedback.ts';
 import { templateSections } from '../../config/templates.ts';
 import { defaultTitle, makeGoal, saveGoal } from '../../db/goals.ts';
 import { newId } from '../../db/newId.ts';
@@ -24,7 +25,7 @@ export function GoalEditor({
   subjectId: ID | null;
   onClose: (saved?: ID) => void;
 }) {
-  const { data, stage, attempt, subject } = useApp();
+  const { data, stage, subject } = useApp();
   const [draft, setDraft] = useState<Goal>(
     () =>
       goal ?? {
@@ -63,8 +64,7 @@ export function GoalEditor({
       setError(t.editor.tooBig);
       return;
     }
-    await attempt(saveGoal(next));
-    onClose(next.id);
+    if (await attempt(saveGoal(next))) onClose(next.id);
   };
 
   return (
@@ -73,7 +73,7 @@ export function GoalEditor({
       onClose={() => onClose()}
       dismissable={false}
     >
-      <form className={shared.stack} onSubmit={(e) => void submit(e)}>
+      <form className={shared.stack} onSubmit={(e) => void attempt(submit(e))}>
         <GoalFields draft={draft} set={set} />
         <MoreFields draft={draft} set={set} />
 

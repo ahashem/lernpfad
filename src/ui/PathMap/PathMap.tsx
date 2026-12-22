@@ -1,6 +1,6 @@
 import IconCheck from '@tabler/icons-react/icons/IconCheck';
 import IconLock from '@tabler/icons-react/icons/IconLock';
-import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { fromDay } from '../../domain/dates.ts';
 import { layoutPath } from '../../domain/pathmap.ts';
 import {
@@ -67,11 +67,10 @@ export function Stop(stop: StopProps) {
       data-next={next || undefined}
       data-mock={mock || undefined}
       aria-current={selected ? 'step' : undefined}
-      aria-label={t.map.stop(index, label, stateText(stop))}
       onClick={stop.onSelect}
       data-focus-key={stop.focusKey}
     >
-      <span className={s.circle}>
+      <span className={s.circle} aria-hidden="true">
         <StopIcon {...stop} />
         {look === 'open' && total > 0 && (
           <span className={s.pill} data-full={done === total || undefined}>
@@ -79,7 +78,9 @@ export function Stop(stop: StopProps) {
           </span>
         )}
       </span>
+      <span className="sr-only">{index}. </span>
       <span className={s.label}>{label}</span>
+      <span className="sr-only">{stateText(stop).map((x) => `, ${x}`)}</span>
     </button>
   );
 }
@@ -110,16 +111,7 @@ interface Props {
   onSelect: (stepId: ID) => void;
 }
 
-export const PathMap = memo(function PathMap({
-  goal,
-  color,
-  progress,
-  access,
-  today,
-  selected,
-  rowH,
-  onSelect,
-}: Props) {
+export function PathMap({ goal, color, progress, access, today, selected, rowH, onSelect }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -130,11 +122,8 @@ export const PathMap = memo(function PathMap({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const steps = useMemo(() => flatSteps(goal), [goal]);
-  const layout = useMemo(
-    () => layoutPath(width || 800, steps.length, rowH),
-    [width, steps.length, rowH],
-  );
+  const steps = flatSteps(goal);
+  const layout = layoutPath(width || 800, steps.length, rowH);
   const next = nextStepId(goal, progress, access, today);
   const { pos, segments, height, labelW } = layout;
   const stepDone = steps.map(({ step }) =>
@@ -244,4 +233,4 @@ export const PathMap = memo(function PathMap({
       )}
     </div>
   );
-});
+}

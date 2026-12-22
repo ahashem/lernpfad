@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { newId } from '../../db/newId.ts';
 import { mergeChecklist, parseChecklist, sectionsToText } from '../../domain/checklist.ts';
 import type { Book, Section } from '../../domain/types.ts';
@@ -16,10 +16,7 @@ export function PasteEditor({
   onApply: (s: Section[]) => void;
 }) {
   const [text, setText] = useState(() => sectionsToText(sections));
-  const merge = useMemo(
-    () => mergeChecklist(sections, parseChecklist(text, books, newId)),
-    [text, sections, books],
-  );
+  const merge = mergeChecklist(sections, parseChecklist(text, books, newId));
   return (
     <div className={shared.stack}>
       <p className={shared.help}>{t.editor.pasteHelp}</p>

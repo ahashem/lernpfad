@@ -1,4 +1,5 @@
 import { useApp } from '../../app/context.ts';
+import { attempt } from '../../app/feedback.ts';
 import { openSection } from '../../db/actions.ts';
 import { fromDay } from '../../domain/dates.ts';
 import type { FlatStep } from '../../domain/progress.ts';
@@ -18,7 +19,7 @@ export function ClosedStep({
   flat: FlatStep;
   look: Exclude<StepAccess, 'open'>;
 }) {
-  const { data, ctx, attempt } = useApp();
+  const { data, ctx } = useApp();
   const why = () => {
     if (look === 'notyet') return t.map.notyetText;
     if (goal.startsOn && goal.startsOn > ctx.today)

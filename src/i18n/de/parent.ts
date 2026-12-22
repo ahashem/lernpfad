@@ -67,7 +67,7 @@ export const parent = {
     nicknameHint: 'Bitte keinen vollen Namen.',
     emoji: 'Bild',
     emojiOption: (i: number) => `Bild ${i}`,
-    grade: 'Klasse',
+    gradeField: 'Klasse',
     school: 'Ferien und Noten',
     region: 'Bundesland',
     regionHint: 'Nur für die Ferien. Du kannst das auslassen.',

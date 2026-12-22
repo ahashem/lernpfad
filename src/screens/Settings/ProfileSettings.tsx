@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
+import { attempt } from '../../app/feedback.ts';
 import { SCALES } from '../../config/scales.ts';
 import { STAGE_IDS } from '../../config/stages.ts';
 import { updateProfile } from '../../db/profiles.ts';
@@ -70,7 +71,7 @@ function Text({
 const numbers = <T extends number>(...list: T[]) => list.map((n) => [n, String(n)] as const);
 
 export function ProfileSettings() {
-  const { data, stage, attempt } = useApp();
+  const { data, stage } = useApp();
   const { profile } = data;
   const save = (patch: Partial<Profile>) => void attempt(updateProfile(profile.id, patch));
   const override = (patch: StageOverrides) =>

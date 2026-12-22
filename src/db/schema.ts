@@ -2,6 +2,9 @@ import { z } from 'zod';
 import { isDay } from '../domain/dates.ts';
 import { SWATCHES, type Goal, type ProfileData } from '../domain/types.ts';
 
+// Zod would otherwise try to compile code at runtime, which the page's security policy forbids.
+z.config({ jitless: true });
+
 /** Imported files are untrusted: everything is checked and capped here, unknown fields are dropped. */
 export const LIMITS = {
   pathBytes: 1_000_000,
@@ -261,4 +264,5 @@ type Same =
       ? true
       : false
     : false;
+/** @public Checked by the compiler only. */
 export const goalSchemaMatches: Same = true;

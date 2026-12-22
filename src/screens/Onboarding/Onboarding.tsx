@@ -1,6 +1,8 @@
+import { RestoreDialog } from '../../ui/Files/RestoreDialog.tsx';
 import IconArchive from '@tabler/icons-react/icons/IconArchive';
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
+import { attempt } from '../../app/feedback.ts';
 import { SUGGESTIONS } from '../../config/subjects.ts';
 import { createProfile } from '../../db/profiles.ts';
 import type { ID } from '../../domain/types.ts';
@@ -11,9 +13,6 @@ import { chosenSubjects, startDraft, type Draft } from './draft.ts';
 import s from './Onboarding.module.css';
 import { ChildStep, GoalStep, SchoolStep, SubjectsStep } from './steps.tsx';
 
-const RestoreDialog = lazy(() =>
-  import('../../ui/Files/RestoreDialog.tsx').then((m) => ({ default: m.RestoreDialog })),
-);
 const STEPS = [ChildStep, SchoolStep, SubjectsStep, GoalStep];
 
 function problemOf(step: number, draft: Draft): string {
@@ -55,8 +54,7 @@ function NewChild({ onCreated, onLeave }: { onCreated: (id: ID) => void; onLeave
     setBusy(true);
     try {
       onCreated(await save(draft, withGoal));
-    } catch {
-      setError(t.app.error);
+    } finally {
       setBusy(false);
     }
   };
@@ -64,7 +62,7 @@ function NewChild({ onCreated, onLeave }: { onCreated: (id: ID) => void; onLeave
     const problem = problemOf(step, draft);
     setError(problem);
     if (problem) return;
-    if (last) void finish(true);
+    if (last) void attempt(finish(true));
     else setStep(step + 1);
   };
   const back = () => {
@@ -96,7 +94,7 @@ function NewChild({ onCreated, onLeave }: { onCreated: (id: ID) => void; onLeave
             type="button"
             className={shared.btn}
             disabled={busy}
-            onClick={() => void finish(false)}
+            onClick={() => void attempt(finish(false))}
           >
             {t.common.later}
           </button>
@@ -170,15 +168,13 @@ export function Onboarding({
         />
       )}
       {restoring && (
-        <Suspense fallback={null}>
-          <RestoreDialog
-            onClose={() => setRestoring(false)}
-            onDone={(ids) => {
-              setRestoring(false);
-              if (ids[0]) onRestored(ids[0]);
-            }}
-          />
-        </Suspense>
+        <RestoreDialog
+          onClose={() => setRestoring(false)}
+          onDone={(ids) => {
+            setRestoring(false);
+            if (ids[0]) onRestored(ids[0]);
+          }}
+        />
       )}
     </main>
   );

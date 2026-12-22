@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp } from '../../app/context.ts';
+import { attempt } from '../../app/feedback.ts';
 import { resetStep } from '../../db/actions.ts';
 import type { ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -8,7 +8,6 @@ import shared from '../shared.module.css';
 import s from './StepPanel.module.css';
 
 export function ResetStep({ goalId, stepId }: { goalId: ID; stepId: ID }) {
-  const { attempt } = useApp();
   const [asking, setAsking] = useState(false);
   return (
     <>

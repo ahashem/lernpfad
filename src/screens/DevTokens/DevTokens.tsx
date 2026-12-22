@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useState, type CSSProperties } from 'react';
 import { SWATCHES, type Level } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import tokens from '../../styles/tokens.css?raw';
@@ -36,6 +36,9 @@ const STOPS = [
 /** Only in development: every token, stop state and face in both skins. */
 export function DevTokens() {
   const [skin, setSkin] = useState<'wald' | 'heft'>('wald');
+  useLayoutEffect(() => {
+    document.documentElement.dataset.skin = skin;
+  }, [skin]);
   return (
     <main className={s.page}>
       <h1>

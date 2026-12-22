@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
+import { attempt, toast } from '../../app/feedback.ts';
 import { saveGoal } from '../../db/goals.ts';
 import { goalFromPath, readPath } from '../../db/pathfile.ts';
 import type { PathGoal } from '../../db/schema.ts';
@@ -10,7 +11,7 @@ import shared from '../shared.module.css';
 import { FilePick } from './FilePick.tsx';
 
 export function ImportPathDialog({ onClose }: { onClose: () => void }) {
-  const { data, attempt, toast } = useApp();
+  const { data } = useApp();
   const subjects = data.subjects.filter((x) => !x.archived);
   const [path, setPath] = useState<PathGoal | null>(null),
     [subject, setSubject] = useState<ID>(subjects[0]?.id ?? ''),
@@ -25,7 +26,8 @@ export function ImportPathDialog({ onClose }: { onClose: () => void }) {
     );
   };
   const apply = async () => {
-    await attempt(saveGoal(goalFromPath(path!, data.profile.id, subject, date || null)));
+    const goal = goalFromPath(path!, data.profile.id, subject, date || null);
+    if (!(await attempt(saveGoal(goal)))) return;
     toast(t.importPath.done);
     onClose();
   };
@@ -76,7 +78,7 @@ export function ImportPathDialog({ onClose }: { onClose: () => void }) {
               type="button"
               className={shared.primary}
               disabled={!subject}
-              onClick={() => void apply()}
+              onClick={() => void attempt(apply())}
             >
               {t.importPath.confirm}
             </button>

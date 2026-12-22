@@ -1,4 +1,9 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { BadgesDialog } from '../../ui/Badges/BadgesDialog.tsx';
+import { GoalEditor } from '../../ui/GoalEditor/GoalEditor.tsx';
+import { HomeworkDialog } from '../../ui/Homework/HomeworkDialog.tsx';
+import { LookBackDialog } from '../../ui/LookBack/LookBackDialog.tsx';
+import { SwitcherDialog } from '../../ui/Switcher/SwitcherDialog.tsx';
+import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { useMedia } from '../../app/hooks.ts';
 import type { Goal, ID } from '../../domain/types.ts';
@@ -15,23 +20,7 @@ import { SubjectRail } from '../../ui/SubjectRail/SubjectRail.tsx';
 import { TodayCard } from '../../ui/TodayCard/TodayCard.tsx';
 import { WordArt } from '../../ui/WordArt/WordArt.tsx';
 import s from './Journey.module.css';
-import { useSelection } from './useSelection.ts';
-
-const BadgesDialog = lazy(() =>
-  import('../../ui/Badges/BadgesDialog.tsx').then((m) => ({ default: m.BadgesDialog })),
-);
-const GoalEditor = lazy(() =>
-  import('../../ui/GoalEditor/GoalEditor.tsx').then((m) => ({ default: m.GoalEditor })),
-);
-const HomeworkDialog = lazy(() =>
-  import('../../ui/Homework/HomeworkDialog.tsx').then((m) => ({ default: m.HomeworkDialog })),
-);
-const LookBackDialog = lazy(() =>
-  import('../../ui/LookBack/LookBackDialog.tsx').then((m) => ({ default: m.LookBackDialog })),
-);
-const SwitcherDialog = lazy(() =>
-  import('../../ui/Switcher/SwitcherDialog.tsx').then((m) => ({ default: m.SwitcherDialog })),
-);
+import { useSelection, type JourneySelection } from './useSelection.ts';
 
 type Open = 'badges' | 'new' | 'edit' | 'homework' | 'lookback' | 'switch' | null;
 
@@ -44,7 +33,7 @@ interface DialogProps {
 }
 function Dialogs({ open, goal, subjectId, onClose, onSaved }: DialogProps) {
   return (
-    <Suspense fallback={null}>
+    <>
       {open === 'badges' && <BadgesDialog onClose={onClose} />}
       {open === 'switch' && <SwitcherDialog onClose={onClose} />}
       {open === 'homework' && <HomeworkDialog subjectId={subjectId} onClose={onSaved} />}
@@ -53,13 +42,42 @@ function Dialogs({ open, goal, subjectId, onClose, onSaved }: DialogProps) {
         <GoalEditor goal={goal} subjectId={subjectId} onClose={onSaved} />
       )}
       {open === 'lookback' && goal && <LookBackDialog goal={goal} onClose={onClose} />}
-    </Suspense>
+    </>
+  );
+}
+
+function GoalView({
+  selection: { goal, step, access },
+  onPick,
+  onOpen,
+}: {
+  selection: JourneySelection;
+  onPick: (stepId: ID) => void;
+  onOpen: (dialog: Open) => void;
+}) {
+  const { progress, stage, ctx, subject } = useApp();
+  if (!goal) return <EmptyGoals onAdd={() => onOpen('new')} />;
+  return (
+    <>
+      <GoalBanner goal={goal} onEdit={() => onOpen('edit')} onLookBack={() => onOpen('lookback')} />
+      <PathMap
+        goal={goal}
+        color={subject(goal.subjectId)?.color}
+        progress={progress}
+        access={access}
+        today={ctx.today}
+        selected={step}
+        rowH={stage.rowH}
+        onSelect={onPick}
+      />
+    </>
   );
 }
 
 export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () => void }) {
-  const { data, progress, stage, ctx, subject, canEdit, parent } = useApp();
-  const { subjectId, goals, goal, step, access, select } = useSelection();
+  const { data, stage, canEdit, parent } = useApp();
+  const selection = useSelection(),
+    { subjectId, goals, goal, step, access, select } = selection;
   const [open, setOpen] = useState<Open>(null),
     [sheet, setSheet] = useState(false);
   const narrow = useMedia('(max-width: 999px)');
@@ -68,13 +86,10 @@ export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () =>
     select({ goalId, stepId, subjectId: null });
     if (narrow && stepId) setSheet(true);
   };
-  const pickStep = useCallback(
-    (stepId: ID) => {
-      select({ stepId });
-      setSheet(true);
-    },
-    [select],
-  );
+  const pickStep = (stepId: ID) => {
+    select({ stepId });
+    setSheet(true);
+  };
   const close = () => setOpen(null);
   const saved = (id?: ID) => {
     close();
@@ -115,27 +130,7 @@ export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () =>
                 onAdd={() => setOpen('new')}
               />
             )}
-            {goal ? (
-              <>
-                <GoalBanner
-                  goal={goal}
-                  onEdit={() => setOpen('edit')}
-                  onLookBack={() => setOpen('lookback')}
-                />
-                <PathMap
-                  goal={goal}
-                  color={subject(goal.subjectId)?.color}
-                  progress={progress}
-                  access={access}
-                  today={ctx.today}
-                  selected={step}
-                  rowH={stage.rowH}
-                  onSelect={pickStep}
-                />
-              </>
-            ) : (
-              <EmptyGoals onAdd={() => setOpen('new')} />
-            )}
+            <GoalView selection={selection} onPick={pickStep} onOpen={setOpen} />
           </div>
           {!narrow && (
             <aside className={`${shared.panel} ${s.detail}`} aria-label={t.step.panel}>

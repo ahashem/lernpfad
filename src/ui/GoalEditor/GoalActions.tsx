@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
+import { attempt } from '../../app/feedback.ts';
 import { fileSafe, saveFile } from '../../app/hooks.ts';
 import { deleteGoal, setGoalDone } from '../../db/goals.ts';
 import { exportPath } from '../../db/pathfile.ts';
@@ -19,10 +20,12 @@ export function GoalActions({
   subject: Subject;
   onClose: (saved?: ID) => void;
 }) {
-  const { data, neutral, attempt } = useApp();
+  const { data, neutral } = useApp();
   const [asking, setAsking] = useState(false);
   const share = () =>
-    void saveFile(`${fileSafe(goal.title)}.lernpfad.json`, exportPath(goal, subject, data.profile));
+    void attempt(
+      saveFile(`${fileSafe(goal.title)}.lernpfad.json`, exportPath(goal, subject, data.profile)),
+    );
   return (
     <>
       <section className={s.more}>

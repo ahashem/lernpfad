@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { attempt } from '../../app/feedback.ts';
 import { readBackup, restoreBackup, type RestoreChoice } from '../../db/backup.ts';
 import { useProfiles } from '../../db/index.ts';
 import { fromDay } from '../../domain/dates.ts';
@@ -30,11 +31,7 @@ export function RestoreDialog({
       setError(t.restore.needPick);
       return;
     }
-    try {
-      onDone(await restoreBackup(list!, (id) => (known.has(id) ? choices[id]! : 'add')));
-    } catch {
-      setError(t.fileError.broken);
-    }
+    onDone(await restoreBackup(list!, (id) => (known.has(id) ? choices[id]! : 'add')));
   };
   return (
     <Dialog title={t.restore.title} onClose={onClose}>
@@ -60,7 +57,7 @@ export function RestoreDialog({
                 <b>
                   {profile.emoji} {profile.nickname}
                 </b>
-                , {t.grade(grade)}, {t.restore.goals(goals.length)},{' '}
+                , {t.gradeName(grade)}, {t.restore.goals(goals.length)},{' '}
                 {last ? t.restore.lastDay(t.common.dateShort(fromDay(last))) : t.restore.noDay}
               </p>
               {known.has(profile.id) && (
@@ -97,7 +94,7 @@ export function RestoreDialog({
       )}
       {!!list?.length && (
         <div className={shared.end}>
-          <button type="button" className={shared.primary} onClick={() => void apply()}>
+          <button type="button" className={shared.primary} onClick={() => void attempt(apply())}>
             {t.restore.confirm}
           </button>
         </div>

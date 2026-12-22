@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../../app/context.ts';
+import { attempt, toast } from '../../app/feedback.ts';
 import { fileSafe, saveFile } from '../../app/hooks.ts';
 import { updateProfile } from '../../db/profiles.ts';
 import { exportBackup } from '../../db/backup.ts';
@@ -14,13 +15,13 @@ import { RestoreDialog } from '../../ui/Files/RestoreDialog.tsx';
 import shared from '../../ui/shared.module.css';
 
 export function StorageSettings() {
-  const { data, ctx, attempt, toast, switchTo } = useApp();
+  const { data, ctx, switchTo } = useApp();
   const kind = useStoreKind(),
     profiles = useProfiles() ?? [];
   const [persisted, setPersisted] = useState<boolean | null>(null),
     [restore, setRestore] = useState(false);
   useEffect(() => {
-    void isPersisted().then(setPersisted);
+    void attempt(isPersisted().then(setPersisted));
   }, []);
   const { profile } = data;
   const backup = async (list: readonly Profile[], name: string) => {
@@ -75,7 +76,7 @@ export function StorageSettings() {
           <button
             type="button"
             className={shared.btn}
-            onClick={() => void persist().then(setPersisted)}
+            onClick={() => void attempt(persist().then(setPersisted))}
           >
             {t.settings.askPersist}
           </button>

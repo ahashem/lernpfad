@@ -49,6 +49,7 @@
 }
 .xp span {
   display: block;
+  inline-size: calc(var(--part) * 100%);
   block-size: 100%;
   border-radius: var(--r-pill);
   background: var(--c-sun);

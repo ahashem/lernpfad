@@ -2,9 +2,10 @@ import IconLock from '@tabler/icons-react/icons/IconLock';
 import IconLockOpen from '@tabler/icons-react/icons/IconLockOpen';
 import IconMedal from '@tabler/icons-react/icons/IconMedal';
 import IconSettings from '@tabler/icons-react/icons/IconSettings';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { go } from '../../app/hooks.ts';
 import { useApp } from '../../app/context.ts';
+import { toast } from '../../app/feedback.ts';
 import { backupDue } from '../../domain/backupDue.ts';
 import { cupIndex, safeStepsBySubject } from '../../domain/badges.ts';
 import { daysThisWeek } from '../../domain/routine.ts';
@@ -15,7 +16,7 @@ import s from './Header.module.css';
 const HOLD_MS = 1500;
 
 function ParentButton({ dot }: { dot: boolean }) {
-  const { parent, setParent, toast } = useApp();
+  const { parent, setParent } = useApp();
   const [holding, setHolding] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null),
     opened = useRef(false);
@@ -79,8 +80,7 @@ function ParentButton({ dot }: { dot: boolean }) {
         }
       }}
       onClick={(e) => {
-        if (e.detail === 0 && !timer.current && e.nativeEvent.isTrusted === false)
-          setParent(!parent);
+        if (e.detail === 0) setParent(!parent); // assistive technology cannot hold a button
       }}
       onBlur={stop}
     >
@@ -123,7 +123,7 @@ export function Header({
           <strong>{t.rank[info.rank]}</strong>
           <small>{t.header.xp(xp, info.toNext, info.level + 1)}</small>
           <span className={s.xp} aria-hidden="true">
-            <span style={{ inlineSize: `${(info.into / XP_PER_LEVEL) * 100}%` }} />
+            <span style={{ '--part': info.into / XP_PER_LEVEL } as CSSProperties} />
           </span>
         </div>
       </div>
@@ -142,8 +142,7 @@ export function Header({
         aria-label={t.header.badgesLabel(data.earned.length + cups)}
       >
         <IconMedal size={22} aria-hidden />
-        <b>{data.earned.length + cups}</b>
-        <span className={s.label}>{t.header.badges}</span>
+        <b>{data.earned.length + cups}</b> <span className={s.label}>{t.header.badges}</span>
       </button>
       <button
         type="button"

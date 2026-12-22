@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../../app/context.ts';
+import { attempt } from '../../app/feedback.ts';
 import { newId } from '../../db/newId.ts';
 import { addFreeDays, removeFreeDays, updateProfile } from '../../db/profiles.ts';
 import { fromDay, isDay } from '../../domain/dates.ts';
@@ -7,7 +8,7 @@ import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 
 export function DaysSettings() {
-  const { data, calendar, attempt, ctx } = useApp();
+  const { data, calendar, ctx } = useApp();
   const { profile, freeDays } = data,
     short = (d: string) => t.common.dateShort(fromDay(d));
   const [from, setFrom] = useState(ctx.today),

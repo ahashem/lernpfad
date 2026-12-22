@@ -4,7 +4,6 @@ export const CUPS = [
   { id: 'gold', steps: 15 },
   { id: 'diamond', steps: 25 },
 ] as const;
-export type CupId = (typeof CUPS)[number]['id'];
 
 export const BADGES = [
   'first-rating',

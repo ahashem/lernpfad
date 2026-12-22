@@ -40,6 +40,7 @@ const isStorageFailure = (e: unknown): boolean => {
 export async function write<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   try {
     const result = await store.write(fn);
+    // eslint-disable-next-line no-restricted-syntax -- nothing is lost: without it the browser may only clear old data sooner
     void requestPersistence();
     return result;
   } catch (e) {
@@ -105,13 +106,12 @@ export function useLevels(): Record<ID, number> | undefined {
   const v = useStoreVersion();
   return useLiveQuery(
     () =>
+      // Read side by side: Dexie loses the transaction when a live query awaits one profile after another.
       store.read(async (tx) => {
-        const out: Record<ID, number> = {};
-        for (const p of await tx.all('profiles')) {
-          const d = await loadProfile(tx, p.id);
-          if (d) out[p.id] = levelInfo(xpOf(d)).level;
-        }
-        return out;
+        const all = await Promise.all((await tx.all('profiles')).map((p) => loadProfile(tx, p.id)));
+        return Object.fromEntries(
+          all.flatMap((d) => (d ? [[d.profile.id, levelInfo(xpOf(d)).level]] : [])),
+        );
       }),
     [v],
   );

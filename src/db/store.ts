@@ -121,7 +121,7 @@ export class DexieStore implements Store {
   readonly kind = 'indexeddb';
   private readonly tx: Tx;
   constructor(readonly db: LernpfadDb) {
-    const tb = <T extends TableName>(name: T) => db.table(name) as Table<Rows[T], Key>;
+    const tb = <T extends TableName>(name: T) => db.table<Rows[T], Key>(name);
     this.tx = {
       get: (table, key) => tb(table).get(key),
       all: (table) => tb(table).toArray(),
@@ -218,7 +218,7 @@ export class MemoryStore implements Store {
       this.onChange();
       return result;
     });
-    this.queue = run.catch(() => {});
+    this.queue = run.catch(() => undefined); // the caller gets the failure, the next write goes on
     return run;
   }
 }

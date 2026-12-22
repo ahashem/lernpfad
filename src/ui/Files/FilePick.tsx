@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { attempt } from '../../app/feedback.ts';
 import { FileError } from '../../db/schema.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
@@ -29,7 +30,7 @@ export function FilePick<T>({
           type="file"
           accept=".json,application/json"
           onChange={(e) => {
-            void pick(e.target.files?.[0]);
+            void attempt(pick(e.target.files?.[0]));
             e.target.value = '';
           }}
         />
