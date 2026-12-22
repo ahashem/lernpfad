@@ -54,6 +54,23 @@ export function TodayCard({
         <p className={shared.help}>
           {mood === 'plan' ? t.today.intro(items.length, minutes) : t.today[`${mood}Text`]}
         </p>
+      </div>
+      <div className={s.tasks}>
+        {items.length > 0 && (
+          <ol className={s.list}>
+            {items.map((r) => (
+              <TodayItem
+                key={taskKey(r.item.goalId, r.item.stepId, r.item.taskId)}
+                entry={r}
+                onShow={() => onShow(r.goal.id, r.item.stepId)}
+                onSwap={() => void attempt(swap(r))}
+              />
+            ))}
+          </ol>
+        )}
+        <Routines onShow={onShow} />
+      </div>
+      <div className={s.more}>
         <NextTest onShow={onShow} />
         <button type="button" className={shared.btn} onClick={onHomework}>
           <IconPlus size={20} aria-hidden />
@@ -71,21 +88,6 @@ export function TodayCard({
             {t.today.replan}
           </button>
         )}
-      </div>
-      <div className={s.right}>
-        {items.length > 0 && (
-          <ol className={s.list}>
-            {items.map((r) => (
-              <TodayItem
-                key={taskKey(r.item.goalId, r.item.stepId, r.item.taskId)}
-                entry={r}
-                onShow={() => onShow(r.goal.id, r.item.stepId)}
-                onSwap={() => void attempt(swap(r))}
-              />
-            ))}
-          </ol>
-        )}
-        <Routines onShow={onShow} />
       </div>
     </section>
   );
