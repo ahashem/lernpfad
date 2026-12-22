@@ -1,0 +1,45 @@
+import { t } from '../i18n/index.ts';
+import type { Profile, Skin, StageId } from '../domain/types.ts';
+
+export type CelebrationMode = 'full' | 'reduced' | 'toast';
+
+export interface Stage {
+  id: StageId;
+  grades: readonly [number, number];
+  skin: Skin;
+  bodyPx: 16 | 18 | 20;
+  header: 'art' | 'compact';
+  tasksPerDay: Profile['tasksPerDay'];
+  taskMinutes: number;
+  mockMinutes: number;
+  weekGoal: Profile['weekGoal'];
+  readAloud: boolean;
+  celebration: CelebrationMode;
+  editGate: Profile['editGate'];
+  scaleId: string;
+}
+
+/** The only place where a grade turns into behaviour. The wording per stage is in i18n (t.stage). */
+export const STAGES: Record<StageId, Stage> = {
+  S1: { id: 'S1', grades: [1, 2], skin: 'wald', bodyPx: 20, header: 'art', tasksPerDay: 1, taskMinutes: 5, mockMinutes: 20, weekGoal: 3, readAloud: true, celebration: 'full', editGate: 'hold', scaleId: 'none' },
+  S2: { id: 'S2', grades: [3, 4], skin: 'wald', bodyPx: 18, header: 'art', tasksPerDay: 2, taskMinutes: 8, mockMinutes: 30, weekGoal: 4, readAloud: true, celebration: 'full', editGate: 'hold', scaleId: 'de-1-6' },
+  S3: { id: 'S3', grades: [5, 6], skin: 'wald', bodyPx: 16, header: 'art', tasksPerDay: 3, taskMinutes: 10, mockMinutes: 45, weekGoal: 4, readAloud: false, celebration: 'full', editGate: 'hold', scaleId: 'de-1-6' },
+  S4: { id: 'S4', grades: [7, 10], skin: 'heft', bodyPx: 16, header: 'compact', tasksPerDay: 3, taskMinutes: 15, mockMinutes: 45, weekGoal: 4, readAloud: false, celebration: 'reduced', editGate: 'none', scaleId: 'de-1-6' },
+  S5: { id: 'S5', grades: [11, 13], skin: 'heft', bodyPx: 16, header: 'compact', tasksPerDay: 3, taskMinutes: 25, mockMinutes: 90, weekGoal: 5, readAloud: false, celebration: 'toast', editGate: 'none', scaleId: 'de-0-15' },
+};
+export const STAGE_IDS = Object.keys(STAGES) as StageId[];
+
+export const MIN_GRADE = 1;
+export const MAX_GRADE = 13;
+export const stageForGrade = (grade: number): StageId =>
+  STAGE_IDS.find((id) => grade <= STAGES[id].grades[1]) ?? 'S5';
+
+/** rowH: row height of the path map; large text needs more room for labels. */
+export type EffectiveStage = Stage & { examWord: string; rowH: number };
+/** Stage defaults with the parent's own values on top. */
+export function stageOf(profile: Pick<Profile, 'stage' | 'overrides'>): EffectiveStage {
+  const base = STAGES[profile.stage], o = profile.overrides ?? {};
+  const bodyPx = o.bodyPx ?? base.bodyPx;
+  const rowH = bodyPx === 20 ? 220 : bodyPx === 18 ? 205 : 190;
+  return { ...base, examWord: t.stage[profile.stage].exam, ...o, bodyPx, rowH };
+}

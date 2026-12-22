@@ -1,0 +1,20 @@
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { font-size: var(--fs-base); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; min-height: 100dvh; background: var(--c-page); color: var(--c-ink); font: var(--fw-body) var(--fs-md)/var(--lh-body) var(--f-body); overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ol, ul, fieldset, figure { margin: 0; padding: 0; }
+fieldset { border: 0; }
+ol, ul { list-style: none; }
+h1, h2, h3, h4 { font-family: var(--f-head); font-weight: var(--fw-strong); line-height: var(--lh-snug); hyphens: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; text-align: start; touch-action: manipulation; }
+button:disabled { cursor: default; opacity: .5; }
+svg { display: block; flex: none; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--c-panel); }
+[data-on-color] :focus-visible, [data-on-color]:focus-visible { outline-color: var(--c-on-color); box-shadow: none; }
+[data-on-header] :focus-visible { outline-color: var(--c-header-ink); box-shadow: none; }
+:root[data-skin="heft"] [data-marker] { display: inline; background: linear-gradient(transparent 55%, var(--c-sun) 55%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
