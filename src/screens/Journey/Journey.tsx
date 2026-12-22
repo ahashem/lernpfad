@@ -86,7 +86,8 @@ export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () =>
 
   const show = (goalId: ID, stepId: ID | null = null) => {
     select({ goalId, stepId, subjectId: null });
-    if (narrow && stepId) setSheet(true);
+    // Without a step the sheet shows the next one. The map is too far down to be noticed.
+    if (narrow) setSheet(true);
   };
   const pickStep = (stepId: ID) => {
     select({ stepId });
