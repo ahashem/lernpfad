@@ -27,18 +27,21 @@ Each layer imports only from its own row and the rows above it. ⚙
 - The pure layer never touches React, Dexie, the clock or randomness. ⚙ It never touches the DOM either. Pass the time in as an argument.
 - Only `db/` imports Dexie. ⚙ Everything else reads and writes through its functions, and reads stay live (`useLiveQuery`).
 - `ui/` and `screens/` read stage settings, never `.grade`. ⚙ Only a form that edits the grade may turn this off, with a reason.
+- **One source of truth.** Calculate XP, levels, ranks, cups and progress from the records every time. Never store a value that can be calculated. The only stored results are the ones the build prompt names: `LearnDay`, `Earned` and `TodayPlan`.
 - Path file, profile and app stay separate: no type mixes a shared path with a child's progress.
 
 ## 3. Code
 
 - Prettier decides the formatting. ⚙ Run `npm run format`.
 - Write the least code that meets the requirement. No options, layers or hooks for features nobody asked for.
-- Search for an existing function before writing one. Extract shared code at the third use, not the second.
-- Delete unused code and `console` calls. ⚙ Delete commented-out code. Do not leave a `TODO`: open an issue. ⚙
+- One fact or rule lives in one place, from its first use. Code that merely looks alike stays separate until its third use. Search for an existing function before writing one.
+- Unused files, exports and packages fail the check. ⚙ Delete them instead of keeping them for later.
+- No `console` calls. ⚙ Delete commented-out code. Do not leave a `TODO`: open an issue. ⚙
 - Limits: 300 lines per file, complexity 15 per function, nesting 3, 4 parameters. ⚙ Split by responsibility, not to dodge the number.
 - No `any` and no `@ts-ignore`. ⚙ Use `!` only where the lines just before prove the value exists. Prefer union types to `enum`, and narrowing to `as`.
-- Validate where data enters (import, restore, `localStorage`). Trust the types inside.
-- Never swallow an error. Handle it where the user can be told, or let it rise. Empty `catch` blocks fail. ⚙
+- **Check data at the door, trust it inside.** Imports, backups, calendar files and `localStorage` values are validated once, where they enter. Code behind that point does not check again.
+- **No silent failures.** A failed save, import or restore is shown to the user or stops the action, and never looks like success. Await or return every promise. In an event handler, start it with `run()` or `attempt()`, which show failures. Bare promises, any other `void` and empty `.catch` handlers fail. ⚙ Ignoring an error is allowed only where nothing is lost, with a comment that says why.
+- **Measure before optimising.** No caching, memoising or lazy loading without a measurement that misses a budget: 200 KB gzipped JavaScript on first load, 50 ms to redraw a map with 60 stops. `memo`, `useMemo` and `useCallback` need a disable line that states the measurement. ⚙
 - Writes that belong together share one Dexie transaction.
 - Dates are local `YYYY-MM-DD` strings made by `domain/dates`. Never `toISOString()`. ⚙
 - Use named exports. ⚙ Files: `PascalCase.tsx` for components, `camelCase.ts` for the rest.
