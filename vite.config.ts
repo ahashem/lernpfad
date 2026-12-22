@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { siteConfig } from './site.config.ts';
+import { APP_NAME } from './src/i18n/appName.ts';
 
 const CSP =
   "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'";
@@ -18,13 +19,36 @@ const csp = (): Plugin => ({
     },
   ],
 });
+const title = (): Plugin => ({
+  name: 'lernpfad-title',
+  transformIndexHtml: () => [{ tag: 'title', children: APP_NAME, injectTo: 'head' }],
+});
+/**
+ * Response headers in the format of Cloudflare's static hosting. Pages keep its default there:
+ * the browser asks for a new version on each visit.
+ */
+const HEADERS = `/*
+  Content-Security-Policy: ${CSP}; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+`;
+const headers = (): Plugin => ({
+  name: 'lernpfad-headers',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: '_headers', source: HEADERS });
+  },
+});
 const legalWarning = (): Plugin => ({
   name: 'lernpfad-legal',
   apply: 'build',
   buildEnd() {
-    for (const [page, text] of Object.entries(siteConfig))
-      if (!text.some((l) => l.trim()))
-        this.warn(`site.config.ts: "${page}" is empty. Fill it in before publishing.`);
+    for (const [name, value] of Object.entries(siteConfig))
+      if (!value.trim())
+        this.warn(`site.config.ts: "${name}" is empty. Set its build variable before publishing.`);
   },
 });
 
@@ -33,16 +57,25 @@ export default defineConfig({
   base: process.env.LERNPFAD_BASE ?? './',
   // One file for all: the budget is 200 KB gzipped, `npm run size` checks it.
   build: { assetsInlineLimit: 0, target: 'es2022', chunkSizeWarningLimit: 700 },
+  // site.config.ts reads these. The browser has no process.env, so the build writes the values in.
+  define: Object.fromEntries(
+    ['LERNPFAD_OWNER', 'LERNPFAD_EMAIL'].map((name) => [
+      `process.env.${name}`,
+      JSON.stringify(process.env[name] ?? ''),
+    ]),
+  ),
   plugins: [
     react(),
     csp(),
+    title(),
+    headers(),
     legalWarning(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
       manifest: {
-        name: 'Lernpfad',
-        short_name: 'Lernpfad',
+        name: APP_NAME,
+        short_name: APP_NAME,
         lang: 'de',
         display: 'standalone',
         start_url: '.',

@@ -113,12 +113,10 @@ export function GoalEditor({
           <ChecklistEditor sections={draft.sections} books={books} onChange={setSections} />
         ) : (
           <PasteEditor
-            sections={draft.sections}
+            // Pasted topics replace the general template instead of renaming its steps.
+            sections={draft.placeholder && !touched ? [] : draft.sections}
             books={books}
-            onApply={(x) => {
-              setSections(x);
-              setMode('list');
-            }}
+            onChange={setSections}
           />
         )}
 
@@ -131,7 +129,7 @@ export function GoalEditor({
           <button type="button" className={shared.btn} onClick={leave}>
             {t.common.cancel}
           </button>
-          <button type="submit" className={shared.primary} disabled={mode === 'paste' || !sub}>
+          <button type="submit" className={shared.primary} disabled={!sub}>
             {t.common.save}
           </button>
         </div>
