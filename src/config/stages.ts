@@ -20,6 +20,8 @@ export interface Stage {
   /** Which wording a new routine starts with. */
   routine: 'habit' | 'routine';
   editGate: Profile['editGate'];
+  /** A child may enter the next test alone, without parent mode. */
+  childTests: boolean;
   scaleId: string;
 }
 
@@ -38,6 +40,7 @@ export const STAGES: Record<StageId, Stage> = {
     readAloud: true,
     celebration: 'full',
     editGate: 'hold',
+    childTests: false,
     firstGoal: 'routine',
     routine: 'habit',
     scaleId: 'none',
@@ -55,6 +58,7 @@ export const STAGES: Record<StageId, Stage> = {
     readAloud: true,
     celebration: 'full',
     editGate: 'hold',
+    childTests: false,
     firstGoal: 'exam',
     routine: 'habit',
     scaleId: 'de-1-6',
@@ -72,6 +76,7 @@ export const STAGES: Record<StageId, Stage> = {
     readAloud: false,
     celebration: 'full',
     editGate: 'hold',
+    childTests: true,
     firstGoal: 'exam',
     routine: 'routine',
     scaleId: 'de-1-6',
@@ -89,6 +94,7 @@ export const STAGES: Record<StageId, Stage> = {
     readAloud: false,
     celebration: 'reduced',
     editGate: 'none',
+    childTests: true,
     firstGoal: 'exam',
     routine: 'routine',
     scaleId: 'de-1-6',
@@ -106,6 +112,7 @@ export const STAGES: Record<StageId, Stage> = {
     readAloud: false,
     celebration: 'toast',
     editGate: 'none',
+    childTests: true,
     firstGoal: 'exam',
     routine: 'routine',
     scaleId: 'de-0-15',
