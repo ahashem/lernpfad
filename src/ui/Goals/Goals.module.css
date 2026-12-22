@@ -60,16 +60,6 @@
   font-size: var(--fs-lg);
   font-weight: var(--fw-strong);
 }
-.columns summary {
-  min-block-size: var(--tap);
-  cursor: pointer;
-  /* The marker shows that the closed group opens. */
-  list-style: disclosure-closed inside;
-  line-height: var(--tap);
-}
-.columns details[open] summary {
-  list-style-type: disclosure-open;
-}
 .rows {
   display: flex;
   flex-direction: column;
