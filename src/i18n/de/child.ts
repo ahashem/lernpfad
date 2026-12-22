@@ -321,6 +321,8 @@ export const child = {
   goals: {
     title: 'Meine Ziele',
     add: 'Neues Ziel',
+    addTest: (examWord: string) => `${examWord} eintragen`,
+    needDate: 'Bitte wähle den Tag aus.',
     edit: (title: string) => `${title} bearbeiten`,
     soon: 'Bald',
     routine: 'Routinen',
@@ -329,6 +331,7 @@ export const child = {
     empty: 'Hier gibt es noch kein Ziel.',
     emptyParent: 'Lege das erste Ziel an, zum Beispiel den nächsten Test.',
     emptyChild: 'Frag eine erwachsene Person, ob ihr zusammen eins anlegt.',
+    emptyTest: 'Weißt du schon, wann die nächste Arbeit ist? Dann trag sie ein.',
     safe: (a: number, b: number) => `${a} von ${b} Etappen sicher`,
     provisional: 'Thema noch nicht bestätigt',
     placeholder: 'Allgemeine Vorlage. Trage ein, was die Lehrkraft vorgibt.',
