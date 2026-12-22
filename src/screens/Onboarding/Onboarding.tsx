@@ -10,6 +10,7 @@ import { t } from '../../i18n/index.ts';
 import { InstallCard, needsInstall } from '../../ui/Install/InstallCard.tsx';
 import shared from '../../ui/shared.module.css';
 import { chosenSubjects, startDraft, type Draft } from './draft.ts';
+import { Intro } from './Intro.tsx';
 import s from './Onboarding.module.css';
 import { ChildStep, GoalStep, SchoolStep, SubjectsStep } from './steps.tsx';
 
@@ -107,18 +108,19 @@ function NewChild({ onCreated, onLeave }: { onCreated: (id: ID) => void; onLeave
   );
 }
 
-function Welcome({
+function Choices({
+  startLabel,
   onNew,
   onRestore,
   onCancel,
 }: {
+  startLabel: string;
   onNew: () => void;
   onRestore: () => void;
   onCancel: (() => void) | undefined;
 }) {
   return (
     <>
-      <p>{t.start.intro}</p>
       {needsInstall() && (
         <p>
           <b>{t.start.installFirst}</b>
@@ -127,7 +129,7 @@ function Welcome({
       <div className={s.choices}>
         <button type="button" className={shared.primary} onClick={onNew}>
           <IconPlus size={24} aria-hidden />
-          {t.start.newChild}
+          {startLabel}
         </button>
         <button type="button" className={shared.btn} onClick={onRestore}>
           <IconArchive size={24} aria-hidden />
@@ -155,17 +157,32 @@ export function Onboarding({
 }) {
   const [adding, setAdding] = useState(false),
     [restoring, setRestoring] = useState(false);
+  // Only a family that already has a child here can cancel.
+  const known = onCancel !== undefined;
+  const choices = (
+    <Choices
+      startLabel={known ? t.start.newChild : t.intro.start}
+      onNew={() => setAdding(true)}
+      onRestore={() => setRestoring(true)}
+      onCancel={onCancel}
+    />
+  );
   return (
-    <main className={s.page}>
-      <h1>{t.start.title}</h1>
-      {adding ? (
-        <NewChild onCreated={onCreated} onLeave={() => setAdding(false)} />
+    <>
+      {known || adding ? (
+        <main className={s.page}>
+          <h1>{t.start.title}</h1>
+          {adding ? (
+            <NewChild onCreated={onCreated} onLeave={() => setAdding(false)} />
+          ) : (
+            <>
+              <p>{t.start.intro}</p>
+              {choices}
+            </>
+          )}
+        </main>
       ) : (
-        <Welcome
-          onNew={() => setAdding(true)}
-          onRestore={() => setRestoring(true)}
-          onCancel={onCancel}
-        />
+        <Intro>{choices}</Intro>
       )}
       {restoring && (
         <RestoreDialog
@@ -176,6 +193,6 @@ export function Onboarding({
           }}
         />
       )}
-    </main>
+    </>
   );
 }

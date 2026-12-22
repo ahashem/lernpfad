@@ -5,9 +5,11 @@ import {
   parseChecklist,
   sectionsToText,
 } from '../../src/domain/checklist.ts';
+import { takeLine } from '../../src/domain/pasteText.ts';
 import { id, section, step } from './fixtures.ts';
 
-const parse = (t: string, books = [{ title: 'Buch', kind: '' }]) => parseChecklist(t, books, id);
+const parse = (t: string, books = [{ title: 'Buch', kind: '' }]) =>
+  parseChecklist(t, books, id).sections;
 
 describe('paste', () => {
   it('reads sections, tasks and examples', () => {
@@ -37,6 +39,74 @@ describe('paste', () => {
     const m = mergeChecklist(old, parse(sectionsToText(old)));
     expect(m.sections).toEqual(old);
     expect(m).toMatchObject({ kept: 3, added: 0, removed: 0 });
+  });
+});
+
+/** What a pasted text becomes, in the app's own format, and what is left for the person to check. */
+const reshape = (text: string) => {
+  const { sections, asides } = parseChecklist(text, [], id);
+  return [sectionsToText(sections).split('\n'), asides.map((x) => x.text)];
+};
+
+describe('any pasted text', () => {
+  it.each([
+    [
+      'a class chat message with the topics in one line',
+      '[12.01.27, 18:03] Frau Beispiel: Hallo zusammen, wir schreiben am 22.1. Mathe. Themen: Brüche (kürzen, erweitern), Winkel messen S. 48, Nr. 1+2, Flächen. Viele Grüße',
+      ['# ', 'Brüche (kürzen, erweitern) |', 'Winkel messen | S. 48, Nr. 1+2', 'Flächen |'],
+      ['Hallo zusammen, wir schreiben am 22.1. Mathe. Themen:', 'Viele Grüße'],
+    ],
+    [
+      "a teacher's list with headings, numbers and page lines",
+      'Liebe Eltern,\ndie Mathearbeit ist am Freitag.\n\nGrammatik:\n1. Zeitformen (Buch S. 12-14)\n2. Satzglieder\nAH S. 9\n3. Fabeln S. 4\nSprachbuch S. 5\n\nS. 20\nBitte Zirkel mitbringen.\nLG',
+      [
+        '# Grammatik',
+        'Zeitformen | Buch S. 12-14',
+        'Satzglieder | AH S. 9',
+        'Fabeln | S. 4',
+        'Sprachbuch S. 5 |',
+        'S. 20 |',
+      ],
+      ['Liebe Eltern,', 'die Mathearbeit ist am Freitag.', 'Bitte Zirkel mitbringen.', 'LG'],
+    ],
+    [
+      'a self-rating sheet copied from a photo',
+      '☐ Ich kann Brüche kürzen.\tS. 48\t++ + - --\n• Ich kann 3 + 4 rechnen ☺ 😐 ☹\n----',
+      ['# ', 'Ich kann Brüche kürzen. | S. 48', 'Ich kann 3 + 4 rechnen |'],
+      [],
+    ],
+    [
+      'topics that only look like numbering, a date or a greeting',
+      '2. Weltkrieg\n19. Jahrhundert\n1.2. Terme\nHinduismus\nArbeit und Energie\nVokabeln Unit 3 (S. 180) lernen',
+      [
+        '# ',
+        '2. Weltkrieg |',
+        '19. Jahrhundert |',
+        '1.2. Terme |',
+        'Hinduismus |',
+        'Arbeit und Energie |',
+        'Vokabeln Unit 3 (S. 180) lernen |',
+      ],
+      [],
+    ],
+    ['a heading without topics', 'Themen:\nViel Erfolg', [''], ['Themen', 'Viel Erfolg']],
+  ])('reads %s', (_, text, steps, asides) => {
+    expect(reshape(text)).toEqual([steps, asides]);
+  });
+  it('takes a line that was left out as a step when the person says so', () => {
+    const text = 'Themen: Brüche, Winkel. Viel Erfolg';
+    const { line } = parseChecklist(text, [], id).asides[0]!;
+    expect(reshape(takeLine(text, line))).toEqual([
+      ['# Themen', 'Brüche |', 'Winkel |', 'Viel Erfolg |'],
+      [],
+    ]);
+  });
+  it('never reads a saved title as pasted text, so its progress stays', () => {
+    const old = [
+      section('Danke:', [step('a', 1, { title: 'Klausur am 1.2.2027' }), step('b', 0)]),
+      section('B', [step('c', 0, { title: '- 1. Text, S. 12' })]),
+    ];
+    expect(mergeChecklist(old, parse(sectionsToText(old)))).toMatchObject({ kept: 3, added: 0 });
   });
 });
 
