@@ -36,7 +36,10 @@ function save(draft: Draft, withGoal: boolean): Promise<ID> {
     goal: withGoal
       ? {
           type,
-          subject: Math.min(draft.subject, subjects.length - 1),
+          subject: Math.max(
+            0,
+            subjects.findIndex((x) => x.name === draft.subject),
+          ),
           date: type === 'routine' ? null : date || null,
         }
       : null,

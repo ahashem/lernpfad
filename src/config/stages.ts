@@ -115,6 +115,10 @@ export const STAGE_IDS = Object.keys(STAGES) as StageId[];
 
 export const MIN_GRADE = 1;
 export const MAX_GRADE = 13;
+export const GRADES: readonly number[] = Array.from(
+  { length: MAX_GRADE - MIN_GRADE + 1 },
+  (_, i) => MIN_GRADE + i,
+);
 export const stageForGrade = (grade: number): StageId =>
   STAGE_IDS.find((id) => grade <= STAGES[id].grades[1]) ?? 'S5';
 

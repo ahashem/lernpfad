@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { SCALES } from '../../config/scales.ts';
-import { MAX_GRADE, MIN_GRADE, stageForGrade, STAGES } from '../../config/stages.ts';
+import { GRADES, stageForGrade, STAGES } from '../../config/stages.ts';
 import { SUGGESTIONS } from '../../config/subjects.ts';
 import type { GoalType } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -9,8 +8,7 @@ import { chosenSubjects, gradeValues, type Draft } from './draft.ts';
 import { EmojiPicker } from './EmojiPicker.tsx';
 import s from './Onboarding.module.css';
 
-const TYPES = Object.keys(t.goalType) as GoalType[],
-  GRADES = Array.from({ length: MAX_GRADE - MIN_GRADE + 1 }, (_, i) => MIN_GRADE + i);
+const TYPES = Object.keys(t.goalType) as GoalType[];
 
 interface Props {
   draft: Draft;
@@ -88,12 +86,10 @@ export function SchoolStep({ draft, set }: Props) {
 const toggled = <T,>(list: readonly T[], x: T): T[] =>
   list.includes(x) ? list.filter((y) => y !== x) : [...list, x];
 
-export function SubjectsStep({ draft: { stage, keys, custom }, set }: Props) {
-  const [own, setOwn] = useState('');
+export function SubjectsStep({ draft: { stage, keys, custom, own }, set }: Props) {
   const addOwn = () => {
     const name = own.trim();
-    if (name && !custom.includes(name)) set({ custom: [...custom, name] });
-    setOwn('');
+    set({ own: '', custom: name && !custom.includes(name) ? [...custom, name] : custom });
   };
   return (
     <>
@@ -129,7 +125,7 @@ export function SubjectsStep({ draft: { stage, keys, custom }, set }: Props) {
           <input
             value={own}
             maxLength={40}
-            onChange={(e) => setOwn(e.target.value)}
+            onChange={(e) => set({ own: e.target.value })}
             onKeyDown={(e) => {
               if (e.key !== 'Enter') return;
               e.preventDefault();
@@ -166,9 +162,9 @@ export function GoalStep({ draft, set }: Props) {
       </div>
       <label className={shared.field}>
         {t.editor.subject}
-        <select value={draft.subject} onChange={(e) => set({ subject: Number(e.target.value) })}>
-          {chosenSubjects(draft).map((x, i) => (
-            <option key={x.name} value={i}>
+        <select value={draft.subject} onChange={(e) => set({ subject: e.target.value })}>
+          {chosenSubjects(draft).map((x) => (
+            <option key={x.name} value={x.name}>
               {x.name}
             </option>
           ))}

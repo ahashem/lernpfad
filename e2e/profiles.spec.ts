@@ -23,6 +23,31 @@ test('only a family without data sees the introduction', async ({ page }) => {
   await expect(intro).toHaveCount(0);
 });
 
+test('onboarding keeps a typed subject and the chosen one, and the grade can be corrected', async ({
+  page,
+}) => {
+  await page.goto(APP);
+  await page.getByRole('button', { name: 'Jetzt starten' }).click();
+  await page.getByLabel(/^Spitzname/).fill('Maus');
+  const next = page.getByRole('button', { name: 'Weiter' }),
+    subject = page.getByRole('combobox', { name: 'Fach' });
+  await next.click();
+  await next.click();
+  await page.getByLabel('Eigenes Fach').fill('Astronomie');
+  await next.click();
+  await subject.selectOption('Astronomie');
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await page.getByRole('button', { name: 'Deutsch', exact: true }).click();
+  await next.click();
+  await expect(subject).toHaveValue('Astronomie');
+  await page.getByRole('button', { name: 'Los geht es' }).click();
+  await expect(page.getByRole('heading', { name: /Astronomie/ }).first()).toBeVisible();
+
+  await page.getByRole('button', { name: /^Einstellungen/ }).click();
+  await page.getByRole('combobox', { name: 'Klasse' }).selectOption('2');
+  await expect(page.getByRole('combobox', { name: 'Stufe' })).toHaveValue('S1');
+});
+
 test('two children never share data', async ({ page }) => {
   const a = child(9),
     b = child(9);
