@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { siteConfig } from './site.config.ts';
+import { APP_NAME } from './src/i18n/appName.ts';
 
 const CSP =
   "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'";
@@ -17,6 +18,10 @@ const csp = (): Plugin => ({
       injectTo: 'head-prepend',
     },
   ],
+});
+const title = (): Plugin => ({
+  name: 'lernpfad-title',
+  transformIndexHtml: () => [{ tag: 'title', children: APP_NAME, injectTo: 'head' }],
 });
 const legalWarning = (): Plugin => ({
   name: 'lernpfad-legal',
@@ -36,13 +41,14 @@ export default defineConfig({
   plugins: [
     react(),
     csp(),
+    title(),
     legalWarning(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
       manifest: {
-        name: 'Lernpfad',
-        short_name: 'Lernpfad',
+        name: APP_NAME,
+        short_name: APP_NAME,
         lang: 'de',
         display: 'standalone',
         start_url: '.',

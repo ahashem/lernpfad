@@ -3,7 +3,7 @@ import { APP, child, open } from './support.ts';
 
 test('a new child is set up in four steps, grade 1 with a habit first', async ({ page }) => {
   await page.goto(APP);
-  await page.getByRole('button', { name: 'Neues Kind' }).click();
+  await page.getByRole('button', { name: 'Jetzt starten' }).click();
   await page.getByLabel(/^Spitzname/).fill('Maus');
   await page.getByLabel('Klasse').selectOption('1');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Weiter' }).click();
@@ -11,6 +11,16 @@ test('a new child is set up in four steps, grade 1 with a habit first', async ({
   await page.getByRole('button', { name: 'Los geht es' }).click();
   await expect(page.getByRole('note')).toContainText('Zum Öffnen kurz gedrückt halten.');
   await expect(page.getByRole('heading', { name: 'Routine Deutsch' })).toBeVisible();
+});
+
+test('only a family without data sees the introduction', async ({ page }) => {
+  await page.goto(APP);
+  const intro = page.getByRole('heading', { name: 'Mit kleinen Schritten zum nächsten Test' });
+  await expect(intro).toBeVisible();
+  await open(page, [child(6)]);
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Aufgaben für heute' })).toBeVisible();
+  await expect(intro).toHaveCount(0);
 });
 
 test('two children never share data', async ({ page }) => {

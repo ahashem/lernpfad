@@ -1,3 +1,4 @@
+import { APP_NAME } from '../appName.ts';
 import { count } from './format.ts';
 
 /** Screens that only adults or older students open. Can get its own language later. */
@@ -55,8 +56,17 @@ export const parent = {
       'Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht. Dein Fortschritt wird nicht weitergegeben.',
     which: (what: string, name: string) => `${what}: ${name}`,
   },
+  intro: {
+    title: 'Mit kleinen Schritten zum nächsten Test',
+    lead: (from: number, to: number) =>
+      `Für Schulkinder von Klasse ${from} bis ${to}: Dein Kind sieht jeden Tag, was dran ist, hakt es ab und kommt auf seinem Weg voran.`,
+    facts: ['Kostenlos', 'Ohne Konto und Anmeldung', 'Alle Daten bleiben auf diesem Gerät'],
+    start: 'Jetzt starten',
+    sample:
+      'So kann der Weg zu einem Test aussehen. Die Themen tragt ihr selbst ein, so wie die Lehrkraft sie vorgibt.',
+  },
   start: {
-    title: 'Willkommen beim Lernpfad',
+    title: `Willkommen bei ${APP_NAME}`,
     intro: 'Alle Daten bleiben in diesem Browser. Es gibt kein Konto.',
     newChild: 'Neues Kind',
     haveBackup: 'Ich habe eine Sicherung',
@@ -85,12 +95,16 @@ export const parent = {
   install: {
     title: 'Auf den Home-Bildschirm legen',
     why: 'Safari löscht Daten von Webseiten, die sieben Tage lang nicht benutzt werden. Als App auf dem Home-Bildschirm bleiben sie erhalten.',
-    steps: ['Tippe auf „Teilen“.', 'Wähle „Zum Home-Bildschirm“.', 'Öffne Lernpfad ab jetzt dort.'],
+    steps: [
+      'Tippe auf „Teilen“.',
+      'Wähle „Zum Home-Bildschirm“.',
+      `Öffne ${APP_NAME} ab jetzt dort.`,
+    ],
     move: 'Die App hat einen eigenen Speicher. Nimm vorhandene Daten mit einer Sicherung mit.',
     macSteps: [
       'Öffne das Menü „Ablage“.',
       'Wähle „Zum Dock hinzufügen“.',
-      'Öffne Lernpfad ab jetzt dort.',
+      `Öffne ${APP_NAME} ab jetzt dort.`,
     ],
   },
   settings: {
@@ -226,7 +240,7 @@ export const parent = {
   fileError: {
     json: 'Diese Datei ist keine gültige JSON-Datei.',
     size: 'Diese Datei ist zu groß.',
-    format: 'Diese Datei passt nicht zu Lernpfad.',
+    format: `Diese Datei passt nicht zu ${APP_NAME}.`,
     newer: 'Diese Datei stammt aus einer neueren Version. Aktualisiere zuerst diese Seite.',
     limits: 'Diese Datei enthält zu viele oder zu lange Einträge.',
     broken: 'Diese Datei ist beschädigt. Es wurde nichts geändert.',
