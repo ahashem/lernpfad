@@ -130,11 +130,21 @@ interface TabsProps {
   onHomework: () => void;
 }
 
+/** A new page starts at its top, not where the other one was scrolled to. */
+const toTop = () => scrollTo(0, 0);
+
 /** The two pages. A bar at the bottom of a phone, where it also takes new homework. */
 function Tabs({ page, onToday, onHomework }: TabsProps) {
   return (
     <nav className={s.tabs} aria-label={t.header.areas}>
-      <a href="#/" aria-current={page === 'today' ? 'page' : undefined} onClick={onToday}>
+      <a
+        href="#/"
+        aria-current={page === 'today' ? 'page' : undefined}
+        onClick={() => {
+          toTop();
+          onToday();
+        }}
+      >
         <IconSun size={22} aria-hidden />
         {t.today.planTitle}
       </a>
@@ -142,7 +152,7 @@ function Tabs({ page, onToday, onHomework }: TabsProps) {
         <IconPlus size={22} aria-hidden />
         {t.homework.add}
       </button>
-      <a href="#/ziele" aria-current={page === 'goals' ? 'page' : undefined}>
+      <a href="#/ziele" aria-current={page === 'goals' ? 'page' : undefined} onClick={toTop}>
         <IconListCheck size={22} aria-hidden />
         {t.goals.title}
       </a>
