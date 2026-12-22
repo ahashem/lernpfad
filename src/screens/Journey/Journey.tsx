@@ -5,7 +5,6 @@ import { LookBackDialog } from '../../ui/LookBack/LookBackDialog.tsx';
 import { SwitcherDialog } from '../../ui/Switcher/SwitcherDialog.tsx';
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
-import { useMedia } from '../../app/hooks.ts';
 import { hasPath } from '../../domain/progress.ts';
 import type { Goal, ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -15,7 +14,6 @@ import { GoalChips } from '../../ui/Goals/Goals.tsx';
 import { Header } from '../../ui/Header/Header.tsx';
 import { InstallCard } from '../../ui/Install/InstallCard.tsx';
 import { PathMap } from '../../ui/PathMap/PathMap.tsx';
-import shared from '../../ui/shared.module.css';
 import { StepPanel } from '../../ui/StepPanel/StepPanel.tsx';
 import { SubjectRail } from '../../ui/SubjectRail/SubjectRail.tsx';
 import { TodayCard } from '../../ui/TodayCard/TodayCard.tsx';
@@ -95,14 +93,14 @@ export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () =>
     { subjectId, goals, goal, step, access, select } = selection;
   const [open, setOpen] = useState<Open>(null),
     [sheet, setSheet] = useState(false);
-  const narrow = useMedia('(max-width: 999px)');
 
   const show = (goalId: ID, stepId: ID | null = null) => {
     select({ goalId, stepId, subjectId: null });
-    // Without a step the sheet shows the next one. The map is too far down to be noticed.
-    if (narrow) setSheet(true);
+    // Without a step the sheet shows the next one.
+    setSheet(true);
   };
   const pickStep = (goalId: ID, stepId: ID) => {
+    // Pinning the goal keeps the sheet from moving to another one when a rating changes the order.
     select({ goalId, stepId });
     setSheet(true);
   };
@@ -150,13 +148,8 @@ export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () =>
             )}
             <GoalView selection={selection} onPick={pickStep} onOpen={setOpen} />
           </div>
-          {!narrow && (
-            <aside className={`${shared.panel} ${s.detail}`} aria-label={t.step.panel}>
-              {panel ?? <p className={shared.help}>{t.step.pick}</p>}
-            </aside>
-          )}
         </div>
-        {narrow && sheet && panel && (
+        {sheet && panel && (
           <Dialog title={t.step.panel} sheet hideTitle onClose={() => setSheet(false)}>
             {panel}
           </Dialog>

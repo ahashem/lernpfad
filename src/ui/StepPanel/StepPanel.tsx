@@ -71,7 +71,7 @@ export function StepPanel({
 }) {
   const { subject } = useApp();
   const flat = flatSteps(goal).find((f) => f.step.id === stepId);
-  if (!flat) return <p className={shared.help}>{t.step.pick}</p>;
+  if (!flat) return null;
   const look = access.get(stepId) ?? 'open',
     over = kicker(flat);
   return (
