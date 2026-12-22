@@ -72,6 +72,8 @@ Choices made where the description left room.
 - Cups count steps that were ever rated "ganz gut" or "super". An honest lower rating later never takes a cup away.
 - Steps and tasks that are removed after being worked on are archived, so their XP stays.
 - The app never shows a task as late. A past date reads "noch offen".
+- A tick shows "+5 XP" and a better rating shows "Von nicht so gut zu ganz gut". All faces still give the same XP, and a lower rating gets no message.
+- Children set their own week goal by tapping the learning-day dots.
 
 **Files**
 - When pasting a checklist, "Book: text" becomes a book only if the subject has that book.

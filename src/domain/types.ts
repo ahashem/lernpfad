@@ -11,6 +11,9 @@ export type Repeat = 'once' | 'daily' | 'weekly';
 export type DayLoad = 0 | 1 | 2 | 3;
 export type StepKind = 'learn' | 'mock' | 'review';
 
+/** Learning days per week to choose from. */
+export const WEEK_GOALS = [3, 4, 5, 6] as const;
+
 export const SWATCHES = [
   'red',
   'orange',
@@ -61,7 +64,7 @@ export interface Profile {
   scaleId: string;
   motto: string;
   skin: Skin;
-  weekGoal: 3 | 4 | 5 | 6;
+  weekGoal: (typeof WEEK_GOALS)[number];
   tasksPerDay: 1 | 2 | 3;
   editGate: 'hold' | 'none';
   overrides?: StageOverrides;

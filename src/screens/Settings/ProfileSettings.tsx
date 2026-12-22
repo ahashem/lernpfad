@@ -4,7 +4,7 @@ import { attempt } from '../../app/feedback.ts';
 import { SCALES } from '../../config/scales.ts';
 import { STAGE_IDS } from '../../config/stages.ts';
 import { updateProfile } from '../../db/profiles.ts';
-import type { DayLoad, Profile, StageOverrides } from '../../domain/types.ts';
+import { WEEK_GOALS, type DayLoad, type Profile, type StageOverrides } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 import { EmojiPicker } from '../Onboarding/EmojiPicker.tsx';
@@ -193,7 +193,7 @@ export function ProfileSettings() {
         <Pick
           label={t.settings.weekGoal}
           value={profile.weekGoal}
-          options={numbers(3, 4, 5, 6)}
+          options={numbers(...WEEK_GOALS)}
           onChange={(weekGoal) => save({ weekGoal })}
         />
         <Pick

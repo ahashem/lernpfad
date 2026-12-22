@@ -47,11 +47,12 @@ export function ProfileApp({ data, path, fresh, onFreshDone, switchTo }: Props) 
     },
     isFree: (day) => isFree(day) || week?.[weekday(day)] === 0,
   };
-  const celebrate = (c: Celebration | null) => {
-    if (!c) return;
-    const { dialog, pieces } = partyFor(c, stage.celebration);
-    if (dialog) setEvent({ event: c, pieces });
-    else toast(partyText(c, data.subjects).title);
+  const celebrate = (c: Celebration | null, note = '') => {
+    const party = c && partyFor(c, stage.celebration);
+    if (c && party?.dialog) setEvent({ event: c, pieces: party.pieces });
+    const title = c && !party?.dialog ? partyText(c, data.subjects).title : '';
+    const text = [title, note].filter(Boolean).join(' ');
+    if (text) toast(text);
   };
   const state: AppState = {
     data,
@@ -63,7 +64,7 @@ export function ProfileApp({ data, path, fresh, onFreshDone, switchTo }: Props) 
     canEdit: parent || profile.editGate === 'none',
     neutral: profile.editGate === 'none',
     subject: (id) => data.subjects.find((x) => x.id === id),
-    run: (action) => attempt(action.then(celebrate)),
+    run: (action, note) => attempt(action.then((c) => celebrate(c, note))),
     switchTo,
     calendar,
   };

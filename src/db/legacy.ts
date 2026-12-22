@@ -18,6 +18,7 @@ import type {
   Task,
   Tick,
 } from '../domain/types.ts';
+import { WEEK_GOALS } from '../domain/types.ts';
 import { xpOf } from '../domain/xp.ts';
 import { t } from '../i18n/index.ts';
 import { write } from './index.ts';
@@ -155,7 +156,7 @@ const convertOpened = (f: LegacyFile, profileId: ID): Opened[] =>
 function convertProfile({ wg, skin }: LegacyFile['meta'], profile: Profile, now: number): Profile {
   return {
     ...profile,
-    ...(wg === 3 || wg === 4 || wg === 5 || wg === 6 ? { weekGoal: wg } : {}),
+    weekGoal: WEEK_GOALS.find((n) => n === wg) ?? profile.weekGoal,
     ...(skin === 'wald' || skin === 'heft' ? { skin } : {}),
     updatedAt: now,
   };

@@ -93,11 +93,13 @@ function ParentButton({ dot }: { dot: boolean }) {
 }
 
 export function Header({
+  onWeekGoal,
   onBadges,
   onSwitch,
   hint,
   onHintDone,
 }: {
+  onWeekGoal: () => void;
   onBadges: () => void;
   onSwitch: () => void;
   hint: boolean;
@@ -127,14 +129,19 @@ export function Header({
           </span>
         </div>
       </div>
-      <div className={s.days} role="img" aria-label={t.header.days(days, profile.weekGoal)}>
+      <button
+        type="button"
+        className={s.btn}
+        onClick={onWeekGoal}
+        aria-label={t.header.days(days, profile.weekGoal)}
+      >
         <span className={s.dots}>
           {Array.from({ length: Math.max(profile.weekGoal, days) }, (_, i) => (
             <i key={i} data-on={i < days || undefined} />
           ))}
         </span>
         <span className={s.label}>{t.header.daysShort}</span>
-      </div>
+      </button>
       <button
         type="button"
         className={s.btn}

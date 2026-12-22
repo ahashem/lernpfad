@@ -18,7 +18,10 @@ export function Rating({ goalId, stepId }: { goalId: ID; stepId: ID }) {
   const level = levelOf(progress, goalId, stepId);
   const rate = (to: Level, proof: boolean) => {
     setAsking(false);
-    void run(addRating(data.profile.id, ctx, { goalId, stepId }, { level: to, proof }));
+    void run(
+      addRating(data.profile.id, ctx, { goalId, stepId }, { level: to, proof }),
+      level && to > level ? t.step.better(t.level[level], t.level[to]) : undefined,
+    );
   };
   const pick = (to: Level) => {
     if (to === level) return;

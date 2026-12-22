@@ -55,8 +55,7 @@
   background: var(--c-sun);
   transition: inline-size var(--t-slow) var(--ease);
 }
-.btn,
-.days {
+.btn {
   position: relative;
   display: flex;
   align-items: center;
@@ -169,8 +168,7 @@
   .xp {
     inline-size: 100%;
   }
-  .btn,
-  .days {
+  .btn {
     flex: 1;
     padding-inline: var(--sp-1);
   }

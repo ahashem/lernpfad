@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isDay } from '../domain/dates.ts';
-import { SWATCHES, type Goal, type ProfileData } from '../domain/types.ts';
+import { SWATCHES, WEEK_GOALS, type Goal, type ProfileData } from '../domain/types.ts';
 
 // Zod would otherwise try to compile code at runtime, which the page's security policy forbids.
 z.config({ jitless: true });
@@ -70,7 +70,7 @@ export const profileSchema = z.object({
   scaleId: z.string().max(20),
   motto: z.string().max(60),
   skin: z.enum(['wald', 'heft']),
-  weekGoal: z.union([z.literal(3), z.literal(4), z.literal(5), z.literal(6)]),
+  weekGoal: z.literal(WEEK_GOALS),
   tasksPerDay: three,
   editGate: z.enum(['hold', 'none']),
   overrides: z

@@ -5,6 +5,7 @@ import { firstTap } from '../../app/hooks.ts';
 import { setTick } from '../../db/actions.ts';
 import { taskKey } from '../../domain/progress.ts';
 import type { ResolvedItem } from '../../domain/today.ts';
+import { XP_PER_TICK } from '../../domain/xp.ts';
 import { t } from '../../i18n/index.ts';
 import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
 import s from './TodayCard.module.css';
@@ -23,7 +24,10 @@ export function TodayItem({
     text = task.book ? `${task.book}: ${task.text}` : task.text;
   const tick = () => {
     if (firstTap(taskKey(item.goalId, item.stepId, item.taskId)))
-      void run(setTick(data.profile.id, ctx, item, !done));
+      void run(
+        setTick(data.profile.id, ctx, item, !done),
+        done ? undefined : t.step.plusXp(XP_PER_TICK),
+      );
   };
   return (
     <li className={s.item} style={subjectVar(sub?.color)} data-done={done || undefined}>

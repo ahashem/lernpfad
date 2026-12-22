@@ -18,11 +18,12 @@ import shared from '../../ui/shared.module.css';
 import { StepPanel } from '../../ui/StepPanel/StepPanel.tsx';
 import { SubjectRail } from '../../ui/SubjectRail/SubjectRail.tsx';
 import { TodayCard } from '../../ui/TodayCard/TodayCard.tsx';
+import { WeekGoalDialog } from '../../ui/WeekGoal/WeekGoalDialog.tsx';
 import { WordArt } from '../../ui/WordArt/WordArt.tsx';
 import s from './Journey.module.css';
 import { useSelection, type JourneySelection } from './useSelection.ts';
 
-type Open = 'badges' | 'new' | 'edit' | 'homework' | 'lookback' | 'switch' | null;
+type Open = 'badges' | 'new' | 'edit' | 'homework' | 'lookback' | 'switch' | 'week' | null;
 
 interface DialogProps {
   open: Open;
@@ -36,6 +37,7 @@ function Dialogs({ open, goal, subjectId, onClose, onSaved }: DialogProps) {
     <>
       {open === 'badges' && <BadgesDialog onClose={onClose} />}
       {open === 'switch' && <SwitcherDialog onClose={onClose} />}
+      {open === 'week' && <WeekGoalDialog onClose={onClose} />}
       {open === 'homework' && <HomeworkDialog subjectId={subjectId} onClose={onSaved} />}
       {open === 'new' && <GoalEditor goal={null} subjectId={subjectId} onClose={onSaved} />}
       {open === 'edit' && goal && (
@@ -106,6 +108,7 @@ export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () =>
         <h1 className={s.motto}>{data.profile.motto}</h1>
       )}
       <Header
+        onWeekGoal={() => setOpen('week')}
         onBadges={() => setOpen('badges')}
         onSwitch={() => setOpen('switch')}
         hint={hint}

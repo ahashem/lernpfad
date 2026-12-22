@@ -254,7 +254,7 @@ export const child = {
     xp: (xp: number, toNext: number, level: number) =>
       `${xp} XP · noch ${toNext} bis Level ${level}`,
     level: (l: number) => `Level ${l}`,
-    days: (a: number, b: number) => `Lerntage diese Woche: ${a} von ${b}`,
+    days: (a: number, b: number) => `Lerntage diese Woche: ${a} von ${b}. Wochenziel ändern`,
     daysShort: 'Lerntage',
     badges: 'Abzeichen',
     badgesLabel: (c: number) => `${c} Abzeichen geschafft`,
@@ -345,8 +345,15 @@ export const child = {
     notyetText: 'Dieser Teil kommt später dran. Du darfst ihn schon öffnen.',
     summitDone: 'Gipfel erreicht',
   },
+  weekGoal: {
+    title: 'Dein Wochenziel',
+    ask: 'An wie vielen Tagen möchtest du jede Woche lernen?',
+    days: (n: number) => `${n} Tage`,
+  },
   step: {
     tasks: 'Meine Aufgaben',
+    plusXp: (xp: number) => `+${xp} XP`,
+    better: (from: string, to: string) => `Von ${from} zu ${to}`,
     howSafe: 'Wie sicher bist du jetzt?',
     reset: 'Zurücksetzen',
     resetAsk:
