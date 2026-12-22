@@ -89,6 +89,12 @@ describe('any pasted text', () => {
       ],
       [],
     ],
+    [
+      'an exported chat with the topics in one line',
+      '12.01.27, 18:05 - Papa Beispiel: Klassenarbeitsthemen Deutsch: Fabel, Merkmale einer Fabel.\n12.01.27, 18:06 - Mama Beispiel: Danke!',
+      ['# Klassenarbeitsthemen Deutsch', 'Fabel |', 'Merkmale einer Fabel |'],
+      ['Danke!'],
+    ],
     ['a heading without topics', 'Themen:\nViel Erfolg', [''], ['Themen', 'Viel Erfolg']],
   ])('reads %s', (_, text, steps, asides) => {
     expect(reshape(text)).toEqual([steps, asides]);

@@ -19,7 +19,7 @@ export const pasteWords = {
     new RegExp(`(?:arbeit|test|probe)(?!\\p{L}).*(?<![\\p{L}\\d])(?:${day})`, 'iu'),
   ],
   /** "Themen: a, b, c" in one line. */
-  list: /^(.*?(?<!\p{L})(?:themen|thema|stoff|inhalte?)(?!\p{L})[^:]{0,60}):\s*(\S.*)$/iu,
+  list: /^(.*?(?<!\p{L})(?:\p{L}{0,20}themen|thema|stoff|inhalte?)(?!\p{L})[^:]{0,60}):\s*(\S.*)$/iu,
   /** Where a page or exercise number starts, with the book in front of it. */
   pages:
     /(?<!\p{L})(?:(?:im|auf|siehe)\s+)?(?:(?:AB|AH|LB|SB|arbeitsblatt|workbook|\p{L}{0,20}(?:buch|heft))[\s,:]*)?(?:S\.|seiten?|nr\.|aufg\.|aufgaben?)\s*\d/iu,
