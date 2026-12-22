@@ -372,7 +372,6 @@ export const child = {
     runStart: 'Hake heute alles ab, dann beginnt deine Serie.',
     read: 'Vorlesen',
     stopRead: 'Vorlesen beenden',
-    pick: 'Tippe auf eine Station, dann siehst du hier deine Aufgaben.',
     noTasks: 'Hier gibt es keine einzelnen Aufgaben.',
     mock: (m: number) => `Probearbeit: ${m} Minuten mit Uhr`,
     panel: 'Schritt',

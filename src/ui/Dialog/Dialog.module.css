@@ -38,7 +38,7 @@
   margin-block-end: calc(-1 * var(--sp-8));
 }
 .sheet {
-  inline-size: 100%;
+  inline-size: min(100%, var(--dialog));
   max-block-size: 85dvh;
   margin-block: auto 0;
   border-end-start-radius: 0;
