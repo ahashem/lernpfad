@@ -91,7 +91,7 @@ export function PasteEditor({
         </>
       ) : (
         <p className={shared.error} role="alert">
-          {t.editor.tooBig}
+          {t.goalError.size}
         </p>
       )}
     </div>
