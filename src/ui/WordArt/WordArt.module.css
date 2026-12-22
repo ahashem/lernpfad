@@ -7,6 +7,10 @@
   font: 400 var(--fs-art)/1.05 var(--f-art);
   color: var(--c-ink);
 }
+.big {
+  justify-content: center;
+  font-size: var(--fs-art-big);
+}
 .word {
   display: inline-flex;
   flex-wrap: wrap;

@@ -155,9 +155,12 @@ test('homework for tomorrow joins the plan of a day that is already finished', a
   await today.getByRole('button', { name: /^Geschafft/ }).click();
   await page.getByRole('button', { name: 'Weiter so!' }).click();
   await expect(today.getByRole('heading', { name: 'Fertig für heute!' })).toBeVisible();
+  await page.waitForTimeout(550); // two quick taps count as one
+  await today.getByRole('button', { name: 'Später' }).click();
+  await expect(today).toContainText('1 Aufgabe geschafft');
   await page.getByRole('button', { name: 'Hausaufgabe' }).click();
   await page.getByLabel('Was ist zu tun?').fill('Arbeitsblatt');
   await page.getByRole('button', { name: 'Eintragen' }).click();
-  await expect(today.getByRole('checkbox', { checked: false })).toHaveCount(1);
+  await expect(today.getByRole('button', { name: /^Geschafft/ })).toBeVisible();
   await expect(today.getByRole('heading', { name: 'Fertig für heute!' })).toBeHidden();
 });
