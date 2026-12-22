@@ -89,7 +89,7 @@ export function TodayCard({
             ? t.today.intro(open.length, open.length < items.length, minutes)
             : t.today[`${mood}Text`]}
         </p>
-        <button type="button" className={shared.btn} onClick={onHomework}>
+        <button type="button" className={`${shared.btn} ${s.homework}`} onClick={onHomework}>
           <IconPlus size={20} aria-hidden />
           {t.homework.add}
         </button>

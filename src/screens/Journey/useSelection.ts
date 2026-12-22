@@ -5,16 +5,14 @@ import type { Goal, ID } from '../../domain/types.ts';
 import { nextStepId, stepAccess, type StepAccess } from '../../domain/unlock.ts';
 
 interface Selection {
-  subjectId: ID | null;
   goalId: ID | null;
   stepId: ID | null;
   /** The path on screen. It stays while homework is picked. */
   pathId: ID | null;
 }
-const NONE: Selection = { subjectId: null, goalId: null, stepId: null, pathId: null };
+const NONE: Selection = { goalId: null, stepId: null, pathId: null };
 
 export interface JourneySelection {
-  subjectId: ID | null;
   goals: Goal[];
   goal: Goal | null;
   pathGoal: Goal | null;
@@ -27,12 +25,11 @@ export interface JourneySelection {
 export function useSelection(): JourneySelection {
   const { data, progress, ctx } = useApp();
   const [picked, setPicked] = useState(NONE);
-  const all = activeGoals(data);
-  const goals = all.filter((g) => !picked.subjectId || g.subjectId === picked.subjectId);
+  const goals = activeGoals(data);
   const select = (patch: Partial<Selection>) =>
     setPicked((old) => {
       const next = { ...old, ...patch };
-      const goal = all.find((g) => g.id === patch.goalId);
+      const goal = goals.find((g) => g.id === patch.goalId);
       if (patch.goalId === null) next.pathId = null;
       else if (goal && hasPath(goal)) next.pathId = goal.id;
       return next;
@@ -51,5 +48,5 @@ export function useSelection(): JourneySelection {
     ids[0] ??
     null;
   const pathAccess = accessOf(pathGoal);
-  return { subjectId: picked.subjectId, goals, goal, pathGoal, pathAccess, step, access, select };
+  return { goals, goal, pathGoal, pathAccess, step, access, select };
 }
