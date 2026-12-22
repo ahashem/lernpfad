@@ -14,10 +14,13 @@ import s from './GoalEditor.module.css';
 export function GoalActions({
   goal,
   subject,
+  changed,
   onClose,
 }: {
   goal: Goal;
   subject: Subject;
+  /** The editor holds changes that are not saved yet. */
+  changed: boolean;
   onClose: (saved?: ID) => void;
 }) {
   const { data, neutral } = useApp();
@@ -30,13 +33,15 @@ export function GoalActions({
     <>
       <section className={s.more}>
         <p className={shared.help}>{neutral ? t.editor.exportNoteNeutral : t.editor.exportNote}</p>
+        {changed && <p className={shared.help}>{t.editor.saveFirst}</p>}
         <div className={shared.row}>
-          <button type="button" className={shared.btn} onClick={share}>
+          <button type="button" className={shared.btn} disabled={changed} onClick={share}>
             {t.editor.export}
           </button>
           <button
             type="button"
             className={shared.btn}
+            disabled={changed}
             onClick={() => {
               void attempt(setGoalDone(goal.id, goal.doneAt === undefined));
               onClose(goal.id);

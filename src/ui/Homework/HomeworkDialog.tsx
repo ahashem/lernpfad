@@ -34,7 +34,7 @@ export function HomeworkDialog({
     if (await attempt(saveGoal(goal))) onClose(goal.id);
   };
   return (
-    <Dialog title={t.homework.title} onClose={() => onClose()}>
+    <Dialog title={t.homework.title} onClose={() => onClose()} dismissable={false}>
       <form className={shared.stack} onSubmit={(e) => void attempt(submit(e))}>
         <label className={shared.field}>
           {t.homework.what}

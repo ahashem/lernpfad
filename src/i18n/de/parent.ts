@@ -48,6 +48,11 @@ export const parent = {
     deleteAsk:
       'Dieses Ziel mit allen Häkchen und Einschätzungen löschen? Das lässt sich nicht rückgängig machen.',
     tooBig: 'Die Checkliste ist zu lang.',
+    discard: 'Änderungen verwerfen?',
+    discardAsk: 'Die Änderungen an diesem Ziel sind noch nicht gespeichert.',
+    discardYes: 'Verwerfen',
+    keepEditing: 'Weiter bearbeiten',
+    saveFirst: 'Zum Teilen oder Ablegen bitte erst die Änderungen speichern.',
     export: 'Als Pfad-Datei teilen',
     exportNote:
       'Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht. Es werden keine Daten deines Kindes weitergegeben.',
