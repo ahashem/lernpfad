@@ -22,6 +22,7 @@ export const child = {
     updateNow: 'Jetzt aktualisieren',
     error: 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
     crash: 'Hier ist etwas schiefgegangen. Was gespeichert war, ist noch da.',
+    lost: 'Die gespeicherten Daten sind gerade nicht erreichbar. Es wurde nichts gelöscht. Bitte lade die Seite neu.',
     reload: 'Neu laden',
   },
   common: {
