@@ -1,0 +1,75 @@
+import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+import { siteConfig } from './site.config.ts';
+
+const CSP =
+  "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'";
+
+/** Only in the build: the dev server needs inline scripts for hot reload. */
+const csp = (): Plugin => ({
+  name: 'lernpfad-csp',
+  apply: 'build',
+  transformIndexHtml: () => [
+    {
+      tag: 'meta',
+      attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP },
+      injectTo: 'head-prepend',
+    },
+  ],
+});
+const legalWarning = (): Plugin => ({
+  name: 'lernpfad-legal',
+  apply: 'build',
+  buildEnd() {
+    for (const [page, text] of Object.entries(siteConfig))
+      if (!text.some((l) => l.trim()))
+        this.warn(`site.config.ts: "${page}" is empty. Fill it in before publishing.`);
+  },
+});
+
+export default defineConfig({
+  // './' works in any folder. Set LERNPFAD_BASE=/some/path/ if a host needs an absolute one.
+  base: process.env.LERNPFAD_BASE ?? './',
+  // One file for all: the budget is 200 KB gzipped, `npm run size` checks it.
+  build: { assetsInlineLimit: 0, target: 'es2022', chunkSizeWarningLimit: 700 },
+  plugins: [
+    react(),
+    csp(),
+    legalWarning(),
+    VitePWA({
+      registerType: 'prompt',
+      injectRegister: false,
+      manifest: {
+        name: 'Lernpfad',
+        short_name: 'Lernpfad',
+        lang: 'de',
+        display: 'standalone',
+        start_url: '.',
+        scope: '.',
+        background_color: '#F3EFE4',
+        theme_color: '#2D6A4F',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: 'icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: [
+          '**/*.{js,css,html,svg,png,json}',
+          '**/*-latin-{wght,400}-normal*.woff2',
+          '**/*-latin-ext-{wght,400}-normal*.woff2',
+        ],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        navigateFallback: 'index.html',
+      },
+    }),
+  ],
+});

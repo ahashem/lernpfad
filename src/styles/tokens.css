@@ -1,0 +1,182 @@
+/* tokens.css: the only file that may contain raw colour values */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --c-page: #f3efe4;
+  --c-panel: #ffffff;
+  --c-sunken: #f1ece0;
+  --c-line: #e0d8c6; /* decorative dividers only */
+  --c-line-strong: #857e6c; /* input and checkbox borders, 3:1 */
+
+  /* Text */
+  --c-ink: #1e2b22;
+  --c-ink-soft: #5a665d;
+  --c-on-color: #ffffff;
+  --c-on-sun: #1e2b22;
+
+  /* Brand and actions */
+  --c-primary: #2d6a4f;
+  --c-sun: #f2b11b;
+  --c-danger: #c6432b;
+  --c-success: #17794b;
+
+  /* Header */
+  --c-header: #2d6a4f;
+  --c-header-ink: #ffffff;
+  --c-header-btn: rgba(255, 255, 255, 0.14);
+  --c-header-track: rgba(255, 255, 255, 0.25);
+  --c-header-line: transparent;
+
+  /* Map */
+  --c-map: #e1ecd9;
+  --c-hill: #d3e3c8;
+  --c-trail: #ffffff;
+  --c-locked: #7b8778;
+  --map-grid: none;
+
+  /* Buttons on a subject-coloured banner */
+  --c-banner-btn: rgba(0, 0, 0, 0.2);
+
+  /* Rating faces, same in both skins. Always pair with a label, never use as text */
+  --c-rate-1: #ee6a50;
+  --c-rate-2: #f5b32f;
+  --c-rate-3: #8cc152;
+  --c-rate-4: #1e9e62;
+  --c-face-ink: #14213d;
+
+  /* Cups */
+  --c-bronze: #c9853f;
+  --c-silver: #a7b1bc;
+  --c-gold: #f2b11b;
+  --c-diamond: #4dc3e8;
+
+  /* Word-art letters, cycling */
+  --c-wa-1: #ff5a5f;
+  --c-wa-2: #ffb400;
+  --c-wa-3: #00a6a6;
+  --c-wa-4: #3d7dff;
+  --c-wa-5: #8f5cff;
+  --c-wa-6: #2bb673;
+
+  /* Overlay */
+  --c-scrim: rgba(10, 18, 45, 0.55);
+
+  /* Subject swatches: white text on each is at least 4.5:1 */
+  --s-red: #c2413b;
+  --s-orange: #b4501a;
+  --s-amber: #9a6b12;
+  --s-olive: #6b6f12;
+  --s-leaf: #4c7a1e;
+  --s-green: #3b7d3a;
+  --s-emerald: #1f7a5c;
+  --s-teal: #0e7c86;
+  --s-cyan: #1b7499;
+  --s-blue: #2563a8;
+  --s-indigo: #5b4fc4;
+  --s-violet: #7a3e9d;
+  --s-magenta: #a8327a;
+  --s-rose: #c0356b;
+  --s-slate: #3f5f7f;
+  --s-brown: #8a5a2b;
+
+  /* Type */
+  --f-body: 'Nunito Variable', system-ui, sans-serif;
+  --f-head: 'Nunito Variable', system-ui, sans-serif;
+  --f-art: 'Lilita One', 'Nunito Variable', sans-serif;
+  --fs-base: 16px; /* stage sets 16, 18 or 20px */
+  --fs-xs: calc(var(--fs-base) * 0.8125); /* 13px: smallest allowed */
+  --fs-sm: calc(var(--fs-base) * 0.875); /* 14px */
+  --fs-md: var(--fs-base); /* 16px */
+  --fs-lg: calc(var(--fs-base) * 1.25); /* 20px */
+  --fs-xl: calc(var(--fs-base) * 1.5); /* 24px */
+  --fs-2xl: calc(var(--fs-base) * 1.875); /* 30px */
+  --fs-3xl: calc(var(--fs-base) * 2.5); /* 40px */
+  --fs-goal: clamp(22px, 2.2vw, 32px);
+  --fs-art: clamp(30px, 6vw, 92px);
+  --lh-tight: 1.05;
+  --lh-snug: 1.25;
+  --lh-body: 1.5;
+  --fw-body: 400;
+  --fw-label: 700;
+  --fw-strong: 800;
+
+  /* Space */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  /* Shape */
+  --r-control: 12px;
+  --r-panel: 16px;
+  --r-check: 8px;
+  --r-pill: 999px;
+  --bw-line: 2px;
+  --bw-select: 3px;
+  --bw-stop: 4px;
+
+  /* Elevation: only path stops have it */
+  --e-stop: 0 5px 0 rgba(0, 0, 0, 0.15);
+
+  /* Sizes */
+  --tap: 48px; /* minimum touch target */
+  --stop: 58px;
+  --stop-mock: 70px;
+  --icon-sm: 26px;
+  --icon-md: 30px;
+  --icon-lg: 40px;
+  --rail: 230px;
+  --rail-compact: 76px;
+  --detail: 360px;
+  --detail-compact: 340px;
+  --app-max: 1680px;
+  --dialog: 720px;
+
+  /* Motion */
+  --t-fast: 150ms;
+  --t-mid: 400ms;
+  --t-slow: 600ms;
+  --t-toast: 1800ms;
+  --t-hold: 1500ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* Layers */
+  --z-map-label: 1;
+  --z-sheet: 15;
+  --z-dialog: 20;
+  --z-confetti: 25;
+  --z-toast: 30;
+}
+
+:root[data-skin='heft'] {
+  --c-page: #fafaf6;
+  --c-sunken: #f2f4f8;
+  --c-line: #dce2ec;
+  --c-line-strong: #76809a;
+  --c-ink: #172545;
+  --c-ink-soft: #56617a;
+  --c-primary: #1f3a68;
+  --c-sun: #ffd43b;
+  --c-header: #ffffff;
+  --c-header-ink: #172545;
+  --c-header-btn: #f2f4f8;
+  --c-header-track: #dce2ec;
+  --c-header-line: #dce2ec;
+  --c-map: #f3f6fb;
+  --c-hill: transparent;
+  --c-trail: #9aa8c2;
+  --c-locked: #7d889c;
+  --map-grid:
+    linear-gradient(#e3e9f3 1px, transparent 1px) 0 0/20px 20px,
+    linear-gradient(90deg, #e3e9f3 1px, transparent 1px) 0 0/20px 20px;
+  --f-body: 'Lexend Variable', system-ui, sans-serif;
+  --f-head: 'Lexend Variable', system-ui, sans-serif;
+  --r-control: 6px;
+  --r-panel: 8px;
+  --r-check: 4px;
+}

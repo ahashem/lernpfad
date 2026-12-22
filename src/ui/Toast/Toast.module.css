@@ -1,0 +1,25 @@
+.toast {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: max(var(--sp-6), env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  place-items: center;
+  pointer-events: none;
+  margin: 0;
+  padding: 0 var(--sp-3);
+  border: 0;
+  background: none;
+  inline-size: auto;
+  block-size: auto;
+  inset-block-start: auto;
+}
+.toast:popover-open {
+  display: grid;
+}
+.toast span:not(:empty) {
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--r-control);
+  background: var(--c-ink);
+  color: var(--c-panel);
+  font-weight: var(--fw-strong);
+}

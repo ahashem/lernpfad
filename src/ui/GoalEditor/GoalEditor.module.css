@@ -1,0 +1,102 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: var(--bw-line) solid var(--c-line);
+  border-radius: var(--r-control);
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--r-control);
+  background: var(--c-sunken);
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.line > input {
+  font-weight: var(--fw-label);
+}
+.tools {
+  display: flex;
+  flex: none;
+}
+.tools button {
+  background: none;
+}
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-inline-start: var(--sp-3);
+  border-inline-start: 3px solid var(--c-line);
+}
+.task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.task > input:first-child {
+  flex: 1 1 180px;
+}
+.task > select {
+  flex: 0 1 140px;
+}
+.task > input[type='number'] {
+  flex: 0 0 100px;
+}
+.preview {
+  padding: var(--sp-3);
+  border-radius: var(--r-control);
+  background: var(--c-sunken);
+}
+.preview ol {
+  list-style: decimal inside;
+}
+.preview small {
+  display: block;
+  padding-inline-start: var(--sp-5);
+  color: var(--c-ink-soft);
+}
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-block-start: var(--sp-3);
+  border-block-start: 1px solid var(--c-line);
+}
+.actions {
+  position: sticky;
+  inset-block-end: 0;
+  padding-block: var(--sp-2);
+  background: var(--c-panel);
+}
+.section summary,
+.step summary,
+summary {
+  min-block-size: var(--tap);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: var(--fw-label);
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 699px) {
+  .line {
+    flex-wrap: wrap;
+  }
+  .section {
+    padding: var(--sp-2);
+  }
+  .step {
+    padding: var(--sp-2);
+  }
+}

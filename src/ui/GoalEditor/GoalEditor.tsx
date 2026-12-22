@@ -1,0 +1,131 @@
+import { useState, type FormEvent } from 'react';
+import { useApp } from '../../app/context.ts';
+import { attempt } from '../../app/feedback.ts';
+import { templateSections } from '../../config/templates.ts';
+import { defaultTitle, makeGoal, saveGoal } from '../../db/goals.ts';
+import { newId } from '../../db/newId.ts';
+import { goalSchema, withinLimits } from '../../db/schema.ts';
+import { finishDraft } from '../../domain/goalDraft.ts';
+import type { Goal, ID, Section } from '../../domain/types.ts';
+import { t } from '../../i18n/index.ts';
+import { Dialog } from '../Dialog/Dialog.tsx';
+import shared from '../shared.module.css';
+import { ChecklistEditor } from './ChecklistEditor.tsx';
+import { GoalActions } from './GoalActions.tsx';
+import s from './GoalEditor.module.css';
+import { GoalFields, MoreFields } from './GoalFields.tsx';
+import { PasteEditor } from './PasteEditor.tsx';
+
+export function GoalEditor({
+  goal,
+  subjectId,
+  onClose,
+}: {
+  goal: Goal | null;
+  subjectId: ID | null;
+  onClose: (saved?: ID) => void;
+}) {
+  const { data, stage, subject } = useApp();
+  const [draft, setDraft] = useState<Goal>(
+    () =>
+      goal ?? {
+        ...makeGoal(
+          {
+            profileId: data.profile.id,
+            subjectId: subjectId ?? data.subjects.find((x) => !x.archived)?.id ?? '',
+            type: stage.firstGoal,
+            title: '',
+            date: null,
+          },
+          stage.routine,
+        ),
+        sections: [],
+      },
+  );
+  const [mode, setMode] = useState<'list' | 'paste'>('list'),
+    [touched, setTouched] = useState(false),
+    [error, setError] = useState('');
+  const set = (patch: Partial<Goal>) => setDraft((d) => ({ ...d, ...patch }));
+  const setSections = (sections: Section[]) => {
+    setTouched(true);
+    set({ sections });
+  };
+  const sub = subject(draft.subjectId),
+    books = sub?.books ?? [];
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const next = finishDraft(draft, {
+      title: defaultTitle(draft.type, sub?.name ?? '', draft.typeLabel?.trim() || stage.examWord),
+      template: () => templateSections(draft.type, newId, stage.routine),
+      touched,
+      newId,
+    });
+    if (!withinLimits(next.sections) || !goalSchema.safeParse(next).success) {
+      setError(t.editor.tooBig);
+      return;
+    }
+    if (await attempt(saveGoal(next))) onClose(next.id);
+  };
+
+  return (
+    <Dialog
+      title={goal ? t.editor.editTitle : t.editor.newTitle}
+      onClose={() => onClose()}
+      dismissable={false}
+    >
+      <form className={shared.stack} onSubmit={(e) => void attempt(submit(e))}>
+        <GoalFields draft={draft} set={set} />
+        <MoreFields draft={draft} set={set} />
+
+        <div className={shared.row}>
+          <h3>{t.editor.checklist}</h3>
+          <button
+            type="button"
+            className={shared.chip}
+            aria-pressed={mode === 'list'}
+            onClick={() => setMode('list')}
+          >
+            {t.editor.list}
+          </button>
+          <button
+            type="button"
+            className={shared.chip}
+            aria-pressed={mode === 'paste'}
+            onClick={() => setMode('paste')}
+          >
+            {t.editor.paste}
+          </button>
+        </div>
+        {draft.sections.length === 0 && <p className={shared.help}>{t.editor.emptyList}</p>}
+        {mode === 'list' ? (
+          <ChecklistEditor sections={draft.sections} books={books} onChange={setSections} />
+        ) : (
+          <PasteEditor
+            sections={draft.sections}
+            books={books}
+            onApply={(x) => {
+              setSections(x);
+              setMode('list');
+            }}
+          />
+        )}
+
+        {error && (
+          <p className={shared.error} role="alert">
+            {error}
+          </p>
+        )}
+        <div className={`${shared.end} ${s.actions}`}>
+          <button type="button" className={shared.btn} onClick={() => onClose()}>
+            {t.common.cancel}
+          </button>
+          <button type="submit" className={shared.primary} disabled={mode === 'paste' || !sub}>
+            {t.common.save}
+          </button>
+        </div>
+      </form>
+      {goal && sub && <GoalActions goal={goal} subject={sub} onClose={onClose} />}
+    </Dialog>
+  );
+}
