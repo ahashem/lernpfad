@@ -1,11 +1,10 @@
 /**
- * Details of the person or organisation that runs this site.
- * Each string is one paragraph, shown as plain text. The build warns while a page is empty.
- * What has to be here is for the owner to decide.
+ * The person who runs this site, shown in the imprint and on the privacy page.
+ * The build warns while a value is empty. The texts themselves are in src/i18n/de/legal.ts.
  *
  * This repository is public. Name, address and email come from build variables, see the README.
  */
-export const siteConfig: { imprint: string[]; privacy: string[] } = {
-  imprint: [process.env.LERNPFAD_OWNER ?? '', process.env.LERNPFAD_EMAIL ?? ''],
-  privacy: [],
+export const siteConfig = {
+  owner: process.env.LERNPFAD_OWNER ?? '',
+  email: process.env.LERNPFAD_EMAIL ?? '',
 };

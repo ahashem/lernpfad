@@ -238,7 +238,7 @@ export const parent = {
     imprint: 'Impressum',
     privacy: 'Datenschutz',
     missing:
-      'Hier fehlen noch die Angaben der Betreiberin oder des Betreibers. Sie werden in der Datei site.config.ts eingetragen.',
+      'Hier fehlen noch die Angaben der Betreiberin oder des Betreibers. Wie sie eingetragen werden, steht in der README.',
     back: 'Zurück',
   },
 } as const;

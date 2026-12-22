@@ -11,7 +11,9 @@ export interface Row {
 
 /** Longer lines stay as they are: searching them for patterns could freeze the page. */
 const MAX_LINE = 1000;
-const CHAT_HEADER = /^\s*\[[^\]]{0,30}\d:\d\d[^\]]{0,30}\]\s*[^:]{1,60}:\s*/;
+/** Phones copy a chat line as "[date, time] Name:", exported chats have "date, time - Name:". */
+const CHAT_HEADER =
+  /^\s*(?:\[[^\]]{0,30}\d:\d\d[^\]]{0,30}\]|\d{1,2}\.\d{1,2}\.\d{2,4},? \d{1,2}:\d\d [-–])\s*[^:]{1,60}:\s*/;
 const BULLET = /^(?:[-–—*•·▪◦‣☐□○✓✔]|\d{1,2}\)|[a-z]\))\s+/u;
 const NUMBER = /^(\d{1,2})\.\s+/;
 const BOXES = /(?:[\s☐☑□○◯☺☹🙂😐🙁]|\uFE0F)+$/u;
