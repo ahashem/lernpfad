@@ -1,14 +1,20 @@
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { ensurePlan, swapTask } from '../../db/actions.ts';
-import { complete, taskKey } from '../../domain/progress.ts';
-import { loadOf, resolvePlan, taskMinutes, type ResolvedItem } from '../../domain/today.ts';
+import { complete, hasFaces, taskKey } from '../../domain/progress.ts';
+import {
+  loadOf,
+  resolvePlan,
+  sameItem,
+  taskMinutes,
+  type ResolvedItem,
+} from '../../domain/today.ts';
 import type { ID, PlanItem } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
-import { NextTest } from './NextTest.tsx';
+import { NowCard } from './NowCard.tsx';
 import { dailyRoutines, Routines } from './Routines.tsx';
 import s from './TodayCard.module.css';
 import { TodayItem } from './TodayItem.tsx';
@@ -20,6 +26,8 @@ function moodOf(tasks: readonly boolean[], routines: readonly boolean[], free: b
   if (routines.length) return routines.every(Boolean) ? 'done' : 'routine';
   return 'empty';
 }
+
+const keyOf = ({ item }: ResolvedItem) => taskKey(item.goalId, item.stepId, item.taskId);
 
 export function TodayCard({
   onShow,
@@ -35,6 +43,7 @@ export function TodayCard({
   const plan = data.plans.find((p) => p.day === today);
   const items = free ? [] : resolvePlan(data, plan?.items ?? [], today, progress);
   const shown = useRef<PlanItem[]>([]);
+  const [ticked, setTicked] = useState<PlanItem | null>(null);
   useEffect(() => {
     if (!free && items.length === 0) void attempt(ensurePlan(profile.id, today));
   }, [free, items.length, data.goals, today, profile.id]);
@@ -54,10 +63,21 @@ export function TodayCard({
       free,
     ),
     finished = mood === 'done';
+  const asked = items.find((r) => r.done && ticked && sameItem(r.item, ticked));
+  const now = asked && hasFaces(asked.goal) ? asked : open[0];
   const swap = async (r: ResolvedItem) => {
     shown.current.push(r.item);
     if (!(await swapTask(profile.id, today, r.item, shown.current))) toast(t.today.noSwap);
   };
+  const show = (r: ResolvedItem) => onShow(r.goal.id, r.item.stepId);
+  const list = (rows: ResolvedItem[]) =>
+    rows.length > 0 && (
+      <ol className={s.list}>
+        {rows.map((r) => (
+          <TodayItem key={keyOf(r)} entry={r} onShow={() => show(r)} onTicked={setTicked} />
+        ))}
+      </ol>
+    );
   return (
     <section className={s.card} data-finished={finished || undefined} aria-label={t.today.region}>
       <div className={s.head}>
@@ -65,30 +85,29 @@ export function TodayCard({
           <span>{t.today[`${mood}Title`]}</span>
         </h2>
         <p className={shared.help}>
-          {mood === 'plan' ? t.today.intro(items.length, minutes) : t.today[`${mood}Text`]}
+          {mood === 'plan'
+            ? t.today.intro(open.length, open.length < items.length, minutes)
+            : t.today[`${mood}Text`]}
         </p>
-      </div>
-      <div className={s.tasks}>
-        {items.length > 0 && (
-          <ol className={s.list}>
-            {items.map((r) => (
-              <TodayItem
-                key={taskKey(r.item.goalId, r.item.stepId, r.item.taskId)}
-                entry={r}
-                onShow={() => onShow(r.goal.id, r.item.stepId)}
-                onSwap={() => void attempt(swap(r))}
-              />
-            ))}
-          </ol>
-        )}
-        <Routines onShow={onShow} />
-      </div>
-      <div className={s.more}>
-        <NextTest onShow={onShow} />
         <button type="button" className={shared.btn} onClick={onHomework}>
           <IconPlus size={20} aria-hidden />
           {t.homework.add}
         </button>
+      </div>
+      {list(items.filter((r) => r.done && r !== now))}
+      {now && (
+        <NowCard
+          key={keyOf(now)}
+          entry={now}
+          onShow={() => show(now)}
+          onSwap={() => void attempt(swap(now))}
+          onTicked={setTicked}
+          onRated={() => setTicked(null)}
+        />
+      )}
+      {list(open.filter((r) => r !== now))}
+      <Routines onShow={onShow} />
+      <div className={s.more}>
         {canEdit && goals.length > 0 && !finished && !free && (
           <button
             type="button"

@@ -72,11 +72,7 @@ test('two children never share data', async ({ page }) => {
   const done = page
     .getByRole('region', { name: 'Aufgaben für heute' })
     .getByRole('checkbox', { checked: true });
-  await page
-    .getByRole('region', { name: 'Aufgaben für heute' })
-    .getByRole('checkbox')
-    .first()
-    .click();
+  await page.getByRole('button', { name: /^Geschafft/ }).click();
   await expect(done).toHaveCount(1);
   for (const [name, count] of [
     ['Eule', 0],
@@ -93,11 +89,7 @@ test('two children never share data', async ({ page }) => {
 
 test('renaming a step by hand or by pasting keeps its progress', async ({ page }) => {
   await open(page, [child(9)]);
-  await page
-    .getByRole('region', { name: 'Aufgaben für heute' })
-    .getByRole('checkbox')
-    .first()
-    .click();
+  await page.getByRole('button', { name: /^Geschafft/ }).click();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('textbox', { name: 'Schritt', exact: true }).first().fill('Neuer Name');
   await page.getByRole('button', { name: 'Speichern' }).click();
@@ -123,7 +115,7 @@ test('a pasted chat message replaces the template and gives tasks for today', as
   fresh.goals[0]!.placeholder = true;
   await open(page, [fresh]);
   const today = page.getByRole('region', { name: 'Aufgaben für heute' });
-  await today.getByRole('checkbox').first().click();
+  await today.getByRole('button', { name: /^Geschafft/ }).click();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('button', { name: 'Text einfügen' }).click();
   await page
@@ -160,7 +152,7 @@ test('a day without tasks is a free day, and homework is added without parent mo
 test('homework for tomorrow joins the plan of a day that is already finished', async ({ page }) => {
   await open(page, [child(1)]);
   const today = page.getByRole('region', { name: 'Aufgaben für heute' });
-  await today.getByRole('checkbox').click();
+  await today.getByRole('button', { name: /^Geschafft/ }).click();
   await page.getByRole('button', { name: 'Weiter so!' }).click();
   await expect(today.getByRole('heading', { name: 'Fertig für heute!' })).toBeVisible();
   await page.getByRole('button', { name: 'Hausaufgabe' }).click();

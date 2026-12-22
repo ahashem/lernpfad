@@ -6,7 +6,7 @@ import { APP, child, download, open, openSettings } from './support.ts';
 test('saving, deleting and loading a backup brings everything back', async ({ page }) => {
   await open(page, [child(9)]);
   const plan = page.getByRole('region', { name: 'Aufgaben für heute' }).getByRole('checkbox');
-  await plan.first().click();
+  await page.getByRole('button', { name: /^Geschafft/ }).click();
   await expect(plan.first()).toBeChecked();
   const xp = page.getByText(/· \d+ XP$/);
   const before = await xp.innerText();
