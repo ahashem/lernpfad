@@ -55,7 +55,7 @@ const section = z.object({
 type Archivable = { archived?: boolean | undefined };
 type Sized = { steps: (Archivable & { tasks: (Archivable & { text: string })[] })[] }[];
 /** Archived entries only carry progress. They have their own cap and take no room from the checklist. */
-const withinLimits = (sections: Sized): boolean => {
+export const withinLimits = (sections: Sized): boolean => {
   const steps = sections.flatMap((s) => s.steps),
     tasks = steps.flatMap((s) => s.tasks.map((k) => s.archived || k.archived));
   const active = steps.filter((s) => !s.archived).length,
