@@ -9,6 +9,7 @@ z.config({ jitless: true });
 export const LIMITS = {
   pathBytes: 1_000_000,
   backupBytes: 20_000_000,
+  pasteChars: 100_000,
   sections: 40,
   steps: 200,
   tasks: 1000,

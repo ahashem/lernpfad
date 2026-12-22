@@ -77,6 +77,8 @@ The limit is a ceiling, not a target. If a test does not fit, merge cases into a
 
 - Ask Ahmed before adding a runtime dependency, a network request or a new kind of stored data.
 - Every schema change has a Dexie version, an upgrade function and one test that upgrades a fixture.
+- One small pull request per feature, working from end to end: rules, storage, screen, texts and test together. Never a whole version or a single layer.
+- When a pull request is done, a separate reviewer checks it and merges it. What the review finds is fixed in a follow-up pull request. Only something a later fix cannot undo, such as a secret or a child's data, or a failing check holds up the merge.
 - One purpose per commit and pull request. The subject is imperative, at most 72 characters, and says what changes.
 - Do not reformat or refactor code your change does not need.
 - Never commit secrets, build output or a child's real data, not even in fixtures.
