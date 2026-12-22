@@ -42,6 +42,14 @@ const headers = (): Plugin => ({
     this.emitFile({ type: 'asset', fileName: '_headers', source: HEADERS });
   },
 });
+/** Without an owner this is the test version, which search engines should not list. */
+const testVersion = (): Plugin => ({
+  name: 'lernpfad-test-version',
+  transformIndexHtml: () =>
+    siteConfig.owner
+      ? []
+      : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' }],
+});
 const legalWarning = (): Plugin => ({
   name: 'lernpfad-legal',
   apply: 'build',
@@ -69,6 +77,7 @@ export default defineConfig({
     csp(),
     title(),
     headers(),
+    testVersion(),
     legalWarning(),
     VitePWA({
       registerType: 'prompt',

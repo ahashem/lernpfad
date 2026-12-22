@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { siteConfig } from '../../../site.config.ts';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { attempt, toast, useToast } from '../../app/feedback.ts';
 import { useProfileData, useProfiles, useStoreKind } from '../../db/index.ts';
@@ -100,6 +101,7 @@ export function App() {
       )}
       {kind === 'lost' ? <Crash text={t.app.lost} /> : <Screen />}
       <footer className={s.footer}>
+        {!siteConfig.owner && <p>{t.app.testVersion}</p>}
         <a href="#/impressum">{t.legal.imprint}</a>
         <a href="#/datenschutz">{t.legal.privacy}</a>
       </footer>

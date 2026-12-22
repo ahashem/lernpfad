@@ -17,6 +17,7 @@ export const child = {
   lang: 'de',
   app: {
     loading: 'Einen Moment …',
+    testVersion: 'Testversion: Bitte noch nichts Wichtiges eintragen.',
     notSaved: 'Fortschritt wird gerade nicht gespeichert.',
     update: 'Neue Version verfügbar',
     updateNow: 'Jetzt aktualisieren',

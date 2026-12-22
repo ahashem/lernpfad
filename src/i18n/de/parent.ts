@@ -246,8 +246,7 @@ export const parent = {
   legal: {
     imprint: 'Impressum',
     privacy: 'Datenschutz',
-    missing:
-      'Hier fehlen noch die Angaben der Betreiberin oder des Betreibers. Wie sie eingetragen werden, steht in der README.',
+    missing: 'Das ist eine Testversion. Dieser Text kommt mit der Veröffentlichung.',
     back: 'Zurück',
   },
 } as const;

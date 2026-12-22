@@ -23,23 +23,21 @@ The browser tests need `npx playwright install chromium webkit` once. To use a C
 
 ## Publishing
 
-The first version goes on GitHub Pages, at `https://ahashem.github.io/lernpfad/`. Cloudflare with an own domain comes later.
+GitHub Pages holds the test version, at `https://ahashem.github.io/lernpfad/`. Production comes later on Cloudflare with an own domain.
 
-### GitHub Pages
+### Test version on GitHub Pages
 
-A merge never publishes anything. Every version goes out by hand:
+Every merge into `main` publishes it. For that, the source under Settings > Pages must be "GitHub Actions". "Deploy from a branch" publishes the source files instead of the app.
 
-1. Once: under Settings > Secrets and variables > Actions, add the repository secret `LERNPFAD_OWNER` (name and postal address in one line) and, if wanted, `LERNPFAD_EMAIL`. Use secrets, not variables: the logs of this public repository are public. Both values are still visible to everyone in the imprint of the site. Without a name the workflow stops before it publishes.
-2. Once: under Settings > Pages, set the source to "GitHub Actions". Never choose "Deploy from a branch", which publishes the source files.
-3. Check that the last Check run on `main` is green. Then, under Actions > "Publish on GitHub Pages", choose "Run workflow" on `main`. The site is public to everyone from then on.
+It is open to everyone who has the address. The build has no `LERNPFAD_OWNER`, so the footer says that it is a test version, imprint and privacy page are still empty, and search engines are asked not to list it. Do not give the address to other families.
 
 **What GitHub cannot do:** it ignores `dist/_headers`. The page itself still sets the content security policy and the referrer rule. Lost are `frame-ancestors` (other sites can show the app in a frame), `nosniff`, our own `Strict-Transport-Security` and the long caching.
 
 **One storage area for each account:** browsers treat all of `ahashem.github.io` as one site. Publish no other project there, because its scripts could read the children's data.
 
-**Moving to an own domain:** the data does not move with the app. Families save a backup at the old address and load it at the new one. So keep the old address running with a notice that says so, and do not enter the domain in the Pages settings: GitHub would then redirect the old address, and nobody could reach the old data to save it.
+**The data stays with this address.** Whoever wants to keep test data for production saves a backup here and loads it there. Do not enter the production domain in the Pages settings: GitHub would then redirect this address, and the data here could no longer be saved.
 
-### Cloudflare, later
+### Production on Cloudflare, later
 
 Once connected, Cloudflare builds and publishes every merge into `main` as static files. GitHub needs no secrets for that. `wrangler.jsonc` holds the settings of the site, `vite.config.ts` the response headers. The test addresses that Cloudflare offers are switched off, because browser data belongs to the exact address. To try the site with its real headers, run `npm run build && npm run serve` and open http://localhost:4173.
 
