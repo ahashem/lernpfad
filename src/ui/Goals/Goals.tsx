@@ -3,7 +3,7 @@ import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { diffDays, fromDay } from '../../domain/dates.ts';
-import { countGoal, isOver, safeSteps } from '../../domain/progress.ts';
+import { countGoal, hasFaces, isOver, isTest, safeSteps } from '../../domain/progress.ts';
 import type { Day, Goal, ID } from '../../domain/types.ts';
 import { isGoalLocked } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
@@ -22,7 +22,8 @@ export function groupOf(g: Goal, today: Day): Group {
 
 export function goalWhen(g: Goal, today: Day): string {
   if (isOver(g, today)) return t.time.done;
-  if (g.type === 'routine') return g.startsOn && g.startsOn > today ? t.time.from(t.common.date(fromDay(g.startsOn))) : g.daily ? t.time.daily : t.time.weekly;
+  if (g.type === 'routine') return g.startsOn && g.startsOn > today ? t.time.from(t.common.date(fromDay(g.startsOn))) : t.time[g.repeat];
+  if (g.type === 'homework' && g.date && g.date < today) return t.time.stillOpen;
   return g.date ? t.time.left(diffDays(today, g.date)) : g.windowText || t.time.open;
 }
 
@@ -73,7 +74,7 @@ export function GoalBanner({ goal, onEdit, onLookBack }: { goal: Goal; onEdit: (
   const { ctx, progress, stage, subject, canEdit, data } = useApp();
   const sub = subject(goal.subjectId), safe = safeSteps(progress, goal);
   const type = goal.typeLabel || (goal.type === 'exam' ? stage.examWord : t.goalType[goal.type]);
-  const over = isOver(goal, ctx.today) && goal.type !== 'routine', hasResults = data.results.some((r) => r.goalId === goal.id);
+  const over = isOver(goal, ctx.today) && isTest(goal), hasResults = data.results.some((r) => r.goalId === goal.id);
   return (
     <div className={s.banner} style={subjectVar(sub?.color)} data-on-color>
       <SubjectGlyph icon={sub?.icon ?? ''} size={130} className={s.water} />
@@ -85,7 +86,7 @@ export function GoalBanner({ goal, onEdit, onLookBack }: { goal: Goal; onEdit: (
         {canEdit && goal.placeholder && <p>{t.goals.placeholder}</p>}
         {canEdit && goal.source && <p>{t.goals.source(goal.source)}</p>}
       </div>
-      {!goal.daily && <p className={s.safe}>{t.goals.safe(safe.done, safe.total)}</p>}
+      {hasFaces(goal) && <p className={s.safe}>{t.goals.safe(safe.done, safe.total)}</p>}
       {over && (canEdit || hasResults) && <button type="button" className={s.btn} onClick={onLookBack}>{t.goals.lookBack}</button>}
       {canEdit && <button type="button" className={s.btn} onClick={onEdit}><IconEdit size={20} aria-hidden />{t.common.edit}</button>}
     </div>

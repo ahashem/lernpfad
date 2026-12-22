@@ -52,7 +52,7 @@ describe('opening', () => {
     expect(isGoalLocked({ ...g, locked: true, date: '2027-01-12' }, T)).toBe(false);
   });
   it('starts routines on startsOn and keeps daily ones fully open', () => {
-    const r = { ...g, type: 'routine' as const, daily: true, startsOn: '2026-12-23' };
+    const r = { ...g, type: 'routine' as const, repeat: 'daily' as const, startsOn: '2026-12-23' };
     expect(access(data({ goals: [r] })).a1).toBe('locked');
     expect(new Set(Object.values(access(data({ goals: [r] }), '2026-12-23')))).toEqual(new Set(['open']));
   });
@@ -91,7 +91,7 @@ describe('today plan', () => {
   it('leaves out daily routines, past, finished and locked goals', () => {
     const s = [section('A', steps('a', 1))];
     expect(candidates(data({ goals: [
-      goal('d', s, { type: 'routine', daily: true }), goal('p', s, { date: '2026-12-21' }), goal('f', s, { doneAt: 1 }), goal('l', s, { locked: true }),
+      goal('d', s, { type: 'routine', repeat: 'daily' as const }), goal('p', s, { date: '2026-12-21' }), goal('f', s, { doneAt: 1 }), goal('l', s, { locked: true }),
     ] }), T)).toEqual([]);
     expect(candidates(data({ goals: [goal('t', s, { date: T })] }), T)).toHaveLength(1);
   });
@@ -116,7 +116,7 @@ describe('today plan', () => {
 });
 
 describe('routine run and week', () => {
-  const g = goal('r', [section('A', [step('a', 2)])], { type: 'routine', daily: true });
+  const g = goal('r', [section('A', [step('a', 2)])], { type: 'routine', repeat: 'daily' as const });
   const full = (...days: string[]) => days.flatMap((d) => [tick('r', 'a', 'at1', d), tick('r', 'a', 'at2', d)]);
   const run = (days: string[], today: string, free: { from: string; to: string }[] = [], extra: ReturnType<typeof tick>[] = []) => {
     const ticks = [...full(...days), ...extra];
@@ -192,7 +192,7 @@ describe('badges and cups', () => {
     expect(badges(data({ learnDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'].map((day) => ({ profileId: 'p', day })) }), '2026-12-24').has('week-goal')).toBe(true);
   });
   it('covers routines', () => {
-    const r = goal('r', [section('A', [step('a', 1)])], { type: 'routine', daily: true });
+    const r = goal('r', [section('A', [step('a', 1)])], { type: 'routine', repeat: 'daily' as const });
     const days = (k: number, m = '12') => Array.from({ length: k }, (_, i) => tick('r', 'a', 'at1', `2026-${m}-${String(i + 1).padStart(2, '0')}`));
     expect(badges(data({ goals: [r], ticks: days(3) }), '2026-12-03').has('routine-3')).toBe(true);
     expect(badges(data({ goals: [r], ticks: days(7) }), '2026-12-07').has('routine-run-7')).toBe(true);

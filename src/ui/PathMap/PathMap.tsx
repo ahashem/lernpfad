@@ -3,7 +3,7 @@ import IconLock from '@tabler/icons-react/icons/IconLock';
 import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { fromDay } from '../../domain/dates.ts';
 import { layoutPath } from '../../domain/pathmap.ts';
-import { complete, countStep, flatSteps, levelOf, type Progress } from '../../domain/progress.ts';
+import { complete, countStep, flatSteps, hasFaces, levelOf, type Progress } from '../../domain/progress.ts';
 import type { Day, Goal, ID, Level, SwatchId } from '../../domain/types.ts';
 import { nextStepId, type StepAccess } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
@@ -51,8 +51,8 @@ export const PathMap = memo(function PathMap({ goal, color, progress, access, to
   const layout = useMemo(() => layoutPath(width || 800, steps.length, rowH), [width, steps.length, rowH]);
   const next = nextStepId(goal, progress, access, today);
   const { pos, segments, height, labelW } = layout;
-  const stepDone = steps.map(({ step }) => goal.daily ? complete(countStep(progress, goal, step, today)) : levelOf(progress, goal.id, step.id) !== null);
-  const won = steps.length > 0 && steps.every(({ step }) => goal.daily ? complete(countStep(progress, goal, step, today)) : levelOf(progress, goal.id, step.id) === 4);
+  const stepDone = steps.map(({ step }) => !hasFaces(goal) ? complete(countStep(progress, goal, step, today)) : levelOf(progress, goal.id, step.id) !== null);
+  const won = steps.length > 0 && steps.every(({ step }) => !hasFaces(goal) ? complete(countStep(progress, goal, step, today)) : levelOf(progress, goal.id, step.id) === 4);
   const summit = pos[steps.length]!;
   let lastDay: Day | undefined;
   return (
@@ -75,7 +75,7 @@ export const PathMap = memo(function PathMap({ goal, color, progress, access, to
                 <li key={step.id}>
                   {flag && <span className={s.flag} style={{ insetBlockStart: p.y - 66, insetInlineStart: Math.min(Math.max(p.x, 100), width - 100) }}>{flag}</span>}
                   <Stop index={index + 1} title={step.title} look={look} level={levelOf(progress, goal.id, step.id)} next={next === step.id} selected={selected === step.id} secret={!!step.hidden && look !== 'open'} mock={step.kind === 'mock'}
-                    done={c.done} total={c.total} ticked={goal.daily && complete(c)} style={{ insetInlineStart: p.x, insetBlockStart: p.y - 29 }} onSelect={() => onSelect(step.id)} focusKey={`stop-${step.id}`} />
+                    done={c.done} total={c.total} ticked={!hasFaces(goal) && complete(c)} style={{ insetInlineStart: p.x, insetBlockStart: p.y - 29 }} onSelect={() => onSelect(step.id)} focusKey={`stop-${step.id}`} />
                 </li>
               );
             })}

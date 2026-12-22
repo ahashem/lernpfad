@@ -37,14 +37,14 @@ function snapshot(d: ProfileData, ctx: Ctx): Snapshot {
   const open = new Set<string>();
   for (const g of d.goals) {
     for (const [stepId, a] of stepAccess(g, p, d.opened, ctx.today)) if (a === 'open') open.add(`${g.id}/${stepId}`);
-    if (g.daily) continue; // a routine is done every day, that is no event of its own
+    if (g.repeat === 'daily') continue; // a routine is done every day, that is no event of its own
     const steps = flatSteps(g);
     if (steps.length && steps.every((s) => levelOf(p, g.id, s.step.id) === 4)) lists[0]!.push({ kind: 'goal-super', goalId: g.id });
-    if (complete(countGoal(p, g, ctx.today))) lists[1]!.push({ kind: 'goal-done', goalId: g.id });
+    if (g.type !== 'homework' && complete(countGoal(p, g, ctx.today))) lists[1]!.push({ kind: 'goal-done', goalId: g.id });
     for (const s of steps)
       if (s.step.kind === 'mock' && complete(countStep(p, g, s.step, ctx.today))) lists[2]!.push({ kind: 'mock', goalId: g.id, stepId: s.step.id });
     for (const s of activeSections(g)) {
-      if (complete(countSection(p, g, s, ctx.today))) lists[3]!.push({ kind: 'section-done', goalId: g.id, sectionId: s.id });
+      if (g.type !== 'homework' && complete(countSection(p, g, s, ctx.today))) lists[3]!.push({ kind: 'section-done', goalId: g.id, sectionId: s.id });
       if (activeSteps(s).every((x) => (levelOf(p, g.id, x.id) ?? 0) >= 3)) lists[4]!.push({ kind: 'section-safe', goalId: g.id, sectionId: s.id });
     }
   }

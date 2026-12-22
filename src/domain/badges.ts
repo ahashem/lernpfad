@@ -1,7 +1,7 @@
 import { CUPS, type BadgeId } from '../config/badges.ts';
 import { wellCalibrated } from './calibration.ts';
 import { addDays, toDay } from './dates.ts';
-import { activeSections, activeSteps, complete, countStep, flatSteps, isTest, levelOf, ratingOf, type Progress } from './progress.ts';
+import { activeSections, activeSteps, complete, countStep, flatSteps, hasFaces, isTest, levelOf, type Progress } from './progress.ts';
 import { daysThisWeek, routineRun } from './routine.ts';
 import type { Ctx, ID, ProfileData } from './types.ts';
 
@@ -36,7 +36,7 @@ export function badgesNow(d: ProfileData, p: Progress, ctx: Ctx): Set<BadgeId> {
     const ratings = d.ratings.filter((r) => r.goalId === g.id);
     if (ticks.length || ratings.length) subjects.add(g.subjectId);
 
-    if (!g.daily && steps.length > 0) {
+    if (hasFaces(g) && steps.length > 0) {
       add('all-rated', levels.every((l) => l !== null));
       add('goal-super', levels.every((l) => l === 4));
       add('section-safe', activeSections(g).some((s) => activeSteps(s).every((x) => (levelOf(p, g.id, x.id) ?? 0) >= 3)));
@@ -49,7 +49,7 @@ export function badgesNow(d: ProfileData, p: Progress, ctx: Ctx): Set<BadgeId> {
     add('mock-1', mocks >= 1);
     add('mock-2', mocks >= 2);
     add('calibrated', wellCalibrated(p, g, d.results));
-    if (g.daily) {
+    if (g.repeat === 'daily') {
       const days = new Set(ticks.map((t) => t.day)).size;
       add('routine-3', days >= 3);
       add('routine-30', days >= 30);
@@ -63,6 +63,3 @@ export function badgesNow(d: ProfileData, p: Progress, ctx: Ctx): Set<BadgeId> {
   add('ticks-100', d.ticks.length >= 100);
   return out;
 }
-
-/** Whether a step was ever rated, used when a deleted step must stay behind as archived. */
-export const hasRating = (p: Progress, goalId: ID, stepId: ID): boolean => ratingOf(p, goalId, stepId) !== undefined;

@@ -1,12 +1,11 @@
-import type { BadgeId } from '../config/badges.ts';
-import type { SubjectKey } from '../config/subjects.ts';
-import type { GoalType, Level, Outcome, StageId, StepKind, SwatchId } from '../domain/types.ts';
+import type { BadgeId } from '../../config/badges.ts';
+import type { SubjectKey } from '../../config/subjects.ts';
+import type { GoalType, Level, Outcome, Repeat, StageId, StepKind, SwatchId } from '../../domain/types.ts';
 
-const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
-const long = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: 'numeric', month: 'long' });
-const short = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+import { count, longDate, shortDate } from './format.ts';
 
-export const de = {
+/** Everything the child sees, plus words that both share. Stays in the school language. */
+export const child = {
   lang: 'de',
   app: {
     name: 'Lernpfad', loading: 'Einen Moment …', notSaved: 'Fortschritt wird gerade nicht gespeichert.',
@@ -16,7 +15,7 @@ export const de = {
   common: {
     save: 'Speichern', cancel: 'Abbrechen', close: 'Schließen', back: 'Zurück', next: 'Weiter', add: 'Hinzufügen', remove: 'Entfernen',
     delete: 'Löschen', up: 'Nach oben', down: 'Nach unten', edit: 'Bearbeiten', later: 'Später', done: 'Fertig', yes: 'Ja', none: 'Keine Angabe',
-    of: (a: number, b: number) => `${a} von ${b}`, date: (d: Date) => long.format(d), dateShort: (d: Date) => short.format(d),
+    of: (a: number, b: number) => `${a} von ${b}`, date: (d: Date) => longDate(d), dateShort: (d: Date) => shortDate(d),
   },
   grade: (g: number) => `Klasse ${g}`,
   stage: {
@@ -49,7 +48,7 @@ export const de = {
     'DE-SN': 'Sachsen', 'DE-ST': 'Sachsen-Anhalt', 'DE-SH': 'Schleswig-Holstein', 'DE-TH': 'Thüringen',
   } as Record<string, string>,
   scale: { none: 'Keine Noten', 'de-1-6': 'Noten 1 bis 6', 'de-0-15': '0 bis 15 Punkte', custom: 'Eigene Angaben' } as Record<string, string>,
-  goalType: { exam: 'Klassenarbeit', vocab: 'Vokabeltest', test: 'Test', routine: 'Routine' } satisfies Record<GoalType, string>,
+  goalType: { exam: 'Klassenarbeit', vocab: 'Vokabeltest', test: 'Test', homework: 'Hausaufgabe', project: 'Projekt', routine: 'Routine' } satisfies Record<GoalType, string>,
   stepKind: { learn: 'Lernen', mock: 'Probearbeit', review: 'Wiederholen' } satisfies Record<StepKind, string>,
   template: {
     exam: [
@@ -66,11 +65,19 @@ export const de = {
       { title: 'Vorbereitung', steps: ['Themen des Tests eintragen', 'Hefteinträge durchlesen'] },
       { title: 'Üben', steps: ['Aufgaben aus dem Buch üben', 'Probe-Test machen'] },
     ],
+    homework: [{ title: 'Hausaufgabe', steps: ['Hausaufgabe erledigen'] }],
+    project: [
+      { title: 'Planen', steps: ['Thema und Vorgaben der Lehrkraft eintragen', 'Material sammeln', 'Gliederung aufschreiben'] },
+      { title: 'Umsetzen', steps: ['Ersten Entwurf machen', 'Rückmeldung holen und verbessern'] },
+      { title: 'Abschluss', steps: ['Vortrag laut üben oder Text noch einmal lesen', 'Alles für die Abgabe bereitlegen'] },
+    ],
+    habit: [{ title: 'Gewohnheit', steps: ['10 Minuten lesen', 'Ranzen packen'] }],
     routine: [
       { title: 'Routine', steps: ['Hausaufgaben erledigt', 'Heft und Mappe in Ordnung', '10 Minuten wiederholen', 'Wochenrückblick: Was war schwer?'] },
     ],
-  } satisfies Record<GoalType, { title: string; steps: string[] }[]>,
-  goalTitle: { exam: (s: string, w: string) => `${w} ${s}`, vocab: (s: string) => `Vokabeltest ${s}`, test: (s: string) => `Test ${s}`, routine: (s: string) => `Routine ${s}` } satisfies Record<GoalType, (subject: string, word: string) => string>,
+  } satisfies Record<GoalType | 'habit', { title: string; steps: string[] }[]>,
+  repeat: { once: 'Einmal', daily: 'Jeden Tag', weekly: 'Jede Woche' } satisfies Record<Repeat, string>,
+  goalTitle: { exam: (s: string, w: string) => `${w} ${s}`, vocab: (s: string) => `Vokabeltest ${s}`, test: (s: string) => `Test ${s}`, homework: (s: string) => `Hausaufgabe ${s}`, project: (s: string) => `Projekt ${s}`, routine: (s: string) => `Routine ${s}` } satisfies Record<GoalType, (subject: string, word: string) => string>,
 
   rank: ['Neuling', 'Entdecker', 'Pfadfinder', 'Kartenleser', 'Bergsteiger', 'Gipfelstürmer', 'Profi', 'Legende'],
   header: {
@@ -84,16 +91,17 @@ export const de = {
   },
   time: {
     left: (days: number) => (days <= 0 ? 'heute!' : days === 1 ? 'morgen!' : `in ${days} Tagen`),
-    open: 'Termin offen', done: 'geschafft ✓', over: 'vorbei', minutes: (m: number) => `ca. ${m} Min.`, from: (d: string) => `ab ${d}`, daily: 'jeden Tag', weekly: 'Routine',
+    open: 'Termin offen', done: 'geschafft ✓', over: 'vorbei', minutes: (m: number) => `ca. ${m} Min.`, from: (d: string) => `ab ${d}`, daily: 'jeden Tag', weekly: 'jede Woche', once: 'Routine', stillOpen: 'noch offen',
   },
   today: {
-    title: 'Heute', intro: (c: number, min: number, swap: boolean) => `${n(c, 'kleine Aufgabe', 'kleine Aufgaben')}, ca. ${min} Min.${swap ? ' Tauschen erlaubt.' : ''}`,
-    doneTitle: 'Fertig für heute!', doneText: 'Mehr ist heute nicht nötig.', freeTitle: 'Heute frei', freeText: 'Gerade ist nichts offen.',
+    title: 'Heute', intro: (c: number, min: number, swap: boolean) => `${count(c, 'kleine Aufgabe', 'kleine Aufgaben')}, ca. ${min} Min.${swap ? ' Tauschen erlaubt.' : ''}`,
+    doneTitle: 'Fertig für heute!', doneText: 'Mehr ist heute nicht nötig.', freeTitle: 'Heute frei', freeText: 'Gerade ist nichts offen.', dayOff: 'Heute ist Pause.',
     way: 'Weg zum nächsten Test', wayLabel: (a: number, b: number) => `${a} von ${b} Aufgaben für die nächsten Tests erledigt`,
     nextTest: (title: string, when: string) => `${title}, ${when}`, swap: 'Tauschen', swapLabel: (x: string) => `Aufgabe tauschen: ${x}`, noSwap: 'Gerade gibt es keine andere Aufgabe.',
     routines: 'Tägliche Routinen', replan: 'Heute neu planen', region: 'Aufgaben für heute',
   },
-  subjects: { title: 'Fächer', open: (c: number) => n(c, 'Ziel', 'Ziele') },
+  homework: { subject: 'Fach', add: 'Hausaufgabe', title: 'Neue Hausaufgabe', what: 'Was ist zu tun?', placeholder: 'S. 34, Nr. 2', due: 'Bis wann?', save: 'Eintragen', need: 'Bitte schreib auf, was zu tun ist.' },
+  subjects: { title: 'Fächer', open: (c: number) => count(c, 'Ziel', 'Ziele') },
   goals: {
     title: 'Ziele', add: 'Neues Ziel', routines: (c: number) => `Routinen (${c})`, later: (c: number) => `Später (${c})`, finished: (c: number) => `Geschafft (${c})`,
     empty: 'Hier gibt es noch kein Ziel.', emptyParent: 'Lege das erste Ziel an, zum Beispiel den nächsten Test.', emptyChild: 'Frag eine erwachsene Person, ob ihr zusammen eins anlegt.',
@@ -110,7 +118,7 @@ export const de = {
   step: {
     tasks: 'Meine Aufgaben', howSafe: 'Wie sicher bist du jetzt?', reset: 'Zurücksetzen', resetAsk: 'Häkchen und Einschätzung von diesem Schritt löschen? Deine Lerntage und Abzeichen bleiben.',
     superTitle: 'Wirklich super?', superAsk: 'Hast du gerade eine Aufgabe dazu ohne Buch und ohne Hilfe geschafft?', superYes: 'Ja, ohne Hilfe', superNo: 'Noch mit Hilfe',
-    run: (d: number) => `Serie: ${n(d, 'Tag', 'Tage')} am Stück`, runStart: 'Hake heute alles ab, dann beginnt deine Serie.', read: 'Vorlesen', stopRead: 'Vorlesen beenden',
+    run: (d: number) => `Serie: ${count(d, 'Tag', 'Tage')} am Stück`, runStart: 'Hake heute alles ab, dann beginnt deine Serie.', read: 'Vorlesen', stopRead: 'Vorlesen beenden',
     pick: 'Tippe auf eine Station, dann siehst du hier deine Aufgaben.', noTasks: 'Hier gibt es keine einzelnen Aufgaben.', mock: (m: number) => `Probearbeit: ${m} Minuten mit Uhr`,
     lockedText: 'Dieser Schritt ist noch gesperrt.', panel: 'Schritt', hint: (x: string) => `Tipp: ${x}`,
   },
@@ -148,61 +156,5 @@ export const de = {
     opened: (c: number) => (c === 1 ? 'Ein neuer Schritt ist offen.' : `${c} neue Schritte sind offen.`),
     text: { cup: 'So viele sichere Schritte hast du schon.', goal: 'Du hast dieses Ziel gut vorbereitet.', section: 'Der nächste Abschnitt wartet auf dich.', week: 'So viele Lerntage hattest du dir vorgenommen.', mock: 'Jetzt weißt du, wie sich der Test anfühlt.' },
   },
-  editor: {
-    newTitle: 'Neues Ziel', editTitle: 'Ziel bearbeiten', subject: 'Fach', type: 'Art', typeLabel: 'Eigene Bezeichnung', date: 'Termin', noDate: 'Noch kein Termin', window: 'Ungefährer Zeitraum',
-    title: 'Titel', target: 'Ziel (Note oder Wunsch)', source: 'Woher kommt der Stoff?', sourceHint: 'Nur für Eltern sichtbar, zum Beispiel „Checkliste der Lehrkraft“.', sourceHintNeutral: 'Zum Beispiel „Checkliste der Lehrkraft“.',
-    provisional: 'Thema ist noch nicht bestätigt', locked: 'Erst drei Wochen vorher öffnen', daily: 'Jeden Tag neu abhaken', startsOn: 'Beginnt am',
-    checklist: 'Checkliste', list: 'Liste', paste: 'Einfügen', section: 'Abschnitt', sectionDay: 'Tag für diesen Abschnitt', step: 'Schritt', task: 'Aufgabe', kind: 'Art des Schritts', example: 'Beispiel', hint: 'Tipp', hidden: 'Geheimer Schritt',
-    minutes: 'Minuten', book: 'Buch', addSection: 'Abschnitt hinzufügen', addStep: 'Schritt hinzufügen', addTask: 'Aufgabe hinzufügen', details: 'Mehr Angaben',
-    emptyList: 'Ohne Eintrag gilt die allgemeine Vorlage.', pasteHelp: 'Eine Zeile pro Schritt. Mit # beginnt ein Abschnitt. So trennst du: Schritt | Aufgabe; Aufgabe | Beispiel',
-    pasteLabel: 'Checkliste als Text', preview: 'Vorschau', apply: 'Übernehmen', merge: (k: number, m: number, r: number) => `${n(k, 'Schritt behält', 'Schritte behalten')} ${k === 1 ? 'seinen' : 'ihren'} Fortschritt, ${m} neu, ${r} entfallen`,
-    delete: 'Ziel löschen', deleteAsk: 'Dieses Ziel mit allen Häkchen und Einschätzungen löschen? Das lässt sich nicht rückgängig machen.', needTitle: 'Bitte gib einen Titel ein.', tooBig: 'Die Checkliste ist zu lang.',
-    export: 'Als Pfad-Datei teilen', exportNote: 'Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht. Es werden keine Daten deines Kindes weitergegeben.', exportNoteNeutral: 'Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht. Dein Fortschritt wird nicht weitergegeben.',
-    which: (what: string, name: string) => `${what}: ${name}`,
-  },
-  start: {
-    title: 'Willkommen beim Lernpfad', intro: 'Alle Daten bleiben in diesem Browser. Es gibt kein Konto.', newChild: 'Neues Kind', haveBackup: 'Ich habe eine Sicherung',
-    step: (a: number, b: number) => `Schritt ${a} von ${b}`, who: 'Wer lernt hier?', nickname: 'Spitzname', nicknameHint: 'Bitte keinen vollen Namen.', emoji: 'Bild', emojiOption: (i: number) => `Bild ${i}`, grade: 'Klasse',
-    school: 'Ferien und Noten', region: 'Bundesland', regionHint: 'Nur für die Ferien. Du kannst das auslassen.', scale: 'Noten', subjects: 'Fächer', subjectsHint: 'Vorschläge. Wähle, was auf dem Stundenplan steht.',
-    custom: 'Eigenes Fach', customAdd: 'Fach hinzufügen', firstGoal: 'Das erste Ziel', finish: 'Los geht es', needName: 'Bitte gib einen Spitznamen ein.', needSubject: 'Bitte wähle mindestens ein Fach.',
-    installFirst: 'Auf dem iPhone oder iPad: Lege die Seite zuerst auf den Home-Bildschirm und richte sie dort ein.',
-  },
-  install: {
-    title: 'Auf den Home-Bildschirm legen', why: 'Safari löscht Daten von Webseiten, die sieben Tage lang nicht benutzt werden. Als App auf dem Home-Bildschirm bleiben sie erhalten.',
-    steps: ['Tippe auf „Teilen“.', 'Wähle „Zum Home-Bildschirm“.', 'Öffne Lernpfad ab jetzt dort.'], move: 'Die App hat einen eigenen Speicher. Nimm vorhandene Daten mit einer Sicherung mit.', macSteps: ['Öffne das Menü „Ablage“.', 'Wähle „Zum Dock hinzufügen“.', 'Öffne Lernpfad ab jetzt dort.'],
-  },
   switcher: { title: 'Wer lernt?', add: 'Neues Kind', current: 'gerade aktiv' },
-  settings: {
-    title: 'Einstellungen', back: 'Zurück zum Pfad', gateTitle: 'Nur für Erwachsene', gateText: 'Halte „Eltern“ auf der Startseite kurz gedrückt.',
-    profile: 'Profil', stage: 'Stufe', stageHint: 'Die Stufe bestimmt Schriftgröße, Aufgabenlänge und Feiern.', motto: 'Motto', skin: 'Aussehen', skins: { wald: 'Waldpfad', heft: 'Heft' }, weekGoal: 'Lerntage pro Woche', tasksPerDay: 'Aufgaben pro Tag',
-    gate: 'Bearbeiten', gates: { hold: 'Nur nach langem Drücken', none: 'Immer erlaubt' }, gateNote: 'Das lange Drücken ist eine Kindersicherung, kein Passwortschutz.',
-    applyStage: 'Werte der Stufe übernehmen', saved: 'Gespeichert.',
-    subjects: 'Fächer', name: 'Name', short: 'Kurzname', color: 'Farbe', icon: 'Symbol', archive: 'Ablegen', unarchive: 'Wieder zeigen', archived: 'Abgelegt', core: 'Hauptfach', addSubject: 'Fach hinzufügen',
-    books: 'Bücher', bookTitle: 'Buchtitel', bookKind: 'Art, zum Beispiel Arbeitsheft', addBook: 'Buch hinzufügen',
-    holidays: 'Ferien und freie Tage', holidayFrom: 'von', holidayTo: 'bis', addFree: 'Freie Tage hinzufügen', noCalendar: 'Für dieses Schuljahr gibt es keine Feriendaten. Frei sind nur Sonntage und die Tage, die du hier einträgst.',
-    noRegion: 'Kein Bundesland gewählt. Frei sind nur Sonntage und die Tage, die du hier einträgst.', calendarFrom: (y: string, src: string, d: string) => `Feriendaten ${y}. Quelle: ${src}, Stand ${d}.`, badRange: 'Das Ende liegt vor dem Anfang.',
-    storage: 'Speicher und Sicherung', persistent: 'Dauerhaft gespeichert', evictable: 'Kann vom Browser gelöscht werden', memory: 'Fortschritt wird gerade nicht gespeichert.', askPersist: 'Dauerhaft speichern',
-    storageNote: 'Die Daten gehören zu genau dieser Webadresse und diesem Browser.', backup: 'Sicherung speichern', restore: 'Sicherung laden', lastBackup: (d: string) => `Letzte Sicherung: ${d}`, noBackup: 'Noch keine Sicherung', backupDue: 'Eine neue Sicherung ist sinnvoll.', backupAll: 'Sicherung für alle Kinder',
-    files: 'Pfad-Dateien', filesText: 'Eine Pfad-Datei enthält eine Checkliste ohne Daten deines Kindes.', filesTextNeutral: 'Eine Pfad-Datei enthält eine Checkliste ohne deinen Fortschritt.', importPath: 'Pfad-Datei laden', importOld: 'Daten der alten Seite laden',
-    year: 'Neues Schuljahr', yearText: 'Alte Ziele werden abgelegt. XP, Abzeichen und Pokale bleiben.', yearStart: 'Neues Schuljahr vorbereiten', yearPreview: 'Das ändert sich', yearGoals: (c: number) => `${n(c, 'offenes Ziel wird', 'offene Ziele werden')} abgelegt`, yearConfirm: 'Schuljahr starten', yearDone: 'Das neue Schuljahr ist eingerichtet.', yearKeep: 'Einstellungen beibehalten', yearNone: 'Klasse 13 ist die letzte Klasse.',
-    change: (what: string, a: string, b: string) => `${what}: ${a} → ${b}`,
-    deleteProfile: 'Profil löschen', deleteText: (x: string) => `Alle Daten von ${x} werden gelöscht. Das lässt sich nicht rückgängig machen.`, deleteType: (x: string) => `Gib zur Bestätigung „${x}“ ein`, own: 'Eigene Einstellungen',
-  },
-  restore: {
-    title: 'Sicherung laden', choose: 'Datei auswählen', goals: (c: number) => n(c, 'Ziel', 'Ziele'), lastDay: (d: string) => `letzter Lerntag ${d}`, noDay: 'noch kein Lerntag', exists: 'Dieses Profil gibt es hier schon.', replace: 'Ersetzen', copy: 'Als Kopie hinzufügen', skip: 'Auslassen', add: 'Hinzufügen',
-    confirm: 'Jetzt laden', done: 'Die Sicherung ist geladen.', pick: 'Was soll passieren?', needPick: 'Bitte wähle für jedes vorhandene Profil, was passieren soll.', none: 'Diese Sicherung enthält kein Profil.',
-  },
-  importPath: { title: 'Pfad-Datei laden', forGrade: (g: number) => `Erstellt für Klasse ${g}`, steps: (s: number, t: number) => `${n(s, 'Schritt', 'Schritte')}, ${n(t, 'Aufgabe', 'Aufgaben')}`, confirm: 'Als neues Ziel anlegen', done: 'Das Ziel ist angelegt.' },
-  importOld: {
-    title: 'Daten der alten Seite', summary: (g: number, ticks: number, ratings: number, days: number) => `${n(g, 'Ziel', 'Ziele')}, ${n(ticks, 'Häkchen', 'Häkchen')}, ${n(ratings, 'Einschätzung', 'Einschätzungen')}, ${n(days, 'Lerntag', 'Lerntage')}`,
-    orphans: (c: number) => `${n(c, 'Häkchen passt', 'Häkchen passen')} zu keiner heutigen Aufgabe. ${c === 1 ? 'Es zählt' : 'Sie zählen'} weiter für die XP.`, xp: (x: number) => `${x} XP bleiben erhalten.`, confirm: 'Übernehmen', done: 'Die alten Daten sind übernommen.', oldTask: 'Frühere Aufgabe', oldStep: 'Früherer Schritt', oldGoal: 'Früheres Ziel',
-    into: (x: string) => `Die Daten kommen zum Profil ${x} dazu.`, twice: 'Diese Daten wurden schon übernommen.',
-  },
-  fileError: {
-    json: 'Diese Datei ist keine gültige JSON-Datei.', size: 'Diese Datei ist zu groß.', format: 'Diese Datei passt nicht zu Lernpfad.', newer: 'Diese Datei stammt aus einer neueren Version. Aktualisiere zuerst diese Seite.',
-    limits: 'Diese Datei enthält zu viele oder zu lange Einträge.', broken: 'Diese Datei ist beschädigt. Es wurde nichts geändert.',
-  },
-  legal: {
-    imprint: 'Impressum', privacy: 'Datenschutz', missing: 'Hier fehlen noch die Angaben der Betreiberin oder des Betreibers. Sie werden in der Datei site.config.ts eingetragen.', back: 'Zurück',
-  },
 } as const;

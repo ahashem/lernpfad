@@ -1,12 +1,13 @@
+import { STAGES } from '../config/stages.ts';
 import { subjectPreset, freeSwatch, DEFAULT_ICON, type SubjectKey } from '../config/subjects.ts';
 import { templateSections } from '../config/templates.ts';
 import { badgesNow } from '../domain/badges.ts';
 import { celebrate, type Celebration } from '../domain/celebrate.ts';
 import { keepProgress } from '../domain/checklist.ts';
 import { stageValues } from '../domain/newProfile.ts';
-import { buildProgress, isOver } from '../domain/progress.ts';
-import { buildPlan, resolvePlan, swapItem } from '../domain/today.ts';
-import type { Ctx, Day, Goal, GoalType, ID, Level, Outcome, PlanItem, Profile, ProfileData, Subject } from '../domain/types.ts';
+import { buildProgress, complete, countGoal, isOver, samePeriod } from '../domain/progress.ts';
+import { buildPlan, loadOf, resolvePlan, swapItem } from '../domain/today.ts';
+import type { Ctx, Day, FreeDay, Goal, GoalType, ID, Level, Outcome, PlanItem, Profile, ProfileData, Subject } from '../domain/types.ts';
 import { t } from '../i18n/index.ts';
 import { write } from './index.ts';
 import { insertProfile, loadProfile, removeProfile, type Tx } from './store.ts';
@@ -27,15 +28,24 @@ async function act(profileId: ID, ctx: Ctx, fn: (tx: Tx, before: ProfileData) =>
   });
 }
 
+/** Homework is over as soon as everything is ticked, and open again when a tick is taken back. */
+async function closeHomework(tx: Tx, goal: Goal, ctx: Ctx): Promise<void> {
+  const ticks = (await tx.where('ticks', 'goalId', goal.id)).filter((x) => !x.undoneAt);
+  const { doneAt: _old, ...rest } = goal;
+  await tx.put('goals', complete(countGoal(buildProgress({ ticks, ratings: [] }), goal, ctx.today)) ? { ...rest, doneAt: ctx.now } : rest);
+}
+
 export const setTick = (profileId: ID, ctx: Ctx, ref: PlanItem, on: boolean): Promise<Celebration | null> =>
   act(profileId, ctx, async (tx, d) => {
     const goal = d.goals.find((g) => g.id === ref.goalId);
     if (!goal) return;
-    // One tick per task, and per day for daily routines. Checked inside the transaction.
-    const same = d.ticks.filter((x) => x.goalId === ref.goalId && x.stepId === ref.stepId && x.taskId === ref.taskId && (!goal.daily || x.day === ctx.today));
-    if (!on) { for (const x of same) await tx.del('ticks', x); return; }
-    if (same.length) return;
-    await tx.add('ticks', [{ id: newId(), profileId, ...ref, day: ctx.today, at: ctx.now }]);
+    // One row per task and period, checked inside the transaction. Taking a tick back marks the row, ticking again revives it.
+    const [row] = (await tx.where('ticks', 'goalId', goal.id)).filter((x) => x.stepId === ref.stepId && x.taskId === ref.taskId && samePeriod(goal.repeat, x.day, ctx.today));
+    if (on === (row !== undefined && !row.undoneAt)) return;
+    if (!on && row) await tx.put('ticks', { ...row, undoneAt: ctx.now });
+    if (on) await tx.put('ticks', { id: row?.id ?? newId(), profileId, ...ref, day: ctx.today, at: ctx.now });
+    if (goal.type === 'homework') await closeHomework(tx, goal, ctx);
+    if (!on) return;
     await tx.put('learnDays', { profileId, day: ctx.today });
   });
 
@@ -46,11 +56,12 @@ export const addRating = (profileId: ID, ctx: Ctx, goalId: ID, stepId: ID, level
     await tx.put('learnDays', { profileId, day: ctx.today });
   });
 
-/** Removes ticks and ratings of one step. Learning days and badges stay. */
+/** Takes back ticks and ratings of one step. Learning days and badges stay. */
 export const resetStep = (goalId: ID, stepId: ID): Promise<void> =>
   write(async (tx) => {
-    for (const x of await tx.where('ticks', 'goalId', goalId)) if (x.stepId === stepId) await tx.del('ticks', x);
-    for (const x of await tx.where('ratings', 'goalId', goalId)) if (x.stepId === stepId) await tx.del('ratings', x);
+    const undoneAt = Date.now(), mine = (x: { stepId: ID; undoneAt?: number }) => x.stepId === stepId && !x.undoneAt;
+    for (const x of await tx.where('ticks', 'goalId', goalId)) if (mine(x)) await tx.put('ticks', { ...x, undoneAt });
+    for (const x of await tx.where('ratings', 'goalId', goalId)) if (mine(x)) await tx.put('ratings', { ...x, undoneAt });
   });
 
 export const openSection = (profileId: ID, goalId: ID, sectionId: ID): Promise<void> =>
@@ -79,7 +90,7 @@ export const ensurePlan = (profileId: ID, today: Day, force = false): Promise<vo
     if (!d) return;
     const plan = d.plans.find((p) => p.day === today);
     if (plan && !force && resolvePlan(d, plan.items, today, buildProgress(d)).length > 0) return;
-    const items = buildPlan(d, today, d.profile.tasksPerDay);
+    const items = buildPlan(d, today, loadOf(d, today));
     if (items.length || force) await tx.put('plans', { profileId, day: today, items });
   });
 
@@ -95,6 +106,15 @@ export const swapTask = (profileId: ID, today: Day, item: PlanItem, shown: reado
     return items !== null;
   });
 
+/** Homework in a few seconds: subject, text, day. */
+export function makeHomework(profileId: ID, subject: Subject, text: string, date: Day): Goal {
+  const goal = makeGoal(profileId, subject.id, 'homework', text, date), step = goal.sections[0]!.steps[0]!;
+  return { ...goal, placeholder: false, sections: [{ ...goal.sections[0]!, steps: [{ ...step, title: text, tasks: [{ id: newId(), text }] }] }] };
+}
+
+export const addFreeDays = (row: FreeDay): Promise<void> => write((tx) => tx.put('freeDays', row));
+export const removeFreeDays = (row: FreeDay): Promise<void> => write((tx) => tx.del('freeDays', row));
+
 /* ---------- profiles, subjects, goals ---------- */
 
 export function makeSubject(profileId: ID, source: SubjectKey | { name: string }, order: number, existing: readonly Subject[], core = false): Subject {
@@ -109,10 +129,10 @@ export function makeSubject(profileId: ID, source: SubjectKey | { name: string }
   return { ...base, key: `x-${base.id.slice(0, 8)}`, name, short: name.slice(0, 7), color: freeSwatch('slate', taken), icon: DEFAULT_ICON };
 }
 
-export function makeGoal(profileId: ID, subjectId: ID, type: GoalType, title: string, date: Day | null, now = Date.now()): Goal {
+export function makeGoal(profileId: ID, subjectId: ID, type: GoalType, title: string, date: Day | null, routine: 'habit' | 'routine' = 'routine', now = Date.now()): Goal {
   return {
     id: newId(), profileId, subjectId, type, title, target: '', date, locked: false, provisional: false, placeholder: true,
-    daily: type === 'routine', source: '', sections: templateSections(type, newId), createdAt: now, updatedAt: now,
+    repeat: type === 'routine' ? 'daily' : 'once', source: '', sections: templateSections(type, newId, routine), createdAt: now, updatedAt: now,
   };
 }
 export const defaultTitle = (type: GoalType, subject: string, examWord: string): string => t.goalTitle[type](subject, examWord);
@@ -131,8 +151,8 @@ export async function createProfile(input: NewProfile): Promise<ID> {
   for (const s of input.subjects) subjects.push(makeSubject(id, s, subjects.length, subjects, typeof s === 'string' && input.core.includes(s)));
   const chosen = input.goal ? subjects[input.goal.subject] : undefined;
   const goals = input.goal && chosen
-    ? [makeGoal(id, chosen.id, input.goal.type, defaultTitle(input.goal.type, chosen.name, t.stage[profile.stage].exam), input.goal.date, now)] : [];
-  await write((tx) => insertProfile(tx, { profile, subjects, goals, ticks: [], ratings: [], opened: [], results: [], learnDays: [], earned: [], plans: [] }));
+    ? [makeGoal(id, chosen.id, input.goal.type, defaultTitle(input.goal.type, chosen.name, t.stage[profile.stage].exam), input.goal.date, STAGES[profile.stage].routine, now)] : [];
+  await write((tx) => insertProfile(tx, { profile, subjects, goals, ticks: [], ratings: [], opened: [], results: [], learnDays: [], freeDays: [], earned: [], plans: [] }));
   return id;
 }
 
@@ -193,6 +213,6 @@ export const startSchoolYear = (id: ID, grade: number, useStage: boolean): Promi
     if (!p) return;
     const now = Date.now();
     for (const g of await tx.where('goals', 'profileId', id)) if (g.doneAt === undefined) await tx.put('goals', { ...g, doneAt: now, updatedAt: now });
-    const { overrides, ...rest } = p;
-    await tx.put('profiles', { ...rest, ...(useStage ? stageValues(grade) : overrides ? { overrides } : {}), grade, updatedAt: now });
+    // The parent's own overrides and weekdays stay in both cases.
+    await tx.put('profiles', { ...p, ...(useStage ? stageValues(grade) : {}), grade, updatedAt: now });
   });

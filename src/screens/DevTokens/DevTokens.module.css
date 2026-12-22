@@ -1,0 +1,5 @@
+.page { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-5); }
+.stops, .row { display: flex; flex-wrap: wrap; gap: var(--sp-6); padding: var(--sp-6); background: var(--map-grid), var(--c-panel); background-color: var(--c-map); }
+.swatch { padding: var(--sp-3); background: var(--subject); color: var(--c-on-color); }
+.tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-2); font-size: var(--fs-xs); }
+.tokens i { display: inline-block; inline-size: 24px; block-size: 24px; margin-inline-end: var(--sp-2); border: 1px solid var(--c-line-strong); background: var(--v); }

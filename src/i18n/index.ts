@@ -1,1 +1,4 @@
-export { de as t } from './de.ts';
+import { child } from './de/child.ts';
+import { parent } from './de/parent.ts';
+
+export const t = { ...child, ...parent };

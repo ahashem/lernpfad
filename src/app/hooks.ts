@@ -8,8 +8,8 @@ export function useMedia(query: string): boolean {
     () => matchMedia(query).matches,
   );
 }
-export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');
-export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** The device asks for less motion, or calm mode is on for this child. */
+export const reducedMotion = () => document.documentElement.dataset.calm !== undefined || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function useHash(): string {
   return useSyncExternalStore(

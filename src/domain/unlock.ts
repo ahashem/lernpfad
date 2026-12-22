@@ -16,7 +16,7 @@ export function stepAccess(g: Goal, p: Progress, opened: readonly Opened[], toda
   const out = new Map<ID, StepAccess>();
   const all = (a: StepAccess) => { for (const f of flatSteps(g)) out.set(f.step.id, a); return out; };
   if (isGoalLocked(g, today)) return all('locked');
-  if (g.daily) return all('open');
+  if (g.repeat === 'daily') return all('open');
 
   const openedIds = new Set(opened.filter((o) => o.goalId === g.id).map((o) => o.sectionId));
   const sections = activeSections(g);

@@ -12,7 +12,7 @@ export function exportPath(goal: Goal, subject: Subject, grade: number): { forma
   return {
     format: PATH_FORMAT, version: PATH_VERSION,
     goal: {
-      subjectKey: subject.key.startsWith('x-') ? 'x' : subject.key, subjectName: subject.name, type: goal.type, ...opt('typeLabel', goal.typeLabel), title: goal.title, grade, source: goal.source,
+      subjectKey: subject.key.startsWith('x-') ? 'x' : subject.key, subjectName: subject.name, type: goal.type, ...opt('repeat', goal.repeat === 'once' ? '' : goal.repeat), ...opt('typeLabel', goal.typeLabel), title: goal.title, grade, source: goal.source,
       sections: goal.sections.map((s) => ({
         title: s.title,
         steps: s.steps.filter((x) => !x.archived).map((x) => ({
@@ -36,7 +36,7 @@ export function goalFromPath(p: PathGoal, profileId: ID, subjectId: ID, date: Da
   const now = Date.now();
   return {
     id: newId(), profileId, subjectId, type: p.type, ...(p.typeLabel ? { typeLabel: p.typeLabel } : {}), title: p.title, target: '', date, locked: false, provisional: false, placeholder: false,
-    daily: p.type === 'routine', source: p.source, createdAt: now, updatedAt: now,
+    repeat: p.repeat ?? 'once', source: p.source, createdAt: now, updatedAt: now,
     sections: p.sections.map((s) => ({ id: newId(), title: s.title, steps: s.steps.map((x) => ({ ...x, id: newId(), tasks: x.tasks.map((k) => ({ ...k, id: newId() })) })) })),
   };
 }

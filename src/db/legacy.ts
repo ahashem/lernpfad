@@ -109,7 +109,7 @@ export function convertLegacy(f: LegacyFile, d: ProfileData, ctx: Ctx): LegacyRe
     const type = TYPE[g.type] ?? 'test', created = now;
     const goal: Goal = {
       id: goalId(oldId), profileId: pid, subjectId: subjectId(g.sub), type, title: g.title ?? '', target: g.goal ?? '', date: isDay(g.date) ? g.date : null,
-      ...(g.fenster ? { windowText: g.fenster } : {}), locked: g.lock, provisional: g.prov, placeholder: g.ph, daily: g.daily, ...(isDay(g.start) ? { startsOn: g.start } : {}), source: g.src ?? '',
+      ...(g.fenster ? { windowText: g.fenster } : {}), locked: g.lock, provisional: g.prov, placeholder: g.ph, repeat: g.daily ? 'daily' : 'once', ...(isDay(g.start) ? { startsOn: g.start } : {}), source: g.src ?? '',
       sections, ...(g.done ? { doneAt: now } : {}), createdAt: created, updatedAt: created,
     };
     goals.push(goal);
@@ -121,7 +121,7 @@ export function convertLegacy(f: LegacyFile, d: ProfileData, ctx: Ctx): LegacyRe
   for (const [oldId, prog] of Object.entries(f.prog)) {
     if (f.goals[oldId] || !Object.values(prog).some((p) => p.lvl || Object.keys(p.done ?? {}).length)) continue;
     const goal: Goal = {
-      id: goalId(oldId), profileId: pid, subjectId: subjects[0]?.id ?? subjectId('de'), type: 'test', title: t.importOld.oldGoal, target: '', date: null, locked: false, provisional: false, placeholder: false, daily: false, source: '',
+      id: goalId(oldId), profileId: pid, subjectId: subjects[0]?.id ?? subjectId('de'), type: 'test', title: t.importOld.oldGoal, target: '', date: null, locked: false, provisional: false, placeholder: false, repeat: 'once', source: '',
       sections: [], doneAt: now, createdAt: now, updatedAt: now,
     };
     goals.push(goal);
@@ -149,7 +149,7 @@ export function convertLegacy(f: LegacyFile, d: ProfileData, ctx: Ctx): LegacyRe
           const task: Task = { id: newId(), text: t.importOld.oldTask, archived: true };
           entry.step.tasks.push(task);
           taskId = task.id;
-          if (goal.daily) entry.tasks.set(oldTask, taskId); // the same task on other days
+          if (goal.repeat === 'daily') entry.tasks.set(oldTask, taskId); // the same task on other days
         }
         ticks.push({ id: newId(), profileId: pid, goalId: goal.id, stepId: entry.step.id, taskId, day, at: noon(day) });
       }

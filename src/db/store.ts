@@ -1,12 +1,13 @@
 import Dexie, { type Table } from 'dexie';
-import type { Earned, Goal, ID, LearnDay, Opened, Profile, ProfileData, Rating, Result, Subject, Tick, TodayPlan } from '../domain/types.ts';
+import { liveOnly } from '../domain/progress.ts';
+import type { Earned, FreeDay, Goal, ID, LearnDay, Opened, Profile, ProfileData, Rating, Result, Subject, Tick, TodayPlan } from '../domain/types.ts';
 
 export interface Rows {
   profiles: Profile; subjects: Subject; goals: Goal; ticks: Tick; ratings: Rating;
-  opened: Opened; results: Result; learnDays: LearnDay; earned: Earned; plans: TodayPlan;
+  opened: Opened; results: Result; learnDays: LearnDay; freeDays: FreeDay; earned: Earned; plans: TodayPlan;
 }
 export type TableName = keyof Rows;
-export const TABLES: readonly TableName[] = ['profiles', 'subjects', 'goals', 'ticks', 'ratings', 'opened', 'results', 'learnDays', 'earned', 'plans'];
+export const TABLES: readonly TableName[] = ['profiles', 'subjects', 'goals', 'ticks', 'ratings', 'opened', 'results', 'learnDays', 'freeDays', 'earned', 'plans'];
 
 type Key = string | [string, string];
 type Row = Rows[TableName];
@@ -52,6 +53,7 @@ export class LernpfadDb extends Dexie {
       opened: 'id, profileId, goalId',
       results: 'id, profileId, goalId',
       learnDays: '[profileId+day], profileId',
+      freeDays: 'id, profileId',
       earned: '[profileId+badgeId], profileId',
       plans: '[profileId+day], profileId',
     });
@@ -141,23 +143,28 @@ export class MemoryStore implements Store {
 
 /* ---------- reading a whole profile ---------- */
 
-export async function loadProfile(tx: Tx, profileId: ID): Promise<ProfileData | null> {
+/** Every row, also the ones that were taken back. For backups. */
+export async function loadAll(tx: Tx, profileId: ID): Promise<ProfileData | null> {
   const profile = await tx.get('profiles', profileId);
   if (!profile) return null;
-  const [subjects, goals, ticks, ratings, opened, results, learnDays, earned, plans] = await Promise.all([
+  const [subjects, goals, ticks, ratings, opened, results, learnDays, freeDays, earned, plans] = await Promise.all([
     tx.where('subjects', 'profileId', profileId), tx.where('goals', 'profileId', profileId), tx.where('ticks', 'profileId', profileId),
     tx.where('ratings', 'profileId', profileId), tx.where('opened', 'profileId', profileId), tx.where('results', 'profileId', profileId),
-    tx.where('learnDays', 'profileId', profileId), tx.where('earned', 'profileId', profileId), tx.where('plans', 'profileId', profileId),
+    tx.where('learnDays', 'profileId', profileId), tx.where('freeDays', 'profileId', profileId), tx.where('earned', 'profileId', profileId), tx.where('plans', 'profileId', profileId),
   ]);
   subjects.sort((a, b) => a.order - b.order);
   goals.sort((a, b) => (a.date ?? '9999').localeCompare(b.date ?? '9999') || a.createdAt - b.createdAt || a.id.localeCompare(b.id));
-  return { profile, subjects, goals, ticks, ratings, opened, results, learnDays, earned, plans };
+  return { profile, subjects, goals, ticks, ratings, opened, results, learnDays, freeDays, earned, plans };
+}
+/** What the app shows and calculates with. */
+export async function loadProfile(tx: Tx, profileId: ID): Promise<ProfileData | null> {
+  const d = await loadAll(tx, profileId);
+  return d && liveOnly(d);
 }
 
 export async function insertProfile(tx: Tx, d: ProfileData): Promise<void> {
   await tx.add('profiles', [d.profile]);
-  for (const name of ['subjects', 'goals', 'ticks', 'ratings', 'opened', 'results', 'learnDays', 'earned', 'plans'] as const)
-    await tx.add(name, d[name] as never);
+  for (const name of TABLES) if (name !== 'profiles') await tx.add(name, d[name] as never);
 }
 
 export async function removeProfile(tx: Tx, profileId: ID): Promise<void> {

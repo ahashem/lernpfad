@@ -2,7 +2,7 @@ import type { ID, ProfileData } from '../domain/types.ts';
 import { newId } from './actions.ts';
 import { read, write } from './index.ts';
 import { checkData, envelope, FileError, LIMITS, readJson } from './schema.ts';
-import { insertProfile, loadProfile, removeProfile } from './store.ts';
+import { insertProfile, loadAll, removeProfile } from './store.ts';
 
 export const BACKUP_FORMAT = 'lernpfad-backup';
 export const BACKUP_VERSION = 1;
@@ -11,7 +11,7 @@ export interface Backup { format: typeof BACKUP_FORMAT; version: number; exporte
 export async function exportBackup(ids: readonly ID[]): Promise<Backup> {
   const profiles = await read(async (tx) => {
     const out: ProfileData[] = [];
-    for (const id of ids) { const d = await loadProfile(tx, id); if (d) out.push(d); }
+    for (const id of ids) { const d = await loadAll(tx, id); if (d) out.push(d); }
     return out;
   });
   return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: Date.now(), profiles };
@@ -35,6 +35,7 @@ export function copyWithNewIds(d: ProfileData): ProfileData {
     subjects: d.subjects.map((s) => ({ ...s, id: subjects.get(s.id)!, profileId: pid })),
     goals: d.goals.map((g) => ({ ...g, id: goals.get(g.id)!, subjectId: subjects.get(g.subjectId)!, profileId: pid })),
     ticks: own(d.ticks), ratings: own(d.ratings), opened: own(d.opened), results: own(d.results),
+    freeDays: d.freeDays.map((f) => ({ ...f, id: newId(), profileId: pid })),
     learnDays: d.learnDays.map((l) => ({ ...l, profileId: pid })), earned: d.earned.map((e) => ({ ...e, profileId: pid })),
     plans: d.plans.map((p) => ({ ...p, profileId: pid, items: p.items.flatMap((i) => { const goalId = goals.get(i.goalId); return goalId ? [{ ...i, goalId }] : []; }) })),
   };

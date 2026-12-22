@@ -1,11 +1,17 @@
-import { diffDays } from './dates.ts';
-import { activeTasks, buildProgress, flatSteps, isOver, isTest, isTicked, levelOf, type Progress } from './progress.ts';
-import type { Day, Goal, PlanItem, ProfileData, Task } from './types.ts';
+import { addDays, diffDays, inRange, weekday } from './dates.ts';
+import { activeTasks, buildProgress, flatSteps, isOver, isTicked, levelOf, type Progress } from './progress.ts';
+import type { Day, FreeDay, Goal, PlanItem, Profile, ProfileData, Task } from './types.ts';
 import { isGoalLocked, stepAccess } from './unlock.ts';
 
 const UNRATED = 2.5;
 
-export interface Candidate extends PlanItem { test: boolean; sort: number[] }
+export interface Candidate extends PlanItem {
+  /** How many tasks of this goal the first pass may take. */
+  cap: number;
+  sort: number[];
+}
+/** Where tasks for today come from. More sources can be added without touching the plan. */
+type Source = (d: PlanData, today: Day, p: Progress) => Candidate[];
 
 const dayRank = (day: Day | undefined, today: Day): number =>
   day === undefined ? 2 : day === today ? 0 : day < today ? 1 : 3;
@@ -20,19 +26,24 @@ const compare = (a: Candidate, b: Candidate): number => {
 
 type PlanData = Pick<ProfileData, 'goals' | 'opened' | 'ticks' | 'ratings'>;
 
-/** Best first. One candidate per open, unfinished step: its first unticked task. */
-export function candidates(d: PlanData, today: Day, progress: Progress = buildProgress(d)): Candidate[] {
+/** Homework comes first when it is due by tomorrow. Before that it waits under its subject. */
+const isUrgent = (g: Goal, today: Day) => g.type === 'homework' && g.date !== null && g.date <= addDays(today, 1);
+const isWaiting = (g: Goal, today: Day) => g.type === 'homework' && g.date !== null && !isUrgent(g, today);
+
+/** One candidate per open, unfinished step: its first unticked task. */
+const fromGoals: Source = (d, today, progress) => {
   const out: Candidate[] = [];
   for (const g of d.goals) {
-    if (g.daily || isOver(g, today) || isGoalLocked(g, today)) continue;
+    if (g.repeat === 'daily' || isWaiting(g, today) || isOver(g, today) || isGoalLocked(g, today)) continue;
     const access = stepAccess(g, progress, d.opened, today);
     for (const { section, step } of flatSteps(g)) {
       if (access.get(step.id) !== 'open') continue;
       const task = activeTasks(step).find((t) => !isTicked(progress, g, step.id, t.id, today));
       if (!task) continue;
       out.push({
-        goalId: g.id, stepId: step.id, taskId: task.id, test: isTest(g),
+        goalId: g.id, stepId: step.id, taskId: task.id, cap: g.type === 'routine' ? 1 : 2,
         sort: [
+          isUrgent(g, today) ? 0 : 1,
           dayRank(section.day, today),
           section.day ? diffDays(today, section.day) : Infinity,
           g.date ? diffDays(today, g.date) : Infinity,
@@ -41,8 +52,17 @@ export function candidates(d: PlanData, today: Day, progress: Progress = buildPr
       });
     }
   }
-  return out.sort(compare); // stable, so equal ones keep the order of the path
-}
+  return out;
+};
+const SOURCES: readonly Source[] = [fromGoals];
+
+/** Best first. The sort is stable, so equal ones keep the order of the path. */
+export const candidates = (d: PlanData, today: Day, progress: Progress = buildProgress(d)): Candidate[] =>
+  SOURCES.flatMap((source) => source(d, today, progress)).sort(compare);
+
+/** Tasks for this day: none on a day off, else the weekday's own number. */
+export const loadOf = (d: { profile: Profile; freeDays: readonly FreeDay[] }, day: Day): number =>
+  d.freeDays.some((f) => inRange(day, f)) ? 0 : d.profile.tasksByWeekday?.[weekday(day)] ?? d.profile.tasksPerDay;
 
 const strip = ({ goalId, stepId, taskId }: PlanItem): PlanItem => ({ goalId, stepId, taskId });
 export const sameItem = (a: PlanItem, b: PlanItem): boolean =>
@@ -55,7 +75,7 @@ export function buildPlan(d: PlanData, today: Day, tasksPerDay: number): PlanIte
   for (const c of all) {
     if (picked.length >= tasksPerDay) break;
     const n = perGoal.get(c.goalId) ?? 0;
-    if (n >= (c.test ? 2 : 1)) continue;
+    if (n >= c.cap) continue;
     perGoal.set(c.goalId, n + 1);
     picked.push(c);
   }

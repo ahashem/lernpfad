@@ -4,7 +4,11 @@ export type Level = 1 | 2 | 3 | 4;
 export type Outcome = 1 | 2 | 3; // 1 lief gut, 2 ging so, 3 schwer
 export type StageId = 'S1' | 'S2' | 'S3' | 'S4' | 'S5';
 export type Skin = 'wald' | 'heft';
-export type GoalType = 'exam' | 'vocab' | 'test' | 'routine';
+export type GoalType = 'exam' | 'vocab' | 'test' | 'homework' | 'project' | 'routine';
+/** How often a task can be ticked: once per goal, per day, or per week from Monday to Sunday. */
+export type Repeat = 'once' | 'daily' | 'weekly';
+/** Tasks for one weekday; 0 means the day is free. */
+export type DayLoad = 0 | 1 | 2 | 3;
 export type StepKind = 'learn' | 'mock' | 'review';
 
 export const SWATCHES = [
@@ -24,6 +28,10 @@ export interface StageOverrides {
   readAloud?: boolean;
   celebration?: 'full' | 'reduced' | 'toast';
   examWord?: string;
+  /** More room between letters, words and lines. */
+  wideText?: boolean;
+  /** No motion and no confetti, whatever the device says. */
+  calm?: boolean;
 }
 
 export interface Profile {
@@ -38,8 +46,8 @@ export interface Profile {
   tasksPerDay: 1 | 2 | 3;
   editGate: 'hold' | 'none';
   overrides?: StageOverrides;
-  /** Extra days off that a parent entered (section 11). */
-  freeDays?: DayRange[];
+  /** Seven values, Monday first. Missing means tasksPerDay on every day. */
+  tasksByWeekday?: DayLoad[];
   /** When the last backup file was written, for the 14-day reminder. */
   lastBackupAt?: number;
   createdAt: number; updatedAt: number;
@@ -65,18 +73,21 @@ export interface Goal {
   date: Day | null; windowText?: string;
   locked: boolean; provisional: boolean;
   placeholder: boolean;
-  daily: boolean; startsOn?: Day;
+  repeat: Repeat; startsOn?: Day;
   source: string;
   sections: Section[];
   /** Optional note about the result, free text (section 8). */
   resultNote?: string;
   doneAt?: number; createdAt: number; updatedAt: number;
 }
-export interface Tick { id: ID; profileId: ID; goalId: ID; stepId: ID; taskId: ID; day: Day; at: number }
-export interface Rating { id: ID; profileId: ID; goalId: ID; stepId: ID; level: Level; proof: boolean; at: number }
+// Records are never deleted one by one. Taking one back marks it, so two copies can be combined later.
+export interface Tick { id: ID; profileId: ID; goalId: ID; stepId: ID; taskId: ID; day: Day; at: number; undoneAt?: number }
+export interface Rating { id: ID; profileId: ID; goalId: ID; stepId: ID; level: Level; proof: boolean; at: number; undoneAt?: number }
 export interface Opened { id: ID; profileId: ID; goalId: ID; sectionId: ID }
 export interface Result { id: ID; profileId: ID; goalId: ID; sectionId: ID; outcome: Outcome; at: number }
 export interface LearnDay { profileId: ID; day: Day }
+/** Days off that a parent entered, for a trip or an illness. */
+export interface FreeDay extends DayRange { id: ID; profileId: ID }
 export interface Earned { profileId: ID; badgeId: string; at: number }
 export interface PlanItem { goalId: ID; stepId: ID; taskId: ID }
 export interface TodayPlan { profileId: ID; day: Day; items: PlanItem[] }
@@ -90,6 +101,7 @@ export interface ProfileData {
   opened: Opened[];
   results: Result[];
   learnDays: LearnDay[];
+  freeDays: FreeDay[];
   earned: Earned[];
   plans: TodayPlan[];
 }
@@ -98,6 +110,6 @@ export interface ProfileData {
 export interface Ctx {
   today: Day;
   now: number;
-  /** Sundays, holidays and days off never break a routine run. */
+  /** Sundays, holidays, days off and weekdays without tasks never break a routine run. */
   isFree: (day: Day) => boolean;
 }

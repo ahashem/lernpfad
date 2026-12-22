@@ -10,10 +10,10 @@ const id = z.string().min(1).max(100);
 const day = z.string().refine(isDay);
 const time = z.number().finite().nonnegative();
 const minutes = z.number().int().min(1).max(600);
-const range = z.object({ from: day, to: day }).refine((r) => r.from <= r.to);
 const three = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 const kind = z.enum(['learn', 'mock', 'review']);
-export const goalType = z.enum(['exam', 'vocab', 'test', 'routine']);
+export const goalType = z.enum(['exam', 'vocab', 'test', 'homework', 'project', 'routine']);
+const repeat = z.enum(['once', 'daily', 'weekly']);
 
 const task = z.object({ id, text, book: text.optional(), minutes: minutes.optional(), archived: z.boolean().optional() });
 const step = z.object({
@@ -34,9 +34,9 @@ export const profileSchema = z.object({
   skin: z.enum(['wald', 'heft']), weekGoal: z.union([z.literal(3), z.literal(4), z.literal(5), z.literal(6)]), tasksPerDay: three, editGate: z.enum(['hold', 'none']),
   overrides: z.object({
     bodyPx: z.union([z.literal(16), z.literal(18), z.literal(20)]).optional(), header: z.enum(['art', 'compact']).optional(), taskMinutes: minutes.optional(), mockMinutes: minutes.optional(),
-    readAloud: z.boolean().optional(), celebration: z.enum(['full', 'reduced', 'toast']).optional(), examWord: z.string().max(40).optional(),
+    readAloud: z.boolean().optional(), celebration: z.enum(['full', 'reduced', 'toast']).optional(), examWord: z.string().max(40).optional(), wideText: z.boolean().optional(), calm: z.boolean().optional(),
   }).optional(),
-  freeDays: z.array(range).max(200).optional(), lastBackupAt: time.optional(), createdAt: time, updatedAt: time,
+  tasksByWeekday: z.array(z.union([z.literal(0), three])).length(7).optional(), lastBackupAt: time.optional(), createdAt: time, updatedAt: time,
 });
 const subjectSchema = z.object({
   id, profileId: id, key: z.string().max(40), name: z.string().min(1).max(60), short: z.string().max(20), color: z.enum(SWATCHES), icon: z.string().max(40), core: z.boolean(), order: z.number().finite(), archived: z.boolean(),
@@ -44,28 +44,29 @@ const subjectSchema = z.object({
 });
 export const goalSchema = z.object({
   id, profileId: id, subjectId: id, type: goalType, typeLabel: text.optional(), title: text, target: text, date: day.nullable(), windowText: text.optional(), locked: z.boolean(), provisional: z.boolean(), placeholder: z.boolean(),
-  daily: z.boolean(), startsOn: day.optional(), source: text, sections: z.array(section).refine(withinLimits), resultNote: text.optional(), doneAt: time.optional(), createdAt: time, updatedAt: time,
+  repeat, startsOn: day.optional(), source: text, sections: z.array(section).refine(withinLimits), resultNote: text.optional(), doneAt: time.optional(), createdAt: time, updatedAt: time,
 }).refine((g) => unique(g.sections.map((s) => s.id)) && unique(g.sections.flatMap((s) => s.steps.map((x) => x.id))));
 
 const ref = { id, profileId: id, goalId: id };
 export const profileDataSchema = z.object({
   profile: profileSchema, subjects: z.array(subjectSchema).max(200), goals: z.array(goalSchema).max(5000),
-  ticks: z.array(z.object({ ...ref, stepId: id, taskId: id, day, at: time })),
-  ratings: z.array(z.object({ ...ref, stepId: id, level: z.union([three, z.literal(4)]), proof: z.boolean(), at: time })),
+  ticks: z.array(z.object({ ...ref, stepId: id, taskId: id, day, at: time, undoneAt: time.optional() })),
+  ratings: z.array(z.object({ ...ref, stepId: id, level: z.union([three, z.literal(4)]), proof: z.boolean(), at: time, undoneAt: time.optional() })),
   opened: z.array(z.object({ ...ref, sectionId: id })),
   results: z.array(z.object({ ...ref, sectionId: id, outcome: three, at: time })),
   learnDays: z.array(z.object({ profileId: id, day })),
+  freeDays: z.array(z.object({ id, profileId: id, from: day, to: day }).refine((r) => r.from <= r.to)).max(500),
   earned: z.array(z.object({ profileId: id, badgeId: z.string().max(60), at: time })),
   plans: z.array(z.object({ profileId: id, day, items: z.array(z.object({ goalId: id, stepId: id, taskId: id })).max(10) })),
 }).refine((d) => {
   const pid = d.profile.id, goals = new Set(d.goals.map((g) => g.id)), subjects = new Set(d.subjects.map((s) => s.id));
-  const own = [d.subjects, d.goals, d.ticks, d.ratings, d.opened, d.results, d.learnDays, d.earned, d.plans].every((l) => l.every((r) => r.profileId === pid));
+  const own = [d.subjects, d.goals, d.ticks, d.ratings, d.opened, d.results, d.learnDays, d.freeDays, d.earned, d.plans].every((l) => l.every((r) => r.profileId === pid));
   return own && d.goals.every((g) => subjects.has(g.subjectId)) && [d.ticks, d.ratings, d.opened, d.results].every((l) => l.every((r) => goals.has(r.goalId)));
 }) satisfies z.ZodType<unknown>;
 
 const pathTask = z.object({ text, book: text.optional(), minutes: minutes.optional() });
 export const pathGoalSchema = z.object({
-  subjectKey: z.string().max(40), subjectName: z.string().max(60).optional(), type: goalType, typeLabel: text.optional(), title: text.min(1), grade: z.number().int().min(1).max(13).optional(), source: text.default(''),
+  subjectKey: z.string().max(40), subjectName: z.string().max(60).optional(), type: goalType, repeat: repeat.optional(), typeLabel: text.optional(), title: text.min(1), grade: z.number().int().min(1).max(13).optional(), source: text.default(''),
   sections: z.array(z.object({
     title: text, steps: z.array(z.object({ title: text.min(1), kind: kind.default('learn'), example: text.optional(), hint: text.optional(), hidden: z.boolean().optional(), tasks: z.array(pathTask).max(LIMITS.tasks).default([]) })).max(LIMITS.steps),
   })).max(LIMITS.sections).refine(withinLimits),

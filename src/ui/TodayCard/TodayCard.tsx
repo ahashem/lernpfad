@@ -1,12 +1,13 @@
 import IconArrowsExchange from '@tabler/icons-react/icons/IconArrowsExchange';
 import IconCheck from '@tabler/icons-react/icons/IconCheck';
+import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import { useEffect, useMemo, useRef } from 'react';
 import { firstTap } from '../../app/hooks.ts';
 import { useApp } from '../../app/context.ts';
 import { ensurePlan, setTick, swapTask } from '../../db/actions.ts';
 import { diffDays } from '../../domain/dates.ts';
 import { complete, countGoal, isOver, isTest } from '../../domain/progress.ts';
-import { resolvePlan, taskMinutes, type ResolvedItem } from '../../domain/today.ts';
+import { loadOf, resolvePlan, taskMinutes, type ResolvedItem } from '../../domain/today.ts';
 import type { ID, PlanItem } from '../../domain/types.ts';
 import { isGoalLocked } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
@@ -14,13 +15,14 @@ import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
 import shared from '../shared.module.css';
 import s from './TodayCard.module.css';
 
-export function TodayCard({ onShow }: { onShow: (goalId: ID, stepId?: ID) => void }) {
+export function TodayCard({ onShow, onHomework }: { onShow: (goalId: ID, stepId?: ID) => void; onHomework: () => void }) {
   const { data, progress, stage, ctx, subject, run, attempt, toast, canEdit } = useApp();
   const { profile, goals } = data, today = ctx.today;
+  const free = loadOf(data, today) === 0;
   const plan = data.plans.find((p) => p.day === today);
-  const items = useMemo(() => resolvePlan(data, plan?.items ?? [], today, progress), [data, plan, today, progress]);
+  const items = useMemo(() => free ? [] : resolvePlan(data, plan?.items ?? [], today, progress), [free, data, plan, today, progress]);
   const shown = useRef<PlanItem[]>([]);
-  useEffect(() => { if (items.length === 0) void attempt(ensurePlan(profile.id, today)); }, [items.length, data.goals, today, profile.id]); // eslint-disable-line
+  useEffect(() => { if (!free && items.length === 0) void attempt(ensurePlan(profile.id, today)); }, [free, items.length, data.goals, today, profile.id]); // eslint-disable-line
 
   const minutesOf = (r: ResolvedItem) => {
     const mock = r.goal.sections.some((x) => x.steps.some((y) => y.id === r.item.stepId && y.kind === 'mock'));
@@ -30,7 +32,7 @@ export function TodayCard({ onShow }: { onShow: (goalId: ID, stepId?: ID) => voi
   const tests = goals.filter((g) => isTest(g) && g.date && !isOver(g, today) && !isGoalLocked(g, today));
   const way = tests.map((g) => countGoal(progress, g, today)).reduce((a, c) => ({ done: a.done + c.done, total: a.total + c.total }), { done: 0, total: 0 });
   const next = tests[0];
-  const routines = goals.filter((g) => g.daily && !isOver(g, today) && !isGoalLocked(g, today));
+  const routines = goals.filter((g) => g.repeat === 'daily' && !isOver(g, today) && !isGoalLocked(g, today));
 
   const swap = async (r: ResolvedItem) => {
     shown.current.push(r.item);
@@ -41,7 +43,7 @@ export function TodayCard({ onShow }: { onShow: (goalId: ID, stepId?: ID) => voi
     <section className={s.card} data-finished={finished || undefined} aria-label={t.today.region}>
       <div className={s.head}>
         <h2><span>{finished ? t.today.doneTitle : items.length ? t.today.title : t.today.freeTitle}</span></h2>
-        <p className={shared.help}>{finished ? t.today.doneText : items.length ? t.today.intro(items.length, open.reduce((a, r) => a + minutesOf(r), 0), true) : t.today.freeText}</p>
+        <p className={shared.help}>{finished ? t.today.doneText : items.length ? t.today.intro(items.length, open.reduce((a, r) => a + minutesOf(r), 0), true) : free ? t.today.dayOff : t.today.freeText}</p>
         {way.total > 0 && (
           <div className={s.way}>
             <span aria-hidden="true">{t.today.way}</span>
@@ -53,7 +55,8 @@ export function TodayCard({ onShow }: { onShow: (goalId: ID, stepId?: ID) => voi
             <SubjectIcon icon={subject(next.subjectId)?.icon ?? ''} />{t.today.nextTest(next.title, t.time.left(diffDays(today, next.date!)))}
           </button>
         )}
-        {canEdit && goals.length > 0 && !finished && <button type="button" className={shared.ghost} onClick={() => { shown.current = []; void attempt(ensurePlan(profile.id, today, true)); }}>{t.today.replan}</button>}
+        <button type="button" className={shared.btn} onClick={onHomework}><IconPlus size={20} aria-hidden />{t.homework.add}</button>
+        {canEdit && goals.length > 0 && !finished && !free && <button type="button" className={shared.ghost} onClick={() => { shown.current = []; void attempt(ensurePlan(profile.id, today, true)); }}>{t.today.replan}</button>}
       </div>
       <div className={s.right}>
         {items.length > 0 && (

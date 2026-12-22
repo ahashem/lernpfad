@@ -1,4 +1,5 @@
-import type { Day, Goal, ID, Level, ProfileData, Rating, Section, Step, Task } from './types.ts';
+import { mondayOf } from './dates.ts';
+import type { Day, Goal, ID, Level, ProfileData, Rating, Repeat, Section, Step, Task } from './types.ts';
 
 const stepKey = (goalId: ID, stepId: ID) => `${goalId}/${stepId}`;
 const taskKey = (goalId: ID, stepId: ID, taskId: ID) => `${goalId}/${stepId}/${taskId}`;
@@ -42,10 +43,16 @@ export function flatSteps(g: Goal): FlatStep[] {
   return out;
 }
 
-/** Daily routines start fresh each day; everything else is ticked once. */
+/** Hides records that were taken back. Everything on screen is derived from the live ones. */
+export const liveOnly = (d: ProfileData): ProfileData => ({ ...d, ticks: d.ticks.filter((t) => !t.undoneAt), ratings: d.ratings.filter((r) => !r.undoneAt) });
+
+/** Whether a tick of `tickDay` still counts on `day`, given how often the goal repeats. */
+export const samePeriod = (repeat: Repeat, tickDay: Day, day: Day): boolean =>
+  repeat === 'once' || (repeat === 'daily' ? tickDay === day : mondayOf(tickDay) === mondayOf(day));
+
 export function isTicked(p: Progress, g: Goal, stepId: ID, taskId: ID, day: Day): boolean {
   const days = p.tickDays.get(taskKey(g.id, stepId, taskId));
-  return !!days && (g.daily ? days.has(day) : days.size > 0);
+  return !!days && [...days].some((d) => samePeriod(g.repeat, d, day));
 }
 
 export interface Count { done: number; total: number }
@@ -70,8 +77,10 @@ export function safeSteps(p: Progress, g: Goal): Count {
   return { done: steps.filter((s) => (levelOf(p, g.id, s.step.id) ?? 0) >= 3).length, total: steps.length };
 }
 
-/** A goal is over when it was closed, or when its test day has passed. */
+/** A goal is over when it was closed, or when its day has passed. Homework stays open until it is done. */
 export const isOver = (g: Goal, today: Day): boolean =>
-  g.doneAt !== undefined || (g.type !== 'routine' && g.date !== null && g.date < today);
+  g.doneAt !== undefined || (g.type !== 'routine' && g.type !== 'homework' && g.date !== null && g.date < today);
 
-export const isTest = (g: Goal): boolean => g.type !== 'routine';
+export const isTest = (g: Goal): boolean => g.type === 'exam' || g.type === 'vocab' || g.type === 'test';
+/** Faces make sense where a child learns something, not for homework or a daily routine. */
+export const hasFaces = (g: Goal): boolean => g.repeat !== 'daily' && g.type !== 'homework';

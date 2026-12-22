@@ -1,0 +1,46 @@
+import { useState } from 'react';
+import { readBackup, restoreBackup, type RestoreChoice } from '../../db/backup.ts';
+import { useProfiles } from '../../db/index.ts';
+import { fromDay } from '../../domain/dates.ts';
+import type { ID, ProfileData } from '../../domain/types.ts';
+import { t } from '../../i18n/index.ts';
+import { Dialog } from '../Dialog/Dialog.tsx';
+import shared from '../shared.module.css';
+import { FilePick } from './FilePick.tsx';
+
+const EXISTING: { choice: RestoreChoice; label: string }[] = [{ choice: 'replace', label: t.restore.replace }, { choice: 'copy', label: t.restore.copy }, { choice: 'skip', label: t.restore.skip }];
+
+export default function RestoreDialog({ onClose, onDone }: { onClose: () => void; onDone: (ids: ID[]) => void }) {
+  const known = new Set((useProfiles() ?? []).map((p) => p.id));
+  const [list, setList] = useState<ProfileData[] | null>(null), [choices, setChoices] = useState<Record<ID, RestoreChoice>>({}), [error, setError] = useState('');
+  const apply = async () => {
+    if (list!.some((d) => known.has(d.profile.id) && !choices[d.profile.id])) { setError(t.restore.needPick); return; }
+    try { onDone(await restoreBackup(list!, (id) => (known.has(id) ? choices[id]! : 'add'))); } catch { setError(t.fileError.broken); }
+  };
+  return (
+    <Dialog title={t.restore.title} onClose={onClose}>
+      <FilePick read={readBackup} onRead={(x) => { setList(x); setChoices({}); setError(''); }} />
+      {list?.length === 0 && <p>{t.restore.none}</p>}
+      <ul className={shared.stack}>
+        {list?.map(({ profile, goals, learnDays }) => {
+          const last = learnDays.map((l) => l.day).sort().at(-1);
+          return (
+            <li key={profile.id} className={shared.panel}>
+              <p><b>{profile.emoji} {profile.nickname}</b>, {t.grade(profile.grade)}, {t.restore.goals(goals.length)}, {last ? t.restore.lastDay(t.common.dateShort(fromDay(last))) : t.restore.noDay}</p>
+              {known.has(profile.id) && (
+                <>
+                  <p>{t.restore.exists}</p>
+                  <div className={shared.row} role="radiogroup" aria-label={`${t.restore.pick} ${profile.nickname}`}>
+                    {EXISTING.map(({ choice, label }) => <button key={choice} type="button" role="radio" aria-checked={choices[profile.id] === choice} className={shared.chip} onClick={() => setChoices({ ...choices, [profile.id]: choice })}>{label}</button>)}
+                  </div>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {error && <p className={shared.error} role="alert">{error}</p>}
+      {!!list?.length && <div className={shared.end}><button type="button" className={shared.primary} onClick={() => void apply()}>{t.restore.confirm}</button></div>}
+    </Dialog>
+  );
+}
