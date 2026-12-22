@@ -53,6 +53,11 @@ export const parent = {
     delete: 'Ziel löschen',
     deleteAsk:
       'Dieses Ziel mit allen Häkchen und Einschätzungen löschen? Das lässt sich nicht rückgängig machen.',
+    discard: 'Änderungen verwerfen?',
+    discardAsk: 'Die Änderungen an diesem Ziel sind noch nicht gespeichert.',
+    discardYes: 'Verwerfen',
+    keepEditing: 'Weiter bearbeiten',
+    saveFirst: 'Zum Teilen oder Ablegen bitte erst die Änderungen speichern.',
     export: 'Als Pfad-Datei teilen',
     exportNote:
       'Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht. Es werden keine Daten deines Kindes weitergegeben.',
