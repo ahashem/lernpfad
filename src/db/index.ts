@@ -5,11 +5,16 @@ import { levelInfo, xpOf } from '../domain/xp.ts';
 import { DexieStore, LernpfadDb, loadProfile, MemoryStore, type Store, type Tx } from './store.ts';
 
 let store: Store = new MemoryStore();
+/** There is data, but it cannot be read. The page must say so instead of looking empty. */
+let lost = false;
 let version = 0;
 const listeners = new Set<() => void>();
+const notify = () => {
+  for (const l of listeners) l();
+};
 const bump = () => {
   version++;
-  for (const l of listeners) l();
+  notify();
 };
 const subscribe = (l: () => void) => {
   listeners.add(l);
@@ -18,40 +23,81 @@ const subscribe = (l: () => void) => {
   };
 };
 
-export async function openStore(): Promise<void> {
+const connect = async (): Promise<Store> => {
+  const db = new LernpfadDb();
+  await db.open();
+  return new DexieStore(db);
+};
+
+/** Without a database the app runs in memory, unless a child was here before: then its data must be somewhere. */
+export async function openStore(hadChild: boolean): Promise<void> {
   try {
-    const db = new LernpfadDb();
-    await db.open();
-    store = new DexieStore(db);
-  } catch {
+    store = await connect();
+  } catch (e) {
     store = new MemoryStore(bump);
+    lost = hadChild && !hasCause(e, /MissingAPI/);
   }
   bump();
 }
 
-const STORAGE_FAILURES = /Quota|DatabaseClosed|InvalidState|UnknownError|MissingAPI|OpenFailed/;
-const isStorageFailure = (e: unknown): boolean => {
-  const names = [e, (e as { inner?: unknown })?.inner].map(
-    (x) => (x as { name?: string })?.name ?? '',
+/** Dexie wraps the browser's error, and bulk writes list one error per row. */
+function hasCause(e: unknown, name: RegExp): boolean {
+  const x = e as { name?: string; inner?: unknown; failures?: unknown[] } | undefined;
+  return (
+    name.test(x?.name ?? '') ||
+    [x?.inner, ...(x?.failures ?? [])].some((c) => c && hasCause(c, name))
   );
-  return names.some((x) => STORAGE_FAILURES.test(x));
-};
+}
 
-export async function write<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
-  try {
-    const result = await store.write(fn);
-    // eslint-disable-next-line no-restricted-syntax -- nothing is lost: without it the browser may only clear old data sooner
-    void requestPersistence();
-    return result;
-  } catch (e) {
-    if (store.kind === 'memory' || !isStorageFailure(e)) throw e;
-    // The database is full or gone: keep going in memory and say so in the permanent bar.
-    store = await MemoryStore.copyOf(store, bump);
-    bump();
-    return store.write(fn);
+let replacing: Promise<void> | null = null;
+/** Writes that fail together share one replacement. With a copy each, all but the last would be lost. */
+function replace(failed: Store, reopen: boolean): Promise<void> {
+  if (store !== failed) return Promise.resolve();
+  const copy = () => MemoryStore.copyOf(failed, bump);
+  replacing ??= (reopen ? connect().catch(copy) : copy())
+    .then(
+      (next) => {
+        store = next;
+        bump();
+      },
+      (e: unknown) => {
+        lost = true;
+        notify();
+        throw e;
+      },
+    )
+    .finally(() => {
+      replacing = null;
+    });
+  return replacing;
+}
+
+const FULL = /Quota/;
+const STORAGE_FAILURES = /Quota|DatabaseClosed|InvalidState|UnknownError|MissingAPI|OpenFailed/;
+
+/** A lost connection is opened again once. After that, and on a full disk, the app goes on in memory and says so. */
+async function recover(failed: Store, e: unknown, first: boolean): Promise<void> {
+  if (failed.kind === 'memory' || !hasCause(e, STORAGE_FAILURES)) throw e;
+  await replace(failed, first && !hasCause(e, FULL));
+}
+async function onStore<T>(run: (s: Store) => Promise<T>): Promise<T> {
+  for (let first = true; ; first = false) {
+    await replacing;
+    const used = store;
+    try {
+      return await run(used);
+    } catch (e) {
+      await recover(used, e, first);
+    }
   }
 }
-export const read = <T>(fn: (tx: Tx) => Promise<T>): Promise<T> => store.read(fn);
+export const read = <T>(fn: (tx: Tx) => Promise<T>): Promise<T> => onStore((s) => s.read(fn));
+export async function write<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+  const result = await onStore((s) => s.write(fn));
+  // eslint-disable-next-line no-restricted-syntax -- nothing is lost: without it the browser may only clear old data sooner
+  void requestPersistence();
+  return result;
+}
 
 /* ---------- persistence ---------- */
 
@@ -79,26 +125,30 @@ export async function isPersisted(): Promise<boolean> {
 
 /* ---------- hooks: every read goes through useLiveQuery ---------- */
 
+/** The first try goes straight to the store: Dexie loses track of a live query that awaits anything else before. */
+const live = <T>(fn: (tx: Tx) => Promise<T>): Promise<T> => {
+  const used = store;
+  return used.read(fn).catch(async (e: unknown) => {
+    await recover(used, e, true);
+    return read(fn);
+  });
+};
+
 const useStoreVersion = (): number => useSyncExternalStore(subscribe, () => version);
-export const useStoreKind = (): Store['kind'] => useSyncExternalStore(subscribe, () => store.kind);
+export const useStoreKind = (): Store['kind'] | 'lost' =>
+  useSyncExternalStore(subscribe, () => (lost ? 'lost' : store.kind));
 
 export function useProfiles(): Profile[] | undefined {
   const v = useStoreVersion();
   return useLiveQuery(
-    () =>
-      store.read(async (tx) =>
-        (await tx.all('profiles')).sort((a, b) => a.createdAt - b.createdAt),
-      ),
+    () => live(async (tx) => (await tx.all('profiles')).sort((a, b) => a.createdAt - b.createdAt)),
     [v],
   );
 }
 /** undefined while loading, null if there is no such profile */
 export function useProfileData(id: ID | null): ProfileData | null | undefined {
   const v = useStoreVersion();
-  const data = useLiveQuery(
-    async () => (id ? store.read((tx) => loadProfile(tx, id)) : null),
-    [id, v],
-  );
+  const data = useLiveQuery(async () => (id ? live((tx) => loadProfile(tx, id)) : null), [id, v]);
   return data && data.profile.id !== id ? undefined : data;
 }
 /** The level of every profile, for the profile switcher. */
@@ -107,7 +157,7 @@ export function useLevels(): Record<ID, number> | undefined {
   return useLiveQuery(
     () =>
       // Read side by side: Dexie loses the transaction when a live query awaits one profile after another.
-      store.read(async (tx) => {
+      live(async (tx) => {
         const all = await Promise.all((await tx.all('profiles')).map((p) => loadProfile(tx, p.id)));
         return Object.fromEntries(
           all.flatMap((d) => (d ? [[d.profile.id, levelInfo(xpOf(d)).level]] : [])),

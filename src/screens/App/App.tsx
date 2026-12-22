@@ -8,6 +8,7 @@ import { Legal } from '../Legal/Legal.tsx';
 import { Onboarding } from '../Onboarding/Onboarding.tsx';
 import { Toast } from '../../ui/Toast/Toast.tsx';
 import s from './App.module.css';
+import { Crash } from './Crash.tsx';
 import { go, recall, remember, useHash } from '../../app/hooks.ts';
 import { ProfileApp } from './ProfileApp.tsx';
 
@@ -95,7 +96,7 @@ export function App() {
           </button>
         </p>
       )}
-      <Screen />
+      {kind === 'lost' ? <Crash text={t.app.lost} /> : <Screen />}
       <footer className={s.footer}>
         <a href="#/impressum">{t.legal.imprint}</a>
         <a href="#/datenschutz">{t.legal.privacy}</a>
