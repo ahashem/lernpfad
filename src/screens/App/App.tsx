@@ -22,6 +22,7 @@ const DevTokens = import.meta.env.DEV
 
 function Screen() {
   const path = useHash(),
+    kind = useStoreKind(),
     profiles = useProfiles();
   const [chosen, setChosen] = useState<ID | null>(() => recall('lp.activeProfile')),
     [adding, setAdding] = useState(false),
@@ -34,7 +35,8 @@ function Screen() {
     setAdding(id === null);
     if (id) {
       setChosen(id);
-      remember('lp.activeProfile', id);
+      // The next visit takes a remembered child as proof of saved data.
+      if (kind !== 'memory') remember('lp.activeProfile', id);
     }
   };
 
