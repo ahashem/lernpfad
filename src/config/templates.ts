@@ -7,8 +7,8 @@ import { t } from '../i18n/index.ts';
  */
 const KINDS: Partial<Record<string, StepKind>> = {
   'exam/1/2': 'mock',
-  'vocab/2/0': 'mock',
-  'test/1/1': 'mock',
+  'vocab/2/0': 'review',
+  'test/1/1': 'review',
   'exam/2/0': 'review',
   'project/2/0': 'review',
 };

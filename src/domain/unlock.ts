@@ -16,7 +16,8 @@ export const UNLOCK_DAYS = 21;
 export type StepAccess = 'open' | 'notyet' | 'locked';
 
 export function isGoalLocked(g: Goal, today: Day): boolean {
-  if (g.startsOn && g.type === 'routine' && today < g.startsOn) return true;
+  // A routine has no date that could ever open it.
+  if (g.type === 'routine') return g.startsOn !== undefined && today < g.startsOn;
   if (!g.locked) return false;
   return g.date === null || diffDays(today, g.date) > UNLOCK_DAYS;
 }

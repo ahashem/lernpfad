@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
 import { addHomework, ensurePlan } from '../../src/db/actions.ts';
 import { exportBackup, readBackup, restoreBackup } from '../../src/db/backup.ts';
-import { makeHomework, saveGoal } from '../../src/db/goals.ts';
+import { makeHomework, saveGoal, setGoalDone } from '../../src/db/goals.ts';
 import { createProfile } from '../../src/db/profiles.ts';
 import { goalIssue } from '../../src/db/schema.ts';
+import { isOver } from '../../src/domain/progress.ts';
 import { data, goal, section, step, tick } from './fixtures.ts';
 
 // Without a browser the app runs on its memory store.
@@ -49,4 +50,11 @@ it('restores a backup in which twelve homeworks are due tomorrow', async () => {
   for (let i = 0; i < 12; i++)
     await addHomework(makeHomework('p', data().subjects[0]!, `H${i}`, '2026-12-23'), '2026-12-22');
   expect(await restored()).toHaveLength(13);
+});
+it('opens a single goal again that was put away with its school year', async () => {
+  const old = goal('g', [section('A', [step('s', 1)])], { doneAt: 5, shelvedIn: '2025-26' });
+  await restoreBackup([data({ goals: [old] })], () => 'replace');
+  await setGoalDone('g', false);
+  const [backup] = (await exportBackup(['p'])).profiles;
+  expect(isOver(backup!.goals[0]!, '2026-12-22')).toBe(false);
 });

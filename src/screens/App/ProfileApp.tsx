@@ -71,7 +71,15 @@ export function ProfileApp({ data, path, fresh, onFreshDone, switchTo }: Props) 
 
   return (
     <AppContext value={state}>
-      {path === '/settings' ? <Settings /> : <Journey hint={fresh} onHintDone={onFreshDone} />}
+      {path === '/settings' ? (
+        <Settings />
+      ) : (
+        <Journey
+          page={path === '/ziele' ? 'goals' : 'today'}
+          hint={fresh}
+          onHintDone={onFreshDone}
+        />
+      )}
       {event && (
         <CelebrationDialog
           event={event.event}

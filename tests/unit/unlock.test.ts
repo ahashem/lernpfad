@@ -47,6 +47,8 @@ describe('opening', () => {
     expect(isGoalLocked({ ...g, locked: true, date: '2027-01-13' }, T)).toBe(true);
     expect(isGoalLocked({ ...g, locked: true, date: '2027-01-12' }, T)).toBe(false);
   });
+  it('never locks a routine without a start', () =>
+    expect(isGoalLocked({ ...g, type: 'routine', locked: true }, T)).toBe(false));
   it('starts routines on startsOn and keeps daily ones fully open', () => {
     const r = { ...g, type: 'routine' as const, repeat: 'daily' as const, startsOn: '2026-12-23' };
     expect(access(data({ goals: [r] })).a1).toBe('locked');

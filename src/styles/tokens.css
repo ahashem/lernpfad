@@ -93,7 +93,8 @@
   --fs-2xl: calc(var(--fs-base) * 1.875); /* 30px */
   --fs-3xl: calc(var(--fs-base) * 2.5); /* 40px */
   --fs-goal: clamp(22px, 2.2vw, 32px);
-  --fs-art: clamp(30px, 6vw, 92px);
+  --fs-art: clamp(22px, 2.6vw, 30px);
+  --fs-art-big: clamp(40px, 5vw, 72px);
   --lh-tight: 1.05;
   --lh-snug: 1.25;
   --lh-body: 1.5;
@@ -130,10 +131,7 @@
   --icon-sm: 26px;
   --icon-md: 30px;
   --icon-lg: 40px;
-  --rail: 230px;
-  --rail-compact: 76px;
-  --detail: 360px;
-  --detail-compact: 340px;
+  --tabs: 60px;
   --app-max: 1680px;
   --dialog: 720px;
 

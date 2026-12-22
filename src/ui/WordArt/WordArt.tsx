@@ -4,11 +4,19 @@ import s from './WordArt.module.css';
 const TILT = [-6, 4, -3, 5, -4, 3],
   SHIFT = [0, -0.04, 0.03, -0.02, 0.04, -0.03];
 
-/** The motto. Letters are decoration; the heading carries the full text as its label. */
-export function WordArt({ text }: { text: string }) {
+/**
+ * The motto. Letters are decoration; the heading carries the full text as its label.
+ * The big one repeats the heading, so it is decoration as a whole.
+ */
+export function WordArt({ text, big }: { text: string; big?: boolean }) {
+  const Tag = big ? 'div' : 'h1';
   let i = 0;
   return (
-    <h1 className={s.art} aria-label={text}>
+    <Tag
+      className={big ? `${s.art} ${s.big}` : s.art}
+      aria-label={big ? undefined : text}
+      aria-hidden={big}
+    >
       {text
         .trim()
         .split(/\s+/)
@@ -40,6 +48,6 @@ export function WordArt({ text }: { text: string }) {
             </span>
           );
         })}
-    </h1>
+    </Tag>
   );
 }

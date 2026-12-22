@@ -1,0 +1,62 @@
+.week {
+  overflow: hidden;
+  border-radius: var(--r-panel);
+  background: var(--c-panel);
+}
+.week > div:last-child {
+  border-radius: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+}
+/* The text beside it wraps instead: the button's one word must not break. */
+.head button {
+  flex: none;
+}
+.head h2 {
+  font-size: var(--fs-lg);
+}
+.head p {
+  font-size: var(--fs-sm);
+  color: var(--c-ink-soft);
+}
+.day {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  inline-size: 140px;
+  margin-inline-start: -70px;
+  text-align: center;
+}
+.circle {
+  display: grid;
+  place-items: center;
+  inline-size: var(--stop);
+  block-size: var(--stop);
+  border-radius: 50%;
+  border: var(--bw-stop) dashed var(--c-locked);
+  background: var(--c-panel);
+  font: var(--fw-strong) 20px var(--f-head);
+}
+.circle[data-learnt] {
+  border-style: solid;
+  border-color: var(--c-ink);
+  background: var(--c-sun);
+}
+.day[aria-current] .circle {
+  outline: 5px solid var(--c-sun);
+  outline-offset: 2px;
+}
+.label {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--c-panel);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+}

@@ -1,0 +1,112 @@
+import { expect, test } from '@playwright/test';
+import { goal, section, step, tick } from '../tests/unit/fixtures.ts';
+import { child, open, openFirstStep } from './support.ts';
+
+const MONDAY = '2026-12-21';
+
+test('a test that is past is only called done when it was done', async ({ page }) => {
+  const d = child(9),
+    s = [section('A', [step('a', 1)])];
+  d.goals.push(
+    goal('t1', s, { title: 'Test 2', date: MONDAY }),
+    goal('t2', s, { title: 'Test 3', date: MONDAY }),
+    goal('p1', s, { title: 'Plakat', type: 'project', date: MONDAY }),
+    goal('p2', s, { title: 'Vortrag', type: 'project', date: MONDAY }),
+  );
+  d.ticks = [tick('t2', 'a', 'at1'), tick('p2', 'a', 'at1')];
+  await open(page, [d]);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  const chip = (name: string) =>
+    page.getByRole('button', { name: new RegExp(`^${name}(?! bearbeiten)`) });
+  await expect(chip('Plakat')).toContainText('noch offen');
+  await page.getByText('Vorbei (3)').click();
+  await expect(chip('Test 2')).toContainText('vorbei');
+  await expect(chip('Test 3')).toContainText('geschafft');
+  await expect(chip('Vortrag')).toContainText('geschafft');
+});
+
+test('homework opens and closes when its tasks are edited', async ({ page }) => {
+  const d = child(9);
+  d.goals = [
+    goal('h', [section('A', [step('a', 1)])], { title: 'Blatt', type: 'homework', date: MONDAY }),
+  ];
+  await open(page, [d]);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  const chip = page.getByRole('button', { name: /^Blatt(?! bearbeiten)/ }),
+    edit = page.getByRole('button', { name: 'Blatt bearbeiten' }),
+    save = page.getByRole('button', { name: 'Speichern' });
+  await chip.click(); // homework has no path: its row opens the tasks
+  await page.getByRole('region', { name: 'Meine Aufgaben' }).getByRole('checkbox').click();
+  await page.keyboard.press('Escape'); // closes the sheet on a phone
+  await page.getByText('Vorbei (1)').click();
+  await expect(chip).toContainText('geschafft');
+  await edit.click();
+  await page.getByRole('button', { name: 'Schritt hinzufügen' }).click();
+  await page.getByRole('textbox', { name: 'Schritt', exact: true }).last().fill('Nummer 2');
+  await save.click();
+  await expect(chip).toContainText('noch offen');
+  await edit.click();
+  await page.getByRole('button', { name: 'Schritt: Nummer 2, Entfernen' }).click();
+  await save.click();
+  await page.getByText('Vorbei (1)').click();
+  await expect(chip).toContainText('geschafft');
+});
+
+test('a routine that became weekly can be unticked', async ({ page }) => {
+  const d = child(9);
+  d.goals = [goal('r', [section('A', [step('a', 1)])], { type: 'routine', repeat: 'weekly' })];
+  d.ticks = [tick('r', 'a', 'at1', MONDAY), tick('r', 'a', 'at1')];
+  await open(page, [d]);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await page.getByRole('button', { name: /^Goal r(?! bearbeiten)/ }).click();
+  await openFirstStep(page, 'Title a');
+  const task = page.getByRole('region', { name: 'Meine Aufgaben' }).getByRole('checkbox');
+  await expect(task).toBeChecked();
+  await task.click();
+  await expect(task).not.toBeChecked();
+});
+
+test('every goal is two taps away from Heute on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const d = child(5);
+  for (let i = 2; i <= 12; i++)
+    d.goals.push(goal(`t${i}`, [section('A', [step('a', 1)])], { title: `Test ${i}` }));
+  await open(page, [d]);
+  await expect(page.getByRole('heading', { name: 'Test 1' })).toBeVisible();
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await expect(page.getByRole('heading', { name: 'Meine Ziele' })).toBeInViewport();
+  await page.getByRole('button', { name: /^Test 2(?!\d)/ }).click();
+  await expect(page.getByRole('heading', { name: 'Test 2' })).toBeInViewport();
+  await page.getByRole('link', { name: 'Heute' }).click();
+  await expect(page.getByRole('heading', { name: 'Test 1' })).toBeVisible();
+});
+
+test('a child enters the next test from Klasse 5 on, without parent mode', async ({ page }) => {
+  await open(page, [child(5)]);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await page.getByRole('button', { name: 'Klassenarbeit eintragen' }).click();
+  await page.getByLabel('Termin').fill('2027-01-12');
+  await page.getByRole('button', { name: 'Eintragen', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Klassenarbeit Fach 1/ })).toBeVisible();
+});
+
+test('in Klasse 4 only a parent enters a test', async ({ page }) => {
+  await open(page, [child(4)]);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await expect(page.getByRole('heading', { name: 'Meine Ziele' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /eintragen|Neues Ziel/ })).toHaveCount(0);
+});
+
+test('before anything is entered the day is never called free', async ({ page }) => {
+  const d = child(1);
+  d.goals = [];
+  d.profile.tasksByWeekday = [0, 0, 0, 0, 0, 0, 0];
+  await open(page, [d]);
+  await expect(page.getByText('Heute frei')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Deine Woche' })).toBeVisible();
+  // In Klasse 1 only homework is for the child alone.
+  await expect(page.getByRole('button', { name: /mit Eltern$/ })).toHaveCount(2);
+  await page.getByRole('button', { name: /^Eine Hausaufgabe/ }).click();
+  await expect(page.getByLabel('Was ist zu tun?')).toBeVisible();
+});

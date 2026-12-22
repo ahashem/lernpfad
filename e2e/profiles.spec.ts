@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { APP, child, open } from './support.ts';
+import { APP, child, open, openSettings } from './support.ts';
 
 test('a new child is set up in four steps, grade 1 with a habit first', async ({ page }) => {
   await page.goto(APP);
@@ -10,7 +10,14 @@ test('a new child is set up in four steps, grade 1 with a habit first', async ({
   await expect(page.getByRole('radio', { name: 'Routine' })).toBeChecked();
   await page.getByRole('button', { name: 'Los geht es' }).click();
   await expect(page.getByRole('note')).toContainText('Zum Öffnen kurz gedrückt halten.');
-  await expect(page.getByRole('heading', { name: 'Routine Deutsch' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Deine Woche' })).toBeVisible();
+
+  const today = page.getByRole('region', { name: 'Aufgaben für heute' });
+  await expect(today).toContainText('Tippe auf deine Routine und hake ab.');
+  await today.getByRole('button', { name: 'Deutsch 0/2' }).click();
+  const tasks = page.getByRole('region', { name: 'Meine Aufgaben' });
+  await tasks.getByRole('checkbox').first().click();
+  await expect(today).toContainText('Deutsch 1/2');
 });
 
 test('only a family without data sees the introduction', async ({ page }) => {
@@ -48,6 +55,13 @@ test('onboarding keeps a typed subject and the chosen one, and the grade can be 
   await expect(page.getByRole('combobox', { name: 'Stufe' })).toHaveValue('S1');
 });
 
+test('a lower grade does not lock out the person who corrects it', async ({ page }) => {
+  await open(page, [child(9)]);
+  await openSettings(page);
+  await page.getByRole('combobox', { name: 'Klasse' }).selectOption('2');
+  await expect(page.getByRole('combobox', { name: 'Stufe' })).toHaveValue('S1');
+});
+
 test('two children never share data', async ({ page }) => {
   const a = child(9),
     b = child(9);
@@ -58,11 +72,7 @@ test('two children never share data', async ({ page }) => {
   const done = page
     .getByRole('region', { name: 'Aufgaben für heute' })
     .getByRole('checkbox', { checked: true });
-  await page
-    .getByRole('region', { name: 'Aufgaben für heute' })
-    .getByRole('checkbox')
-    .first()
-    .click();
+  await page.getByRole('button', { name: /^Geschafft/ }).click();
   await expect(done).toHaveCount(1);
   for (const [name, count] of [
     ['Eule', 0],
@@ -79,11 +89,7 @@ test('two children never share data', async ({ page }) => {
 
 test('renaming a step by hand or by pasting keeps its progress', async ({ page }) => {
   await open(page, [child(9)]);
-  await page
-    .getByRole('region', { name: 'Aufgaben für heute' })
-    .getByRole('checkbox')
-    .first()
-    .click();
+  await page.getByRole('button', { name: /^Geschafft/ }).click();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('textbox', { name: 'Schritt', exact: true }).first().fill('Neuer Name');
   await page.getByRole('button', { name: 'Speichern' }).click();
@@ -109,7 +115,9 @@ test('a pasted chat message replaces the template and gives tasks for today', as
   fresh.goals[0]!.placeholder = true;
   await open(page, [fresh]);
   const today = page.getByRole('region', { name: 'Aufgaben für heute' });
-  await today.getByRole('checkbox').first().click();
+  await today.getByRole('button', { name: /^Geschafft/ }).click();
+  // Wait for the tick to be saved and drawn, so that the next click does not race the redraw.
+  await expect(today.getByRole('region', { name: 'Wie sicher bist du jetzt?' })).toBeVisible();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('button', { name: 'Text einfügen' }).click();
   await page
@@ -146,12 +154,15 @@ test('a day without tasks is a free day, and homework is added without parent mo
 test('homework for tomorrow joins the plan of a day that is already finished', async ({ page }) => {
   await open(page, [child(1)]);
   const today = page.getByRole('region', { name: 'Aufgaben für heute' });
-  await today.getByRole('checkbox').click();
+  await today.getByRole('button', { name: /^Geschafft/ }).click();
   await page.getByRole('button', { name: 'Weiter so!' }).click();
   await expect(today.getByRole('heading', { name: 'Fertig für heute!' })).toBeVisible();
+  await page.waitForTimeout(550); // two quick taps count as one
+  await today.getByRole('button', { name: 'Später' }).click();
+  await expect(today).toContainText('1 Aufgabe geschafft');
   await page.getByRole('button', { name: 'Hausaufgabe' }).click();
   await page.getByLabel('Was ist zu tun?').fill('Arbeitsblatt');
   await page.getByRole('button', { name: 'Eintragen' }).click();
-  await expect(today.getByRole('checkbox', { checked: false })).toHaveCount(1);
+  await expect(today.getByRole('button', { name: /^Geschafft/ })).toBeVisible();
   await expect(today.getByRole('heading', { name: 'Fertig für heute!' })).toBeHidden();
 });

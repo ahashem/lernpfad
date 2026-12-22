@@ -121,13 +121,40 @@ export function safeSteps(p: Progress, g: Goal): Count {
   };
 }
 
-/** A goal is over when it was put away with its school year or closed, or when its day has passed. Homework stays open until it is done. */
+export const isTest = (g: Goal): boolean =>
+  g.type === 'exam' || g.type === 'vocab' || g.type === 'test';
+
+/** A goal is over when it was put away with its school year or closed, or when the day of its test has passed. Homework and projects stay open until they are done. */
 export const isOver = (g: Goal, today: Day): boolean =>
   g.shelvedIn !== undefined ||
   g.doneAt !== undefined ||
-  (g.type !== 'routine' && g.type !== 'homework' && g.date !== null && g.date < today);
+  (isTest(g) && g.date !== null && g.date < today);
 
-export const isTest = (g: Goal): boolean =>
-  g.type === 'exam' || g.type === 'vocab' || g.type === 'test';
+/** Homework is ticked in the list of today. Everything else is a way with steps. */
+export const hasPath = (g: Goal): boolean => g.type !== 'homework';
+
+/** Smaller comes first: a test or project still ahead, one without a day or past it, a routine, what is over. */
+function pathRank(g: Goal, today: Day): [number, string] {
+  if (isOver(g, today)) return [3, ''];
+  if (!isTest(g) && g.type !== 'project') return [2, ''];
+  return g.date !== null && g.date >= today ? [0, g.date] : [1, ''];
+}
+
+/** The path shown when the child has not picked one. */
+export function nextPathGoal(goals: readonly Goal[], today: Day): Goal | null {
+  const sorted = goals.filter(hasPath).sort((a, b) => {
+    const [x, dayA] = pathRank(a, today),
+      [y, dayB] = pathRank(b, today);
+    return x - y || dayA.localeCompare(dayB);
+  });
+  return sorted[0] ?? null;
+}
+
+/** Goals the child is asked to work on: those of a subject that was put away rest, but their records still count. */
+export function activeGoals(d: Pick<ProfileData, 'goals' | 'subjects'>): Goal[] {
+  const archived = new Set(d.subjects.filter((s) => s.archived).map((s) => s.id));
+  return d.goals.filter((g) => !archived.has(g.subjectId));
+}
+
 /** Faces make sense where a child learns something, not for homework or a daily routine. */
 export const hasFaces = (g: Goal): boolean => g.repeat !== 'daily' && g.type !== 'homework';

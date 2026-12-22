@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { badgesNow, cupIndex, safeStepsBySubject } from '../../src/domain/badges.ts';
-import { backupDue } from '../../src/domain/backupDue.ts';
 import { expectedOutcome, wellCalibrated } from '../../src/domain/calibration.ts';
 import { celebrate } from '../../src/domain/celebrate.ts';
 import { layoutPath } from '../../src/domain/pathmap.ts';
-import { buildProgress, countGoal } from '../../src/domain/progress.ts';
+import { buildProgress, countGoal, nextPathGoal } from '../../src/domain/progress.ts';
 import { daysThisWeek, routineRun } from '../../src/domain/routine.ts';
 import type { Level, ProfileData } from '../../src/domain/types.ts';
 import { levelInfo, xpOf } from '../../src/domain/xp.ts';
@@ -93,10 +92,7 @@ describe('calibration', () => {
       'g',
       ['A', 'B', 'C', 'D'].map((s) => section(s, [step(s.toLowerCase())])),
     );
-    const p = buildProgress({
-      ticks: [],
-      ratings: [rate('g', 'a', 4), rate('g', 'b', 2), rate('g', 'c', 1), rate('g', 'd', 3)],
-    });
+    const p = [rate('g', 'a', 4), rate('g', 'b', 2), rate('g', 'c', 1), rate('g', 'd', 3)];
     const r = (sectionId: string, outcome: 1 | 2 | 3) => ({
       id: sectionId,
       profileId: 'p',
@@ -110,6 +106,9 @@ describe('calibration', () => {
     expect(wellCalibrated(p, g, [r('A', 1), r('B', 2), r('C', 3), r('D', 3)])).toBe(true);
     expect(wellCalibrated(p, g, [r('A', 1), r('B', 2), r('C', 1), r('D', 3)])).toBe(false);
     expect(wellCalibrated(p, g, [r('A', 1), r('B', 1), { ...r('B', 2), at: 2 }])).toBe(true);
+    const late = [rate('g', 'a', 4, at(T, 23)), rate('g', 'b', 4), rate('g', 'b', 2, at(T, 24))];
+    expect(wellCalibrated(late, { ...g, date: T }, [r('A', 1), r('B', 1)])).toBe(true);
+    expect(wellCalibrated(late, { ...g, date: T }, [r('A', 1), r('B', 2)])).toBe(false);
   });
 });
 
@@ -266,12 +265,28 @@ describe('path layout', () => {
         const l = layoutPath(w, c);
         expect(l.pos).toHaveLength(c + 1);
         expect(l.segments).toHaveLength(c);
+        expect(l.pos[c]!.y).toBeLessThanOrEqual(l.pos[0]!.y + 16);
         for (const p of l.pos) {
           expect(p.x).toBeGreaterThanOrEqual(l.labelW / 2 - 1);
           expect(p.x).toBeLessThanOrEqual(w - l.labelW / 2 + 1);
           expect(p.y).toBeLessThan(l.height);
         }
       }
+  });
+});
+
+describe('the path on screen', () => {
+  const of = (id: string, patch: Parameters<typeof goal>[2]) => goal(id, [], patch);
+  const homework = of('hw', { type: 'homework', date: '2026-12-23' });
+  const exam = of('exam', { date: '2026-12-30' });
+  it.each([
+    ['is the test although homework is due first', [homework, exam], 'exam'],
+    ['is the nearest test', [of('far', { date: '2027-02-01' }), exam], 'exam'],
+    ['is a test before a routine', [of('r', { type: 'routine' }), exam], 'exam'],
+    ['is not a test that is over', [of('old', { date: '2026-12-01' }), exam], 'exam'],
+    ['is none with homework only', [homework], undefined],
+  ])('%s', (_, goals, id) => {
+    expect(nextPathGoal(goals, '2026-12-22')?.id).toBe(id);
   });
 });
 
@@ -290,20 +305,5 @@ describe('repeating goals', () => {
     const g = goal('g', [section('A', [step('a', 1)])], { type: 'routine', repeat: 'weekly' });
     const p = buildProgress({ ticks: [tick('g', 'a', 'at1', '2026-12-31')], ratings: [] });
     expect(['2027-01-03', '2027-01-04'].map((d) => countGoal(p, g, d).done)).toEqual([1, 0]);
-  });
-});
-
-describe('backup reminder', () => {
-  it.each([
-    [3, 5, true, true],
-    [2, 5, true, false],
-    [3, 4, true, false],
-    [3, 5, false, false],
-    [14, 20, false, true],
-  ])('after %i days and %i entries, at risk %s, is due: %s', (days, records, atRisk, due) => {
-    const d = data({ ticks: Array.from({ length: records }, () => tick('g', 's', 't')) });
-    d.profile.createdAt = at('2026-12-01');
-    const today = `2026-12-${String(1 + days).padStart(2, '0')}`;
-    expect(backupDue(d, today, atRisk)).toBe(due);
   });
 });

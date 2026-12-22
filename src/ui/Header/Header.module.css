@@ -9,51 +9,12 @@
   color: var(--c-header-ink);
   border-block-end: 1px solid var(--c-header-line);
 }
-.level {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  margin-inline-end: auto;
+.motto {
+  flex: 1 1 12ch;
+  min-inline-size: 0;
 }
-.level strong,
-.level small {
-  display: block;
-  line-height: var(--lh-snug);
-}
-.level strong {
-  font-weight: var(--fw-strong);
-}
-.level small {
-  font-size: var(--fs-xs);
-}
-.ring {
-  display: grid;
-  place-items: center;
-  flex: none;
-  inline-size: 38px;
-  block-size: 38px;
-  border-radius: 50%;
-  background: var(--c-sun);
-  color: var(--c-on-sun);
-  font: var(--fw-strong) 18px var(--f-head);
-}
-.xp {
-  display: block;
-  inline-size: 180px;
-  max-inline-size: 100%;
-  block-size: 12px;
-  margin-block-start: 2px;
-  border-radius: var(--r-pill);
-  background: var(--c-header-track);
-  overflow: hidden;
-}
-.xp span {
-  display: block;
-  inline-size: calc(var(--part) * 100%);
-  block-size: 100%;
-  border-radius: var(--r-pill);
-  background: var(--c-sun);
-  transition: inline-size var(--t-slow) var(--ease);
+.plain {
+  font-size: var(--fs-lg);
 }
 .btn {
   position: relative;
@@ -70,18 +31,47 @@
   font-weight: var(--fw-strong);
   font-size: var(--fs-sm);
 }
-.dots {
-  display: flex;
-  gap: 5px;
+.level {
+  padding-inline: var(--sp-2) var(--sp-3);
 }
-.dots i {
-  inline-size: 12px;
-  block-size: 12px;
+.ring {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
   border-radius: 50%;
-  border: 2px solid currentColor;
-}
-.dots i[data-on] {
   background: var(--c-sun);
+  color: var(--c-on-sun);
+  font: var(--fw-strong) 18px var(--f-head);
+}
+.standing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+  line-height: var(--lh-snug);
+  text-align: start;
+}
+.rank {
+  hyphens: auto;
+}
+.xp {
+  display: block;
+  inline-size: 110px;
+  max-inline-size: 100%;
+  block-size: 8px;
+  border-radius: var(--r-pill);
+  background: var(--c-header-track);
+  overflow: hidden;
+}
+.xp span {
+  display: block;
+  inline-size: calc(var(--part) * 100%);
+  block-size: 100%;
+  border-radius: var(--r-pill);
+  background: var(--c-sun);
+  transition: inline-size var(--t-slow) var(--ease);
 }
 .emoji {
   font-size: 22px;
@@ -132,20 +122,49 @@
   background: var(--c-sun);
   border: 2px solid var(--c-header-ink);
 }
-.hint {
-  flex-basis: 100%;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-control);
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-4);
   background: var(--c-sun);
   color: var(--c-on-sun);
+  font-size: var(--fs-sm);
   font-weight: var(--fw-label);
-  text-align: end;
+  line-height: var(--lh-snug);
 }
-.hint button {
+.notice button {
+  flex: none;
   min-block-size: var(--tap);
-  padding-inline: var(--sp-3);
+  padding-inline: var(--sp-2);
   font-weight: var(--fw-strong);
   text-decoration: underline;
+}
+.tabs {
+  display: flex;
+  gap: var(--sp-1);
+}
+.tabs a,
+.tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-block-size: var(--tap);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-control);
+  font-weight: var(--fw-strong);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+.tabs a[aria-current] {
+  background: var(--c-sun);
+  color: var(--c-on-sun);
+}
+/* The Heute card has its own button on a wide screen. */
+.tabs button {
+  display: none;
 }
 @media (max-width: 1279px) {
   .label {
@@ -155,21 +174,112 @@
     padding-inline: var(--sp-4);
   }
 }
+/* The bar has no room for the motto below 1000px; the heading stays for screen readers. */
+@media (max-width: 999px) {
+  .header {
+    gap: 6px;
+    padding-inline: var(--sp-2);
+  }
+  .motto {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tabs {
+    margin-inline-end: auto;
+  }
+  .tabs a svg {
+    display: none;
+  }
+  .tabs a {
+    padding-inline: var(--sp-2);
+  }
+}
 @media (max-width: 699px) {
   .header {
+    gap: 6px;
     padding: var(--sp-2) 10px;
   }
   .level {
-    flex-basis: 100%;
+    flex: 1 1 0;
+    justify-content: start;
+    gap: var(--sp-1);
+    min-inline-size: 96px;
+    margin-inline-end: auto;
+    container-type: inline-size;
+    font-size: var(--fs-xs);
   }
-  .level > div {
+  .ring {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+  .standing {
     flex: 1;
   }
   .xp {
     inline-size: 100%;
   }
-  .btn {
+  .btn:not(.level) {
+    padding-inline: var(--sp-2);
+  }
+  .tabs {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: var(--z-sheet);
+    gap: 0;
+    padding-block-end: env(safe-area-inset-bottom);
+    background: var(--c-panel);
+    color: var(--c-ink-soft);
+    border-block-start: 1px solid var(--c-line);
+  }
+  .tabs a,
+  .tabs button {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    min-block-size: var(--tabs);
     padding-inline: var(--sp-1);
+    border-radius: 0;
+    font-size: var(--fs-xs);
+  }
+  .tabs a svg {
+    display: block;
+  }
+  .tabs a[aria-current] {
+    background: none;
+    color: var(--c-ink);
+    box-shadow: inset 0 4px 0 var(--c-ink);
+  }
+  /* The end of the page stays reachable above the bar. */
+  :global(body):has(.tabs) {
+    padding-block-end: calc(var(--tabs) + env(safe-area-inset-bottom));
+  }
+}
+/* Parent mode adds a fifth button, which must still fit beside the others. */
+@media (max-width: 359px) {
+  .header {
+    gap: var(--sp-1);
+    padding-inline: 6px;
+  }
+  .level {
+    min-inline-size: 84px;
+    padding-inline: var(--sp-1);
+  }
+  .btn:not(.level) {
+    padding-inline: var(--sp-1);
+  }
+}
+/* A narrow phone or parent mode: level and medals only, so no word of the rank breaks. */
+@container (max-width: 10em) {
+  .standing {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

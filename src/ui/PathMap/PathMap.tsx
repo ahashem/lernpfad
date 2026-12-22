@@ -1,8 +1,8 @@
 import IconCheck from '@tabler/icons-react/icons/IconCheck';
 import IconLock from '@tabler/icons-react/icons/IconLock';
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { fromDay } from '../../domain/dates.ts';
-import { layoutPath } from '../../domain/pathmap.ts';
+import { layoutPath, type PathLayout, type Point } from '../../domain/pathmap.ts';
 import {
   activeSteps,
   complete,
@@ -19,6 +19,7 @@ import { t } from '../../i18n/index.ts';
 import { Face } from '../Face/Face.tsx';
 import { subjectVar } from '../Icon/SubjectIcon.tsx';
 import s from './PathMap.module.css';
+import { useWidth } from './useWidth.ts';
 
 interface StopProps {
   index: number;
@@ -39,7 +40,8 @@ interface StopProps {
 
 function StopIcon({ look, level, ticked, secret, index }: StopProps) {
   if (secret) return '?';
-  if (look !== 'open') return <IconLock size={26} aria-hidden />;
+  // A step that is 'notyet' may be opened, so it shows its number like any other.
+  if (look === 'locked') return <IconLock size={26} aria-hidden />;
   if (level) return <Face level={level} size="100%" />;
   return ticked ? <IconCheck size={30} stroke={3} aria-hidden /> : index;
 }
@@ -85,6 +87,57 @@ export function Stop(stop: StopProps) {
   );
 }
 
+/** Hills and the trail between the stops. A stretch is coloured once it is walked. */
+export function Ground({
+  width,
+  layout: { height, segments },
+  walked,
+}: {
+  width: number;
+  layout: PathLayout;
+  walked: (segment: number) => boolean;
+}) {
+  return (
+    <svg className={s.svg} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+      {Array.from({ length: Math.ceil(width / 180) }, (_, i) => (
+        <ellipse
+          key={i}
+          cx={i * 180 + 60}
+          cy={height + 10}
+          rx="140"
+          ry={50 + (i % 3) * 18}
+          className={s.hill}
+        />
+      ))}
+      <path d={segments.join(' ')} className={s.trail} />
+      <path d={segments.filter((_, i) => walked(i)).join(' ')} className={s.walked} />
+    </svg>
+  );
+}
+
+export function Summit({ at, won }: { at: Point; won: boolean }) {
+  return (
+    <div
+      className={s.summit}
+      style={{ insetInlineStart: at.x, insetBlockStart: at.y - 50 }}
+      role="img"
+      aria-label={won ? t.map.summitDone : t.map.summit}
+    >
+      <svg viewBox="0 0 90 80" width="90" height="80" aria-hidden="true">
+        <path d="M5 78L40 18l12 18 8-10 25 52z" fill={won ? 'var(--subject)' : 'var(--c-locked)'} />
+        <path d="M40 18l-7 12h14z" fill="var(--c-panel)" />
+        <path d="M41 2v18" stroke="var(--c-ink)" strokeWidth="3" />
+        <path
+          d="M41 3h20l-5 5 5 5H41z"
+          fill={won ? 'var(--c-sun)' : 'var(--c-panel)'}
+          stroke="var(--c-ink)"
+          strokeWidth="1.5"
+        />
+      </svg>
+    </div>
+  );
+}
+
 /** Signs at the first stop of a section: its title and, where it changes, its day. */
 function signs(steps: readonly FlatStep[]): Map<ID, string> {
   const out = new Map<ID, string>();
@@ -112,20 +165,11 @@ interface Props {
 }
 
 export function PathMap({ goal, color, progress, access, today, selected, rowH, onSelect }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current!;
-    const measure = () => setWidth(Math.floor(el.clientWidth)); // same width, same state: no new drawing
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const [ref, width] = useWidth();
   const steps = flatSteps(goal);
   const layout = layoutPath(width || 800, steps.length, rowH);
   const next = nextStepId(goal, progress, access, today);
-  const { pos, segments, height, labelW } = layout;
+  const { pos, height, labelW } = layout;
   const stepDone = steps.map(({ step }) =>
     !hasFaces(goal)
       ? complete(countStep(progress, goal, step, today))
@@ -152,23 +196,11 @@ export function PathMap({ goal, color, progress, access, today, selected, rowH, 
     >
       {width > 0 && (
         <>
-          <svg className={s.svg} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-            {Array.from({ length: Math.ceil(width / 180) }, (_, i) => (
-              <ellipse
-                key={i}
-                cx={i * 180 + 60}
-                cy={height + 10}
-                rx="140"
-                ry={50 + (i % 3) * 18}
-                className={s.hill}
-              />
-            ))}
-            <path d={segments.join(' ')} className={s.trail} />
-            <path
-              d={segments.filter((_, i) => stepDone[i] && (stepDone[i + 1] ?? won)).join(' ')}
-              className={s.walked}
-            />
-          </svg>
+          <Ground
+            width={width}
+            layout={layout}
+            walked={(i) => !!stepDone[i] && (stepDone[i + 1] ?? won)}
+          />
           <ol>
             {steps.map(({ step, index }) => {
               const p = pos[index]!,
@@ -208,27 +240,7 @@ export function PathMap({ goal, color, progress, access, today, selected, rowH, 
               );
             })}
           </ol>
-          <div
-            className={s.summit}
-            style={{ insetInlineStart: summit.x, insetBlockStart: summit.y - 50 }}
-            role="img"
-            aria-label={won ? t.map.summitDone : t.map.summit}
-          >
-            <svg viewBox="0 0 90 80" width="90" height="80" aria-hidden="true">
-              <path
-                d="M5 78L40 18l12 18 8-10 25 52z"
-                fill={won ? 'var(--subject)' : 'var(--c-locked)'}
-              />
-              <path d="M40 18l-7 12h14z" fill="var(--c-panel)" />
-              <path d="M41 2v18" stroke="var(--c-ink)" strokeWidth="3" />
-              <path
-                d="M41 3h20l-5 5 5 5H41z"
-                fill={won ? 'var(--c-sun)' : 'var(--c-panel)'}
-                stroke="var(--c-ink)"
-                strokeWidth="1.5"
-              />
-            </svg>
-          </div>
+          <Summit at={summit} won={won} />
         </>
       )}
     </div>

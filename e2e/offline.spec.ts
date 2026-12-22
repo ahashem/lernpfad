@@ -12,11 +12,7 @@ test('works without a network and never asks another server', async ({ page, con
   await page.reload();
   await context.setOffline(true);
   await page.reload();
-  await page
-    .getByRole('region', { name: 'Aufgaben für heute' })
-    .getByRole('checkbox')
-    .first()
-    .click();
+  await page.getByRole('button', { name: /^Geschafft/ }).click();
   await openSettings(page);
   await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible();
   expect(others).toEqual([]);

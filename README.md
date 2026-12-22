@@ -23,9 +23,28 @@ The browser tests need `npx playwright install chromium webkit` once. To use a C
 
 ## Publishing
 
-Cloudflare builds and publishes every merge into `main` as static files. GitHub needs no secrets for that. `wrangler.jsonc` holds the settings of the site, `vite.config.ts` the response headers.
+| | Staging | Production, later |
+|---|---|---|
+| Host | GitHub Pages | Cloudflare |
+| Address | `https://ahashem.github.io/lernpfad/` | own domain |
 
-**The site has no address yet, on purpose.** The test addresses that Cloudflare offers are switched off, because browser data belongs to the exact address: a child who starts on a test address begins again with an empty app on the final one. To try the site with its real headers, run `npm run build && npm run serve` and open http://localhost:4173.
+Both run the same app with the same pages.
+
+### Staging on GitHub Pages
+
+Every merge into `main` publishes it once the checks have passed. For that, the source under Settings > Pages must be "GitHub Actions". "Deploy from a branch" publishes the source files instead of the app.
+
+Only the settings differ from production: staging has no `LERNPFAD_OWNER`. So the imprint and the privacy page say that the details are missing, and a `noindex` tag asks search engines not to list the site. It is still open to everyone who has the address, so do not give it to other families.
+
+**What GitHub cannot do:** it ignores `dist/_headers`. The page itself still sets the content security policy and the referrer rule. Lost are `frame-ancestors` (other sites can show the app in a frame), `nosniff`, our own `Strict-Transport-Security` and the long caching.
+
+**One storage area for each account:** browsers treat all of `ahashem.github.io` as one site. Publish no other project there, because its scripts could read the children's data.
+
+**The data stays with this address.** Whoever wants to keep test data for production saves a backup here and loads it there. Do not enter the production domain in the Pages settings: GitHub would then redirect this address, and the data here could no longer be saved.
+
+### Production on Cloudflare, later
+
+Once connected, Cloudflare builds and publishes every merge into `main` as static files. GitHub needs no secrets for that. `wrangler.jsonc` holds the settings of the site, `vite.config.ts` the response headers. The test addresses that Cloudflare offers are switched off, because browser data belongs to the exact address. To try the site with its real headers, run `npm run build && npm run serve` and open http://localhost:4173.
 
 **Setting up Cloudflare once**
 
@@ -47,7 +66,7 @@ Cloudflare builds and publishes every merge into `main` as static files. GitHub 
 2. Add the final address to `wrangler.jsonc`: `"routes": [{ "pattern": "example.org", "custom_domain": true }]`.
 3. After the merge, check that the live site sends no `NEL`, `Report-To` or `Set-Cookie` header and asks no other server, before anyone gets the address.
 
-**Another host** works too: upload `dist/` to any static host with HTTPS. Paths are relative, so any folder works. If the host needs an absolute path, build with `LERNPFAD_BASE=/some/path/`. If it does not read `dist/_headers`, set the same headers there. Do not use `name.github.io/project`: all projects of that account would share one storage area.
+**Another host** works too: upload `dist/` to any static host with HTTPS. Paths are relative, so any folder works. If the host needs an absolute path, build with `LERNPFAD_BASE=/some/path/`. If it does not read `dist/_headers`, set the same headers there.
 
 After an update, open pages show "Neue Version verfügbar" with a button. They never reload by themselves.
 

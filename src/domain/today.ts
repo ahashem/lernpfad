@@ -1,5 +1,6 @@
 import { addDays, diffDays, inRange, weekday } from './dates.ts';
 import {
+  activeGoals,
   activeTasks,
   buildProgress,
   flatSteps,
@@ -66,6 +67,8 @@ const fromGoals: Source = (d, today, progress) => {
         cap: g.type === 'routine' ? 1 : 2,
         sort: [
           urgent ? 0 : 1,
+          // A project past its date never takes the place of what is still ahead.
+          g.date !== null && g.date < today ? 1 : 0,
           dayRank(section.day, today),
           section.day ? diffDays(today, section.day) : Infinity,
           g.date ? diffDays(today, g.date) : Infinity,
@@ -84,7 +87,10 @@ export const candidates = (
   d: PlanData,
   today: Day,
   progress: Progress = buildProgress(d),
-): Candidate[] => SOURCES.flatMap((source) => source(d, today, progress)).sort(compare);
+): Candidate[] => {
+  const active = { ...d, goals: activeGoals(d) };
+  return SOURCES.flatMap((source) => source(active, today, progress)).sort(compare);
+};
 
 /** Tasks for this day: none on a day off, else the weekday's own number. */
 export const loadOf = (d: { profile: Profile; freeDays: readonly FreeDay[] }, day: Day): number =>
@@ -137,16 +143,17 @@ export interface ResolvedItem {
   task: Task;
   done: boolean;
 }
-/** Drops items whose goal, step or task was removed in the meantime. */
+/** Drops items whose goal, step or task was removed or put away in the meantime. */
 export function resolvePlan(
   d: PlanData,
   items: readonly PlanItem[],
   today: Day,
   progress: Progress,
 ): ResolvedItem[] {
-  const out: ResolvedItem[] = [];
+  const out: ResolvedItem[] = [],
+    goals = activeGoals(d);
   for (const item of items) {
-    const goal = d.goals.find((g) => g.id === item.goalId);
+    const goal = goals.find((g) => g.id === item.goalId);
     if (!goal) continue;
     const step = flatSteps(goal).find((f) => f.step.id === item.stepId)?.step;
     const task = step && activeTasks(step).find((t) => t.id === item.taskId);

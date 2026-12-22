@@ -1,7 +1,3 @@
-.motto {
-  padding: var(--sp-3) var(--sp-5) var(--sp-2);
-  font-size: 20px;
-}
 .main {
   display: flex;
   flex-direction: column;
@@ -11,39 +7,37 @@
   margin-inline: auto;
   padding: var(--sp-3) var(--sp-5);
 }
-.app {
-  display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr) var(--detail);
-  gap: var(--sp-4);
-  align-items: start;
+/* Today and the path stand side by side where both have room. On narrow screens the path follows. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sp-3);
 }
-.middle {
+.today {
+  flex: 999 1 560px;
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
+  min-inline-size: 0;
 }
-.detail {
-  position: sticky;
-  inset-block-start: var(--sp-3);
-  max-block-size: calc(100dvh - var(--sp-6));
-  overflow-y: auto;
+.way {
+  /* 540px holds three stops in a row, which keeps a path of 7 steps on a laptop screen. */
+  flex: 1 1 540px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-inline-size: 0;
 }
-@media (max-width: 1399px) {
-  .app {
-    grid-template-columns: var(--rail-compact) minmax(0, 1fr) var(--detail-compact);
-    gap: var(--sp-3);
-  }
+.path {
+  overflow: hidden;
+  border-radius: var(--r-panel);
 }
-@media (max-width: 999px) {
-  .app {
-    grid-template-columns: var(--rail-compact) minmax(0, 1fr);
-  }
+.path > div {
+  border-radius: 0;
 }
 @media (max-width: 699px) {
   .main {
     padding: 10px;
-  }
-  .app {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

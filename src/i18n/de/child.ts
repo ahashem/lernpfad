@@ -10,7 +10,7 @@ import type {
   SwatchId,
 } from '../../domain/types.ts';
 
-import { count, longDate, shortDate } from './format.ts';
+import { count, longDate, shortDate, weekdayShort } from './format.ts';
 
 /** Everything the child sees, plus words that both share. Stays in the school language. */
 export const child = {
@@ -45,6 +45,7 @@ export const child = {
     of: (a: number, b: number) => `${a} von ${b}`,
     date: (d: Date) => longDate(d),
     dateShort: (d: Date) => shortDate(d),
+    weekday: (d: Date) => weekdayShort(d),
   },
   gradeName: (g: number) => `Klasse ${g}`,
   stage: {
@@ -80,7 +81,7 @@ export const child = {
     phil: ['Philosophie', 'Philo'],
     psy: ['Psychologie', 'Psych'],
   } satisfies Record<SubjectKey, [string, string]>,
-  allSubjects: ['Alle Fächer', 'Alle'],
+  allSubjects: 'Alle Fächer',
   swatch: {
     red: 'Rot',
     orange: 'Orange',
@@ -256,14 +257,12 @@ export const child = {
     'Legende',
   ],
   header: {
-    xp: (xp: number, toNext: number, level: number) =>
-      `${xp} XP · noch ${toNext} bis Level ${level}`,
+    rankXp: (rank: string, xp: number) => `${rank} · ${xp}\u00a0XP`,
     level: (l: number) => `Level ${l}`,
-    days: (a: number, b: number) => `Lerntage diese Woche: ${a} von ${b}. Wochenziel ändern`,
-    daysShort: 'Lerntage',
-    badges: 'Abzeichen',
-    badgesLabel: (c: number) => `${c} Abzeichen geschafft`,
+    levelWord: 'Level',
+    badgesDone: 'Abzeichen geschafft',
     profile: (name: string) => `Profil wechseln, jetzt ${name}`,
+    areas: 'Bereiche',
     parents: 'Eltern',
     parentsEnd: 'Eltern-Modus beenden',
     hold: 'Für Erwachsene: kurz gedrückt halten.',
@@ -272,6 +271,25 @@ export const child = {
     parentHint: 'Hier geht es später wieder zum Bearbeiten. Zum Öffnen kurz gedrückt halten.',
     gotIt: 'Verstanden',
     editHint: 'Hier kannst du deine Ziele jederzeit bearbeiten.',
+  },
+  week: {
+    title: 'Diese Woche',
+    learnt: (a: number, b: number) => `${a} von ${b} Lerntagen`,
+    learntDay: 'gelernt',
+    change: 'Wochenziel ändern',
+    after: 'Danach',
+    own: 'Deine Woche',
+    goal: (n: number) => `Dein Wochenziel: ${count(n, 'Lerntag', 'Lerntage')}`,
+    goalButton: 'Wochenziel',
+  },
+  firstDay: {
+    title: 'Was steht als Nächstes an?',
+    intro: 'Trag eine Sache ein. Morgen und an jedem Tag danach steht hier, was du tun kannst.',
+    homework: ['Eine Hausaufgabe', 'Was ist zu tun, und bis wann?'],
+    test: ['Den nächsten Test', 'Welches Fach, und wann? Die Themen tragt ihr zusammen ein.'],
+    routine: ['Eine Wochenroutine', 'Kleine Dinge, die jede Woche gleich sind.'],
+    parents: 'mit Eltern',
+    askParent: 'Frag eine erwachsene Person. Sie hält oben das Schloss kurz gedrückt.',
   },
   time: {
     left: (days: number) => (days <= 0 ? 'heute!' : days === 1 ? 'morgen!' : `in ${days} Tagen`),
@@ -287,17 +305,20 @@ export const child = {
   },
   today: {
     planTitle: 'Heute',
-    intro: (c: number, min: number) =>
-      `${count(c, 'kleine Aufgabe', 'kleine Aufgaben')}, ca. ${min} Min. Tauschen erlaubt.`,
+    intro: (c: number, started: boolean, min: number) =>
+      `${started ? `noch ${count(c, 'Aufgabe', 'Aufgaben')}` : count(c, 'kleine Aufgabe', 'kleine Aufgaben')}, ca. ${min} Min.`,
     doneTitle: 'Fertig für heute!',
     doneText: 'Mehr ist heute nicht nötig.',
+    doneCount: (c: number) => `${count(c, 'Aufgabe', 'Aufgaben')} geschafft`,
     offTitle: 'Heute frei',
     offText: 'Heute ist Pause.',
+    routineTitle: 'Heute',
+    routineText: 'Tippe auf deine Routine und hake ab.',
     emptyTitle: 'Heute frei',
     emptyText: 'Gerade ist nichts offen.',
-    way: 'Weg zum nächsten Test',
-    wayLabel: (a: number, b: number) => `${a} von ${b} Aufgaben für die nächsten Tests erledigt`,
-    nextTest: (title: string, when: string) => `${title}, ${when}`,
+    done: 'Geschafft',
+    doneLabel: (x: string) => `Geschafft: ${x}`,
+    later: 'Später',
     swap: 'Tauschen',
     swapLabel: (x: string) => `Aufgabe tauschen: ${x}`,
     noSwap: 'Gerade gibt es keine andere Aufgabe.',
@@ -315,16 +336,18 @@ export const child = {
     save: 'Eintragen',
     need: 'Bitte schreib auf, was zu tun ist.',
   },
-  subjects: { title: 'Fächer', open: (c: number) => count(c, 'Ziel', 'Ziele') },
+  subjects: { title: 'Fächer' },
   goals: {
-    title: 'Ziele',
+    title: 'Meine Ziele',
     add: 'Neues Ziel',
-    routines: (c: number) => `Routinen (${c})`,
-    later: (c: number) => `Später (${c})`,
-    finished: (c: number) => `Geschafft (${c})`,
+    addTest: (examWord: string) => `${examWord} eintragen`,
+    needDate: 'Bitte wähle den Tag aus.',
+    edit: (title: string) => `${title} bearbeiten`,
+    soon: 'Bald',
+    routine: 'Routinen',
+    later: 'Später',
+    over: (c: number) => `Vorbei (${c})`,
     empty: 'Hier gibt es noch kein Ziel.',
-    emptyParent: 'Lege das erste Ziel an, zum Beispiel den nächsten Test.',
-    emptyChild: 'Frag eine erwachsene Person, ob ihr zusammen eins anlegt.',
     safe: (a: number, b: number) => `${a} von ${b} Etappen sicher`,
     provisional: 'Thema noch nicht bestätigt',
     placeholder: 'Allgemeine Vorlage. Trage ein, was die Lehrkraft vorgibt.',
@@ -371,7 +394,6 @@ export const child = {
     runStart: 'Hake heute alles ab, dann beginnt deine Serie.',
     read: 'Vorlesen',
     stopRead: 'Vorlesen beenden',
-    pick: 'Tippe auf eine Station, dann siehst du hier deine Aufgaben.',
     noTasks: 'Hier gibt es keine einzelnen Aufgaben.',
     mock: (m: number) => `Probearbeit: ${m} Minuten mit Uhr`,
     panel: 'Schritt',
@@ -424,6 +446,7 @@ export const child = {
   badges: {
     title: 'Pokale und Abzeichen',
     list: 'Abzeichen',
+    nextLevel: (toNext: number, level: number) => `Noch ${toNext} XP bis Level ${level}`,
     earned: 'geschafft',
     open: 'noch offen',
   },

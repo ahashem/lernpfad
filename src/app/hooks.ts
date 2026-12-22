@@ -2,16 +2,6 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { schoolYearOf, toDay, isDay } from '../domain/dates.ts';
 import type { Day, DayRange } from '../domain/types.ts';
 
-export function useMedia(query: string): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      const m = matchMedia(query);
-      m.addEventListener('change', cb);
-      return () => m.removeEventListener('change', cb);
-    },
-    () => matchMedia(query).matches,
-  );
-}
 /** The device asks for less motion, or calm mode is on for this child. */
 export const reducedMotion = () =>
   document.documentElement.dataset.calm !== undefined ||

@@ -7,7 +7,7 @@ test('a ticked task is still ticked after a reload', async ({ page }) => {
     .getByRole('region', { name: 'Aufgaben für heute' })
     .getByRole('checkbox')
     .first();
-  await first.dblclick();
+  await page.getByRole('button', { name: /^Geschafft/ }).dblclick();
   await expect(first).toBeChecked();
   await page.reload();
   await expect(first).toBeChecked();
@@ -43,4 +43,24 @@ test('a map with 60 steps is drawn again in under 50 ms', async ({ page }) => {
     return performance.now() - start;
   });
   expect(ms).toBeLessThan(50);
+});
+
+test('a child ticks the big task and rates it in the same card', async ({ page }) => {
+  await open(page, [child(6)]);
+  const card = page.getByRole('region', { name: 'Aufgaben für heute' }).getByRole('article');
+  await card.getByRole('button', { name: /^Geschafft/ }).dblclick();
+  await page.getByRole('button', { name: 'Weiter so!' }).click(); // the first badge
+  await expect(card.getByRole('checkbox')).toBeChecked();
+  await page.waitForTimeout(550); // two quick taps count as one
+  await card.getByRole('button', { name: 'ganz gut' }).click();
+  await expect(card.getByRole('button', { name: /^Geschafft/ })).toBeVisible();
+});
+
+test('tasks and path share the first screen of a laptop and of a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page, [child(6)]);
+  const next = page.getByRole('button', { name: /^1\. Schritt 1/ });
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('heading', { name: 'Test 1' })).toBeInViewport();
 });

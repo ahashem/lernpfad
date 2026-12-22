@@ -76,6 +76,17 @@ describe('today plan', () => {
       ),
     ).toEqual([]);
     expect(candidates(data({ goals: [goal('t', s, { date: T })] }), T)).toHaveLength(1);
+    const late = goal('late', s, { type: 'project', date: '2026-12-21' });
+    const both = data({ goals: [late, goal('next', s, { date: '2026-12-23' })] });
+    expect(candidates(both, T).map((c) => c.goalId)).toEqual(['next', 'late']);
+  });
+  it('leaves out goals of a subject that was put away', () => {
+    const d = data({ goals: [goal('g', [section('A', steps('a', 1))])] });
+    const plan = buildPlan(d, T, 1);
+    expect(plan).toHaveLength(1);
+    d.subjects[0]!.archived = true;
+    expect(buildPlan(d, T, 1)).toEqual([]);
+    expect(resolvePlan(d, plan, T, buildProgress(d))).toEqual([]);
   });
   it('swaps for something that was not shown yet', () => {
     const d = data({ goals: [goal('g', [section('A', steps('a', 3))])] });
