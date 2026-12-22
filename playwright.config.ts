@@ -1,0 +1,23 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const use = {
+  locale: 'de-DE',
+  timezoneId: 'Europe/Berlin',
+  launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+};
+export default defineConfig({
+  testDir: 'e2e',
+  forbidOnly: true,
+  fullyParallel: true,
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], ...use } },
+    {
+      name: 'webkit',
+      use: { ...devices['iPhone 15'], locale: use.locale, timezoneId: use.timezoneId },
+    },
+  ],
+  webServer: [
+    { command: 'npx vite preview --port 4173 --strictPort', port: 4173, reuseExistingServer: true },
+    { command: 'npx vite --port 4173 --strictPort', port: 5173, reuseExistingServer: true },
+  ],
+});

@@ -3,6 +3,7 @@ import { buildProgress } from '../../src/domain/progress.ts';
 import {
   buildPlan,
   candidates,
+  loadOf,
   resolvePlan,
   swapItem,
   taskMinutes,
@@ -105,5 +106,21 @@ describe('today plan', () => {
     expect(taskMinutes({ id: 't', text: 'x', minutes: 7 }, 10)).toBe(7);
     expect(taskMinutes({ id: 't', text: 'Lesen (12 Min.)' }, 10)).toBe(12);
     expect(taskMinutes({ id: 't', text: 'Lesen' }, 10)).toBe(10);
+  });
+  it('takes the number of tasks from the weekday, and none on a free day', () => {
+    const d = data({
+      freeDays: [{ id: 'f', profileId: 'p', from: '2026-12-25', to: '2026-12-26' }],
+    });
+    d.profile.tasksByWeekday = [3, 0, 1, 3, 3, 3, 0];
+    expect(['2026-12-21', T, '2026-12-23', '2026-12-25'].map((x) => loadOf(d, x))).toEqual([
+      3, 0, 1, 0,
+    ]);
+  });
+  it('puts homework due tomorrow first and lets later homework wait', () => {
+    const work = (id: string, date: string) =>
+      goal(id, [section('H', steps(id, 1))], { type: 'homework', date });
+    const exam = goal('e', [section('E', steps('e', 1), { day: T })], { date: '2026-12-23' });
+    const d = data({ goals: [exam, work('soon', '2026-12-23'), work('late', '2026-12-30')] });
+    expect(candidates(d, T).map((c) => c.goalId)).toEqual(['soon', 'e']);
   });
 });

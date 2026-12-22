@@ -1,0 +1,80 @@
+import { expect, type Page } from '@playwright/test';
+import { STAGES, stageForGrade } from '../src/config/stages.ts';
+import type { ProfileData } from '../src/domain/types.ts';
+import { data, goal, section, step } from '../tests/unit/fixtures.ts';
+
+export const APP = 'http://localhost:4173/';
+const NOW = new Date('2026-12-22T10:00:00+01:00');
+
+/** A child of this grade with one test that has this many steps, in sections of up to five. */
+export function child(grade: number, steps = 7, subjects = 3): ProfileData {
+  const stage = stageForGrade(grade),
+    base = data(),
+    { skin, weekGoal, tasksPerDay, editGate, scaleId } = STAGES[stage];
+  const all = Array.from({ length: steps }, (_, i) =>
+    step(`s${i + 1}`, 2, { title: `Schritt ${i + 1}` }),
+  );
+  const sections = Array.from({ length: Math.ceil(steps / 5) }, (_, i) =>
+    section(`Teil ${i + 1}`, all.slice(i * 5, i * 5 + 5)),
+  );
+  return {
+    ...base,
+    profile: {
+      ...base.profile,
+      grade,
+      stage,
+      skin,
+      weekGoal,
+      tasksPerDay,
+      editGate,
+      scaleId,
+      motto: 'Mein Weg 1',
+    },
+    subjects: Array.from({ length: subjects }, (_, i) => ({
+      ...base.subjects[0]!,
+      id: `sub${i + 1}`,
+      key: `x-${i + 1}`,
+      name: `Fach ${i + 1}`,
+      short: `Fach ${i + 1}`,
+      order: i,
+    })),
+    goals: [goal('g', sections, { title: 'Test 1', date: '2027-01-20' })],
+  };
+}
+
+export const backupFile = (profiles: ProfileData[]) => ({
+  name: 'backup.json',
+  mimeType: 'application/json',
+  buffer: Buffer.from(
+    JSON.stringify({ format: 'lernpfad-backup', version: 1, exportedAt: 0, profiles }),
+  ),
+});
+
+export async function open(page: Page, profiles: ProfileData[]): Promise<void> {
+  await page.clock.setFixedTime(NOW);
+  await page.goto(APP);
+  await page.getByRole('button', { name: 'Ich habe eine Sicherung' }).click();
+  await page.getByLabel('Datei auswählen').setInputFiles(backupFile(profiles));
+  await page.getByRole('button', { name: 'Jetzt laden' }).click();
+  await expect(page.getByRole('region', { name: 'Aufgaben für heute' })).toBeVisible();
+}
+
+/** Grades with an edit gate open the parent mode by holding the button. */
+export async function openSettings(page: Page): Promise<void> {
+  const gate = page.getByRole('button', { name: /^Eltern/ });
+  if (await gate.isVisible()) {
+    await gate.focus();
+    await page.keyboard.down('Enter');
+    await page.waitForTimeout(1600);
+    await page.keyboard.up('Enter');
+  }
+  await page.getByRole('button', { name: /^Einstellungen/ }).click();
+}
+
+export async function download(page: Page, button: string): Promise<string> {
+  const file = page.waitForEvent('download');
+  await page.getByRole('button', { name: button, exact: true }).click();
+  const chunks: Buffer[] = [];
+  for await (const chunk of await (await file).createReadStream()) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString();
+}

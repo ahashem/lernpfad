@@ -3,7 +3,7 @@ import { badgesNow, cupIndex, safeStepsBySubject } from '../../src/domain/badges
 import { expectedOutcome, wellCalibrated } from '../../src/domain/calibration.ts';
 import { celebrate } from '../../src/domain/celebrate.ts';
 import { layoutPath } from '../../src/domain/pathmap.ts';
-import { buildProgress } from '../../src/domain/progress.ts';
+import { buildProgress, countGoal } from '../../src/domain/progress.ts';
 import { daysThisWeek, routineRun } from '../../src/domain/routine.ts';
 import type { Level, ProfileData } from '../../src/domain/types.ts';
 import { levelInfo, xpOf } from '../../src/domain/xp.ts';
@@ -271,5 +271,23 @@ describe('path layout', () => {
           expect(p.y).toBeLessThan(l.height);
         }
       }
+  });
+});
+
+describe('repeating goals', () => {
+  it.each([
+    ['weekly', '2026-12-27', 1],
+    ['weekly', '2026-12-28', 0],
+    ['daily', '2026-12-23', 0],
+    ['once', '2027-05-01', 1],
+  ] as const)('a %s task ticked on 22 December counts on %s: %i', (repeat, day, done) => {
+    const g = goal('g', [section('A', [step('a', 1)])], { type: 'routine', repeat });
+    const p = buildProgress({ ticks: [tick('g', 'a', 'at1')], ratings: [] });
+    expect(countGoal(p, g, day).done).toBe(done);
+  });
+  it('keeps a weekly tick across the turn of the year', () => {
+    const g = goal('g', [section('A', [step('a', 1)])], { type: 'routine', repeat: 'weekly' });
+    const p = buildProgress({ ticks: [tick('g', 'a', 'at1', '2026-12-31')], ratings: [] });
+    expect(['2027-01-03', '2027-01-04'].map((d) => countGoal(p, g, d).done)).toEqual([1, 0]);
   });
 });
