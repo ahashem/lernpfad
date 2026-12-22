@@ -17,17 +17,24 @@ function toTask(raw: string, books: readonly Book[], id: ID): Task {
     : { id, text: raw };
 }
 
+/** A step without tasks is one task of its own. Otherwise it could never be planned or ticked. */
+export const withTask = (step: Step, newId: () => ID): Step =>
+  step.tasks.some((t) => !t.archived)
+    ? step
+    : { ...step, tasks: [...step.tasks, { id: newId(), text: step.title }] };
+
 export function sectionsToText(sections: readonly Section[]): string {
   return sections
     .map((s) => {
       const steps = s.steps
         .filter((x) => !x.archived)
         .map((x) => {
-          const tasks = x.tasks
-            .filter((t) => !t.archived)
-            .map(joined)
-            .join('; ');
-          const cells = [clean(x.title), tasks, x.example ? clean(x.example) : ''];
+          const title = clean(x.title),
+            tasks = x.tasks
+              .filter((t) => !t.archived)
+              .map(joined)
+              .join('; ');
+          const cells = [title, tasks === title ? '' : tasks, x.example ? clean(x.example) : ''];
           while (cells.length > 1 && !cells[cells.length - 1]) cells.pop();
           return cells.join(' | ');
         });
@@ -60,7 +67,7 @@ export function parseChecklist(text: string, books: readonly Book[], newId: () =
     };
     const ex = example.filter(Boolean).join(' | ');
     if (ex) step.example = ex;
-    out[out.length - 1]!.steps.push(step);
+    out[out.length - 1]!.steps.push(withTask(step, newId));
   }
   return out.filter((s) => s.steps.length > 0);
 }

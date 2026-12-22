@@ -11,16 +11,26 @@ const parse = (t: string, books = [{ title: 'Buch', kind: '' }]) => parseCheckli
 
 describe('paste', () => {
   it('reads sections, tasks and examples', () => {
-    const [a, b] = parse('# Eins\nSchritt | Buch: S. 12; Zweite: x | Bsp\n\n# Zwei\nNur Titel');
+    const [a] = parse('# Eins\nSchritt | Buch: S. 12; Zweite: x | Bsp\n\n# Zwei\nNur Titel');
     expect(a!.title).toBe('Eins');
     expect(a!.steps[0]).toMatchObject({
       title: 'Schritt',
       example: 'Bsp',
       tasks: [{ book: 'Buch', text: 'S. 12' }, { text: 'Zweite: x' }],
     });
-    expect(b!.steps[0]!.tasks).toEqual([]);
     expect(parse('ohne Abschnitt')[0]!.title).toBe('');
     expect(parse('')).toEqual([]);
+  });
+  it('makes a line without tasks one task of its own, so it can be planned for today', () => {
+    const [topics] = parse('Brüche\nWinkel');
+    expect(topics!.steps.map((s) => s.tasks)).toMatchObject([
+      [{ text: 'Brüche' }],
+      [{ text: 'Winkel' }],
+    ]);
+    const renamed = mergeChecklist([topics!], parse('Bruchrechnung\nWinkel')).sections[0]!;
+    expect(renamed.steps[0]!.tasks).toEqual([
+      { id: topics!.steps[0]!.tasks[0]!.id, text: 'Bruchrechnung' },
+    ]);
   });
   it('round-trips without losing an ID', () => {
     const old = parse('# A\nx | Buch: S. 1; y | z\nw\n# B\nv | u');

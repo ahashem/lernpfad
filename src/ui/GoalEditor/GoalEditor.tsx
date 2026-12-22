@@ -59,6 +59,7 @@ export function GoalEditor({
       title: defaultTitle(draft.type, sub?.name ?? '', draft.typeLabel?.trim() || stage.examWord),
       template: () => templateSections(draft.type, newId, stage.routine),
       touched,
+      newId,
     });
     if (!withinLimits(next.sections) || !goalSchema.safeParse(next).success) {
       setError(t.editor.tooBig);

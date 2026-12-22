@@ -1,7 +1,8 @@
-import type { Goal, Section, Step, Task } from './types.ts';
+import { withTask } from './checklist.ts';
+import type { Goal, ID, Section, Step, Task } from './types.ts';
 
 /** Drops empty rows, trims texts and removes empty optional fields before saving. */
-function tidy(sections: readonly Section[]): Section[] {
+function tidy(sections: readonly Section[], newId: () => ID): Section[] {
   return sections
     .map((x): Section => ({
       id: x.id,
@@ -26,7 +27,8 @@ function tidy(sections: readonly Section[]): Section[] {
               ...(k.minutes ? { minutes: k.minutes } : {}),
               ...(k.archived ? { archived: true } : {}),
             })),
-        })),
+        }))
+        .map((y) => withTask(y, newId)),
     }))
     .filter((x) => x.steps.length > 0);
 }
@@ -34,9 +36,14 @@ function tidy(sections: readonly Section[]): Section[] {
 /** Turns what the form holds into a goal. An empty checklist becomes the neutral template. */
 export function finishDraft(
   draft: Goal,
-  { title, template, touched }: { title: string; template: () => Section[]; touched: boolean },
+  {
+    title,
+    template,
+    touched,
+    newId,
+  }: { title: string; template: () => Section[]; touched: boolean; newId: () => ID },
 ): Goal {
-  const sections = tidy(draft.sections),
+  const sections = tidy(draft.sections, newId),
     empty = !sections.some((x) => x.steps.some((y) => !y.archived));
   const { typeLabel, windowText, startsOn, ...rest } = draft;
   return {

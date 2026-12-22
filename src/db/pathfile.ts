@@ -1,3 +1,4 @@
+import { withTask } from '../domain/checklist.ts';
 import type { Day, Goal, ID, Profile, Subject } from '../domain/types.ts';
 import { newId } from './newId.ts';
 import {
@@ -88,11 +89,9 @@ export function goalFromPath(p: PathGoal, profileId: ID, subjectId: ID, date: Da
     sections: p.sections.map((s) => ({
       id: newId(),
       title: s.title,
-      steps: s.steps.map((x) => ({
-        ...x,
-        id: newId(),
-        tasks: x.tasks.map((k) => ({ ...k, id: newId() })),
-      })),
+      steps: s.steps.map((x) =>
+        withTask({ ...x, id: newId(), tasks: x.tasks.map((k) => ({ ...k, id: newId() })) }, newId),
+      ),
     })),
   };
 }

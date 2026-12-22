@@ -38,7 +38,7 @@ export const parent = {
     details: 'Mehr Angaben',
     emptyList: 'Ohne Eintrag gilt die allgemeine Vorlage.',
     pasteHelp:
-      'Eine Zeile pro Schritt. Mit # beginnt ein Abschnitt. So trennst du: Schritt | Aufgabe; Aufgabe | Beispiel',
+      'Eine Zeile pro Schritt. Mit # beginnt ein Abschnitt. So trennst du: Schritt | Aufgabe; Aufgabe | Beispiel. Ohne Aufgabe zählt der Schritt selbst als Aufgabe.',
     pasteLabel: 'Checkliste als Text',
     preview: 'Vorschau',
     apply: 'Übernehmen',
