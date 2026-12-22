@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { child, open, openFirstStep } from './support.ts';
+import { APP, child, open, openFirstStep, openSettings } from './support.ts';
 
 type Failing = { full: boolean; broken: 'open' | 'none' | 'all' };
 type Methods = Record<string, (this: object, ...args: unknown[]) => unknown>;
@@ -105,4 +105,69 @@ test('a browser that never opens a database starts again on the next visit', asy
   await expect(page.getByRole('alert')).toHaveText(NOT_SAVED);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Ich habe eine Sicherung' })).toBeVisible();
+});
+
+/** Version 1 as it was released: the key of each table, then its indexes. */
+const VERSION_1 = {
+  profiles: ['id'],
+  subjects: ['id', 'profileId'],
+  goals: ['id', 'profileId'],
+  ticks: ['id', 'profileId', 'goalId'],
+  ratings: ['id', 'profileId', 'goalId'],
+  opened: ['id', 'profileId', 'goalId'],
+  results: ['id', 'profileId', 'goalId'],
+  learnDays: ['profileId+day', 'profileId'],
+  freeDays: ['id', 'profileId'],
+  earned: ['profileId+badgeId', 'profileId'],
+  plans: ['profileId+day', 'profileId'],
+};
+const goalsIn = (page: Page) =>
+  page.evaluate(async () => {
+    const done = <T>(r: IDBRequest<T>) =>
+      new Promise<T>((ok, fail) => {
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => fail(r.error!);
+      });
+    const db = await done(indexedDB.open('lernpfad'));
+    const goals = await done<unknown[]>(db.transaction('goals').objectStore('goals').getAll());
+    db.close();
+    return { version: db.version, goals };
+  });
+
+test('version 1 data survives the upgrade, a new school year and its undo', async ({ page }) => {
+  const { profile, subjects, goals } = child(9),
+    rows: Record<string, object[]> = { profiles: [profile], subjects, goals };
+  await page.route('**/empty', (r) => r.fulfill({ contentType: 'text/html', body: '<p>' }));
+  await page.goto(`${APP}empty`);
+  await page.evaluate(
+    ([tables, records]) =>
+      new Promise<void>((ok, fail) => {
+        const request = indexedDB.open('lernpfad', 10); // Dexie stores version 1 as 10
+        request.onerror = () => fail(request.error!);
+        request.onupgradeneeded = () => {
+          for (const [name, [key, ...indexes]] of Object.entries(tables)) {
+            const keyPath = key!.includes('+') ? key!.split('+') : key!,
+              table = request.result.createObjectStore(name, { keyPath });
+            for (const x of indexes) table.createIndex(x, x);
+            for (const row of records[name] ?? []) table.add(row);
+          }
+        };
+        request.onsuccess = () => {
+          request.result.close();
+          ok();
+        };
+      }),
+    [VERSION_1, rows] as const,
+  );
+  await page.goto(APP);
+  await expect(page.getByRole('heading', { name: 'Test 1' })).toBeVisible();
+  expect(await goalsIn(page)).toEqual({ version: 20, goals });
+
+  await openSettings(page);
+  await page.getByRole('button', { name: 'Neues Schuljahr vorbereiten' }).click();
+  await expect(page.getByText('1 offenes Ziel wird abgelegt')).toBeVisible();
+  await page.getByRole('button', { name: 'Schuljahr starten' }).click();
+  await expect.poll(() => goalsIn(page)).toMatchObject({ goals: [{ shelvedIn: '1969-70' }] });
+  await page.getByRole('button', { name: 'Start des Schuljahres rückgängig machen' }).click();
+  await expect.poll(() => goalsIn(page)).toEqual({ version: 20, goals });
 });

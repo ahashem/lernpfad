@@ -14,7 +14,8 @@ export function SubjectRail({
   onSelect: (id: ID | null) => void;
 }) {
   const { data } = useApp();
-  const count = (id: ID) => data.goals.filter((g) => g.subjectId === id && !g.doneAt).length;
+  const count = (id: ID) =>
+    data.goals.filter((g) => g.subjectId === id && !g.doneAt && !g.shelvedIn).length;
   const list = data.subjects.filter((x) => !x.archived);
   const items = [
     {

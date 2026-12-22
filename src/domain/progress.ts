@@ -124,9 +124,11 @@ export function safeSteps(p: Progress, g: Goal): Count {
 export const isTest = (g: Goal): boolean =>
   g.type === 'exam' || g.type === 'vocab' || g.type === 'test';
 
-/** A goal is over when it was closed, or when the day of its test has passed. Homework and projects stay open until they are done. */
+/** A goal is over when it was put away with its school year or closed, or when the day of its test has passed. Homework and projects stay open until they are done. */
 export const isOver = (g: Goal, today: Day): boolean =>
-  g.doneAt !== undefined || (isTest(g) && g.date !== null && g.date < today);
+  g.shelvedIn !== undefined ||
+  g.doneAt !== undefined ||
+  (isTest(g) && g.date !== null && g.date < today);
 
 /** Goals the child is asked to work on: those of a subject that was put away rest, but their records still count. */
 export function activeGoals(d: Pick<ProfileData, 'goals' | 'subjects'>): Goal[] {
