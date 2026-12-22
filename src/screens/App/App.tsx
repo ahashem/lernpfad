@@ -8,6 +8,7 @@ import { Legal } from '../Legal/Legal.tsx';
 import { Onboarding } from '../Onboarding/Onboarding.tsx';
 import { Toast } from '../../ui/Toast/Toast.tsx';
 import s from './App.module.css';
+import { Crash } from './Crash.tsx';
 import { go, recall, remember, useHash } from '../../app/hooks.ts';
 import { ProfileApp } from './ProfileApp.tsx';
 
@@ -21,6 +22,7 @@ const DevTokens = import.meta.env.DEV
 
 function Screen() {
   const path = useHash(),
+    kind = useStoreKind(),
     profiles = useProfiles();
   const [chosen, setChosen] = useState<ID | null>(() => recall('lp.activeProfile')),
     [adding, setAdding] = useState(false),
@@ -33,7 +35,8 @@ function Screen() {
     setAdding(id === null);
     if (id) {
       setChosen(id);
-      remember('lp.activeProfile', id);
+      // The next visit takes a remembered child as proof of saved data.
+      if (kind !== 'memory') remember('lp.activeProfile', id);
     }
   };
 
@@ -95,7 +98,7 @@ export function App() {
           </button>
         </p>
       )}
-      <Screen />
+      {kind === 'lost' ? <Crash text={t.app.lost} /> : <Screen />}
       <footer className={s.footer}>
         <a href="#/impressum">{t.legal.imprint}</a>
         <a href="#/datenschutz">{t.legal.privacy}</a>

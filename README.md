@@ -83,9 +83,9 @@ Choices made where the description left room.
 
 **Planning the day**
 - Steps planned for a later day can still be picked for today, but come last. Swapping avoids tasks that were already shown today, as long as there are others.
-- Homework that is due tomorrow or still open comes first. Homework has no faces and closes itself when everything is ticked. Children can add homework without the parent mode.
+- Homework comes first when no other day with tasks is left before it is due, or when it is still open. It is then always in the plan for today, even if that makes the plan longer than usual. Homework added later in the day joins the plan. Homework has no faces and closes itself when everything is ticked. Children can add homework without the parent mode.
 - On weekdays set to 0 tasks and on days off entered by a parent there is nothing to do. Public and school holidays only protect runs.
-- An empty plan is not stored, so tasks added later on the same day still show up. "Heute neu planen" rebuilds the plan for people who edit.
+- An empty plan is not stored, so tasks added later on the same day still show up. "Heute neu planen" rebuilds the plan for people who edit and keeps what is already done.
 
 **Progress**
 - Taking back a tick marks the record instead of deleting it. Deleting a goal or a profile really deletes its records.

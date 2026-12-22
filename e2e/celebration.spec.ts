@@ -21,7 +21,9 @@ test('a tick and a better rating are named, and the child sets the week goal', a
   const status = page.getByRole('status');
   await page.getByRole('region', { name: 'Meine Aufgaben' }).getByRole('checkbox').first().click();
   await expect(status).toContainText('+5 XP');
-  await page.getByRole('button', { name: 'nicht so gut' }).click();
+  const low = page.getByRole('button', { name: 'nicht so gut', exact: true });
+  await low.click();
+  await expect(low).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'ganz gut' }).click();
   await expect(status).toContainText('Von nicht so gut zu ganz gut');
   await page.keyboard.press('Escape'); // closes the sheet on a phone
