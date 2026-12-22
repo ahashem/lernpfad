@@ -16,3 +16,11 @@ export function stageValues(grade: number): StageValues {
     editGate: s.editGate,
   };
 }
+
+/** Corrects the grade. Values that still are the suggestion for the old grade follow, a parent's own stay. */
+export function correctGrade(profile: Profile, grade: number): Partial<Profile> {
+  const old = stageValues(profile.grade),
+    next = stageValues(grade);
+  const keys = (Object.keys(old) as (keyof StageValues)[]).filter((k) => profile[k] === old[k]);
+  return { ...Object.fromEntries(keys.map((k) => [k, next[k]])), grade };
+}

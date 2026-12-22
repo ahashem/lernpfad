@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
 import { SCALES } from '../../config/scales.ts';
-import { STAGE_IDS } from '../../config/stages.ts';
+import { GRADES, STAGE_IDS } from '../../config/stages.ts';
 import { updateProfile } from '../../db/profiles.ts';
+import { correctGrade } from '../../domain/newProfile.ts';
 import { WEEK_GOALS, type DayLoad, type Profile, type StageOverrides } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
@@ -92,6 +93,13 @@ export function ProfileSettings() {
           value={profile.motto}
           max={40}
           onSave={(motto) => save({ motto })}
+        />
+        <Pick
+          label={t.start.gradeField}
+          // eslint-disable-next-line no-restricted-syntax -- this field edits the grade
+          value={profile.grade}
+          options={GRADES.map((g) => [g, t.gradeName(g)] as const)}
+          onChange={(grade) => save(correctGrade(profile, grade))}
         />
         <Pick
           label={t.settings.stage}
