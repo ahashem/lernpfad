@@ -6,10 +6,15 @@ import './styles/base.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './screens/App/App.tsx';
+import { Crash } from './screens/App/Crash.tsx';
 import { openStore } from './db/index.ts';
 
 await openStore();
-createRoot(document.getElementById('root')!).render(
+const root = createRoot(document.getElementById('root')!, {
+  // React removes the whole page after an error while drawing. Never leave a child with an empty screen.
+  onUncaughtError: () => root.render(<Crash />),
+});
+root.render(
   <StrictMode>
     <App />
   </StrictMode>,

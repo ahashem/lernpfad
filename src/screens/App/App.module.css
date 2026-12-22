@@ -1,4 +1,5 @@
-.loading {
+.loading,
+.crash {
   padding: var(--sp-10);
   text-align: center;
 }
@@ -12,7 +13,8 @@
   font-weight: var(--fw-strong);
   text-align: center;
 }
-.bar button {
+.bar button,
+.reload {
   min-block-size: var(--tap);
   padding-inline: var(--sp-3);
   font-weight: var(--fw-strong);
