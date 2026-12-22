@@ -3,7 +3,8 @@ import { STAGES, stageForGrade } from '../src/config/stages.ts';
 import type { ProfileData } from '../src/domain/types.ts';
 import { data, goal, section, step } from '../tests/unit/fixtures.ts';
 
-export const APP = 'http://localhost:4173/';
+/** In a folder, as on GitHub Pages. */
+export const APP = 'http://localhost:4173/lernpfad/';
 const NOW = new Date('2026-12-22T10:00:00+01:00');
 
 /** A child of this grade with one test that has this many steps, in sections of up to five. */

@@ -23,9 +23,25 @@ The browser tests need `npx playwright install chromium webkit` once. To use a C
 
 ## Publishing
 
-Cloudflare builds and publishes every merge into `main` as static files. GitHub needs no secrets for that. `wrangler.jsonc` holds the settings of the site, `vite.config.ts` the response headers.
+The first version goes on GitHub Pages, at `https://ahashem.github.io/lernpfad/`. Cloudflare with an own domain comes later.
 
-**The site has no address yet, on purpose.** The test addresses that Cloudflare offers are switched off, because browser data belongs to the exact address: a child who starts on a test address begins again with an empty app on the final one. To try the site with its real headers, run `npm run build && npm run serve` and open http://localhost:4173.
+### GitHub Pages
+
+A merge never publishes anything. Every version goes out by hand:
+
+1. Once: under Settings > Secrets and variables > Actions, add the repository secret `LERNPFAD_OWNER` (name and postal address in one line) and, if wanted, `LERNPFAD_EMAIL`. Use secrets, not variables: the logs of this public repository are public. Both values are still visible to everyone in the imprint of the site. Without a name the workflow stops before it publishes.
+2. Once: under Settings > Pages, set the source to "GitHub Actions". Never choose "Deploy from a branch", which publishes the source files.
+3. Check that the last Check run on `main` is green. Then, under Actions > "Publish on GitHub Pages", choose "Run workflow" on `main`. The site is public to everyone from then on.
+
+**What GitHub cannot do:** it ignores `dist/_headers`. The page itself still sets the content security policy and the referrer rule. Lost are `frame-ancestors` (other sites can show the app in a frame), `nosniff`, our own `Strict-Transport-Security` and the long caching.
+
+**One storage area for each account:** browsers treat all of `ahashem.github.io` as one site. Publish no other project there, because its scripts could read the children's data.
+
+**Moving to an own domain:** the data does not move with the app. Families save a backup at the old address and load it at the new one. So keep the old address running with a notice that says so, and do not enter the domain in the Pages settings: GitHub would then redirect the old address, and nobody could reach the old data to save it.
+
+### Cloudflare, later
+
+Once connected, Cloudflare builds and publishes every merge into `main` as static files. GitHub needs no secrets for that. `wrangler.jsonc` holds the settings of the site, `vite.config.ts` the response headers. The test addresses that Cloudflare offers are switched off, because browser data belongs to the exact address. To try the site with its real headers, run `npm run build && npm run serve` and open http://localhost:4173.
 
 **Setting up Cloudflare once**
 
@@ -43,11 +59,11 @@ Cloudflare builds and publishes every merge into `main` as static files. GitHub 
 
 **Going live** is a pull request of its own:
 
-1. Check that the privacy page (`src/i18n/de/legal.ts`) still matches what the app and Cloudflare do, and let the build fail instead of warn while the name is missing.
+1. Change the privacy page (`src/i18n/de/legal.ts`) from GitHub to Cloudflare (the git history has the earlier text), and let the build fail instead of warn while the name is missing.
 2. Add the final address to `wrangler.jsonc`: `"routes": [{ "pattern": "example.org", "custom_domain": true }]`.
 3. After the merge, check that the live site sends no `NEL`, `Report-To` or `Set-Cookie` header and asks no other server, before anyone gets the address.
 
-**Another host** works too: upload `dist/` to any static host with HTTPS. Paths are relative, so any folder works. If the host needs an absolute path, build with `LERNPFAD_BASE=/some/path/`. If it does not read `dist/_headers`, set the same headers there. Do not use `name.github.io/project`: all projects of that account would share one storage area.
+**Another host** works too: upload `dist/` to any static host with HTTPS. Paths are relative, so any folder works. If the host needs an absolute path, build with `LERNPFAD_BASE=/some/path/`. If it does not read `dist/_headers`, set the same headers there.
 
 After an update, open pages show "Neue Version verfügbar" with a button. They never reload by themselves.
 
