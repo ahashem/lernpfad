@@ -1,8 +1,7 @@
 .card {
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
-  gap: var(--sp-3) var(--sp-4);
-  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
   background: var(--c-panel);
   border-radius: var(--r-panel);
   padding: var(--sp-3) var(--sp-4);
@@ -11,11 +10,14 @@
 .card[data-finished] {
   border-inline-start-color: var(--c-success);
 }
-.head {
+.head,
+.more {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  align-items: stretch;
+}
+.head {
+  align-self: end;
 }
 .head h2 {
   font-size: var(--fs-xl);
@@ -41,7 +43,9 @@
   font-weight: var(--fw-label);
   line-height: var(--lh-snug);
 }
-.right {
+.tasks {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
@@ -135,7 +139,14 @@
   .card {
     grid-template-columns: minmax(0, 1fr);
   }
-  .head {
+  .tasks {
+    grid-area: auto;
+  }
+  .tasks:empty {
+    display: none;
+  }
+  .head,
+  .more {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
     align-items: center;
@@ -145,7 +156,8 @@
   .card {
     padding: var(--sp-3);
   }
-  .head {
+  .head,
+  .more {
     gap: var(--sp-1) var(--sp-2);
   }
 }
