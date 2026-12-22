@@ -1,7 +1,13 @@
-import { activeSections, activeSteps, levelOf, type Progress } from './progress.ts';
-import type { Goal, Outcome, Result, Section } from './types.ts';
+import { toDay } from './dates.ts';
+import { activeSections, activeSteps, buildProgress, levelOf } from './progress.ts';
+import type { Goal, Outcome, Rating, Result, Section } from './types.ts';
 
-export function sectionAverage(p: Progress, g: Goal, s: Section): number | null {
+/** How safe the child felt, up to the day of the test. A later rating already knows how it went. */
+export function sectionAverage(ratings: readonly Rating[], g: Goal, s: Section): number | null {
+  const p = buildProgress({
+    ticks: [],
+    ratings: ratings.filter((r) => g.date === null || toDay(new Date(r.at)) <= g.date),
+  });
   const levels = activeSteps(s)
     .map((x) => levelOf(p, g.id, x.id))
     .filter((l) => l !== null);
@@ -17,13 +23,17 @@ export function latestResults(results: readonly Result[], goalId: string): Map<s
 }
 
 /** The self-assessment was good: at least 2 sections compare and at least 75% match. */
-export function wellCalibrated(p: Progress, g: Goal, results: readonly Result[]): boolean {
+export function wellCalibrated(
+  ratings: readonly Rating[],
+  g: Goal,
+  results: readonly Result[],
+): boolean {
   const outcomes = latestResults(results, g.id);
   let compared = 0,
     matched = 0;
   for (const s of activeSections(g)) {
     const outcome = outcomes.get(s.id),
-      avg = sectionAverage(p, g, s);
+      avg = sectionAverage(ratings, g, s);
     if (outcome === undefined || avg === null) continue;
     compared++;
     if (expectedOutcome(avg) === outcome) matched++;

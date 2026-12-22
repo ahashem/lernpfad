@@ -14,7 +14,7 @@ const OUTCOMES: readonly Outcome[] = [1, 2, 3];
 
 /** After a test: how each section went, beside the child's own earlier average. */
 export function LookBackDialog({ goal, onClose }: { goal: Goal; onClose: () => void }) {
-  const { data, progress, ctx, canEdit, run } = useApp();
+  const { data, ctx, canEdit, run } = useApp();
   const [values, setValues] = useState(() => latestResults(data.results, goal.id));
   const [note, setNote] = useState(goal.resultNote ?? '');
   const before = latestResults(data.results, goal.id);
@@ -28,7 +28,7 @@ export function LookBackDialog({ goal, onClose }: { goal: Goal; onClose: () => v
       <p>{canEdit ? t.lookBack.ask : t.lookBack.child}</p>
       <ul className={shared.stack}>
         {activeSections(goal).map((x) => {
-          const avg = sectionAverage(progress, goal, x),
+          const avg = sectionAverage(data.ratings, goal, x),
             face = avg === null ? null : (Math.round(avg) as Level),
             result = values.get(x.id);
           return (
