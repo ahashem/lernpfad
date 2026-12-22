@@ -15,6 +15,9 @@
   flex-direction: column;
   gap: var(--sp-2);
 }
+.rating h3 {
+  font-size: var(--fs-md);
+}
 .tasks h4 {
   display: flex;
   justify-content: space-between;

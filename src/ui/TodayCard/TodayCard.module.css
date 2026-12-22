@@ -43,12 +43,12 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-strong);
 }
-.now h3 {
+.now > h3 {
   font-size: var(--fs-2xl);
   line-height: var(--lh-snug);
   hyphens: auto;
 }
-.now h3 button {
+.now > h3 button {
   min-block-size: var(--tap);
   text-align: start;
 }
