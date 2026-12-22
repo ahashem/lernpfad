@@ -30,7 +30,7 @@ Cloudflare builds and publishes every merge into `main` as static files. GitHub 
 **Setting up Cloudflare once**
 
 1. Under Workers & Pages, import this repository with the name `lernpfad`, the build command `npm run build` and the deploy command `npx wrangler deploy`. Switch off builds for other branches, because each would get a public address.
-2. Add the build variables `LERNPFAD_OWNER` (name and postal address in one line) and `LERNPFAD_EMAIL`. They fill the imprint. This repository is public, so they must never be committed. A change shows up with the next build.
+2. Add the build variables `LERNPFAD_OWNER` (name and postal address in one line) and `LERNPFAD_EMAIL`. They fill the imprint and the privacy page; both stay empty without a name. The email is optional, and its section on the privacy page appears only with it. This repository is public, so they must never be committed. A change shows up with the next build.
 3. Add the domain to the same account and set it up so that the site keeps its promises:
 
    | Setting | Value | Why |
@@ -43,7 +43,7 @@ Cloudflare builds and publishes every merge into `main` as static files. GitHub 
 
 **Going live** is a pull request of its own:
 
-1. Fill in the privacy page in `site.config.ts`, and let the build fail instead of warn while a page is empty.
+1. Check that the privacy page (`src/i18n/de/legal.ts`) still matches what the app and Cloudflare do, and let the build fail instead of warn while the name is missing.
 2. Add the final address to `wrangler.jsonc`: `"routes": [{ "pattern": "example.org", "custom_domain": true }]`.
 3. After the merge, check that the live site sends no `NEL`, `Report-To` or `Set-Cookie` header and asks no other server, before anyone gets the address.
 
