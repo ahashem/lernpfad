@@ -63,6 +63,7 @@ The repository contains no holiday dates yet, see [Decisions](#decisions). Witho
    ```
 
 3. Compare the printed list with the official page, then commit `public/calendars/`.
+4. Update the privacy page: the app may load only the files of the chosen state, which can show the host which state that is.
 
 ## Adding a subject
 

@@ -8,6 +8,7 @@ test('one action shows one celebration, and "super" asks first', async ({ page }
   await expect(page.getByRole('heading', { name: 'Wirklich super?' })).toBeVisible();
   await page.getByRole('button', { name: 'Ja, ohne Hilfe' }).click();
   await expect(page.getByRole('heading', { name: 'Alles super!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Wirklich super?' })).toHaveCount(0);
   const next = page.getByRole('button', { name: 'Weiter so!' });
   await expect(next).toHaveCount(1);
   await next.click();
