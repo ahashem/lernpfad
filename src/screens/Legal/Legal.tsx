@@ -1,15 +1,33 @@
 import { siteConfig } from '../../../site.config.ts';
+import { legalText } from '../../i18n/de/legal.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 import s from './Legal.module.css';
 
-/** Shows what the owner wrote in site.config.ts, as plain text. */
 export function Legal({ page }: { page: 'imprint' | 'privacy' }) {
-  const text = siteConfig[page].filter((x) => x.trim());
   return (
     <main className={`${shared.panel} ${shared.stack} ${s.page}`}>
       <h1>{t.legal[page]}</h1>
-      {text.length ? text.map((x, i) => <p key={i}>{x}</p>) : <p>{t.legal.missing}</p>}
+      {siteConfig.owner ? (
+        legalText[page](siteConfig).map(({ title, blocks }) => (
+          <section key={title ?? blocks.join()} className={shared.stack}>
+            {title && <h2>{title}</h2>}
+            {blocks.map((block) =>
+              typeof block === 'string' ? (
+                <p key={block}>{block}</p>
+              ) : (
+                <ul key={block.join()} className={s.list}>
+                  {block.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ),
+            )}
+          </section>
+        ))
+      ) : (
+        <p>{t.legal.missing}</p>
+      )}
       <a className={shared.btn} href="#/">
         {t.legal.back}
       </a>
