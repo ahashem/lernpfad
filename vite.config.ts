@@ -23,6 +23,25 @@ const title = (): Plugin => ({
   name: 'lernpfad-title',
   transformIndexHtml: () => [{ tag: 'title', children: APP_NAME, injectTo: 'head' }],
 });
+/**
+ * Response headers in the format of Cloudflare's static hosting. Pages keep its default there:
+ * the browser asks for a new version on each visit.
+ */
+const HEADERS = `/*
+  Content-Security-Policy: ${CSP}; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+`;
+const headers = (): Plugin => ({
+  name: 'lernpfad-headers',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: '_headers', source: HEADERS });
+  },
+});
 const legalWarning = (): Plugin => ({
   name: 'lernpfad-legal',
   apply: 'build',
@@ -38,10 +57,18 @@ export default defineConfig({
   base: process.env.LERNPFAD_BASE ?? './',
   // One file for all: the budget is 200 KB gzipped, `npm run size` checks it.
   build: { assetsInlineLimit: 0, target: 'es2022', chunkSizeWarningLimit: 700 },
+  // site.config.ts reads these. The browser has no process.env, so the build writes the values in.
+  define: Object.fromEntries(
+    ['LERNPFAD_OWNER', 'LERNPFAD_EMAIL'].map((name) => [
+      `process.env.${name}`,
+      JSON.stringify(process.env[name] ?? ''),
+    ]),
+  ),
   plugins: [
     react(),
     csp(),
     title(),
+    headers(),
     legalWarning(),
     VitePWA({
       registerType: 'prompt',
