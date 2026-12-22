@@ -18,6 +18,7 @@ const UNRATED = 2.5;
 export interface Candidate extends PlanItem {
   /** How many tasks of this goal the first pass may take. */
   cap: number;
+  urgent: boolean;
   sort: number[];
 }
 /** Where tasks for today come from. More sources can be added without touching the plan. */
@@ -35,40 +36,44 @@ const compare = (a: Candidate, b: Candidate): number => {
   return 0;
 };
 
-type PlanData = Pick<ProfileData, 'subjects' | 'goals' | 'opened' | 'ticks' | 'ratings'>;
+type PlanData = Omit<ProfileData, 'plans'>;
 
-/** Homework comes first when it is due by tomorrow. Before that it waits under its subject. */
-const isUrgent = (g: Goal, today: Day) =>
-  g.type === 'homework' && g.date !== null && g.date <= addDays(today, 1);
-const isWaiting = (g: Goal, today: Day) =>
-  g.type === 'homework' && g.date !== null && !isUrgent(g, today);
+/** Homework is urgent when no other day with tasks is left before it is due. Until then it waits under its subject. */
+const isUrgent = (d: PlanData, g: Goal, today: Day): boolean => {
+  if (g.type !== 'homework' || g.date === null) return false;
+  for (let day = addDays(today, 1); day < g.date; day = addDays(day, 1))
+    if (loadOf(d, day) > 0) return false;
+  return true;
+};
 
-/** One candidate per open, unfinished step: its first unticked task. */
+/** One candidate per open, unfinished step: its first unticked task. Urgent homework brings all of them. */
 const fromGoals: Source = (d, today, progress) => {
   const out: Candidate[] = [];
   for (const g of d.goals) {
-    if (g.repeat === 'daily' || isWaiting(g, today) || isOver(g, today) || isGoalLocked(g, today))
-      continue;
+    if (g.repeat === 'daily' || isOver(g, today) || isGoalLocked(g, today)) continue;
+    const urgent = isUrgent(d, g, today);
+    if (g.type === 'homework' && g.date !== null && !urgent) continue;
     const access = stepAccess(g, progress, d.opened, today);
     for (const { section, step } of flatSteps(g)) {
       if (access.get(step.id) !== 'open') continue;
-      const task = activeTasks(step).find(
+      const left = activeTasks(step).filter(
         (t) => !isTicked(progress, g, taskKey(g.id, step.id, t.id), today),
       );
-      if (!task) continue;
-      out.push({
+      const picked = (urgent ? left : left.slice(0, 1)).map((task) => ({
         goalId: g.id,
         stepId: step.id,
         taskId: task.id,
+        urgent,
         cap: g.type === 'routine' ? 1 : 2,
         sort: [
-          isUrgent(g, today) ? 0 : 1,
+          urgent ? 0 : 1,
           dayRank(section.day, today),
           section.day ? diffDays(today, section.day) : Infinity,
           g.date ? diffDays(today, g.date) : Infinity,
           levelOf(progress, g.id, step.id) ?? UNRATED,
         ],
-      });
+      }));
+      out.push(...picked);
     }
   }
   return out;
@@ -95,9 +100,11 @@ const strip = ({ goalId, stepId, taskId }: PlanItem): PlanItem => ({ goalId, ste
 export const sameItem = (a: PlanItem, b: PlanItem): boolean =>
   a.goalId === b.goalId && a.stepId === b.stepId && a.taskId === b.taskId;
 
+/** Urgent homework is always part of the plan, even if that makes it longer than usual. */
 export function buildPlan(d: PlanData, today: Day, tasksPerDay: number): PlanItem[] {
-  const all = candidates(d, today);
-  const picked: Candidate[] = [];
+  const ranked = candidates(d, today),
+    all = ranked.filter((c) => !c.urgent),
+    picked = ranked.filter((c) => c.urgent);
   const perGoal = new Map<string, number>();
   for (const c of all) {
     if (picked.length >= tasksPerDay) break;

@@ -165,17 +165,14 @@ export class MemoryStore implements Store {
   private queue: Promise<unknown> = Promise.resolve();
   constructor(private readonly onChange: () => void = () => {}) {}
 
+  /** Fails if the source cannot be read: an empty copy would look as if everything was deleted. */
   static async copyOf(source: Store, onChange: () => void): Promise<MemoryStore> {
     const m = new MemoryStore(onChange);
-    try {
-      await source.read(async (tx) => {
-        for (const name of TABLES)
-          for (const row of await tx.all(name))
-            (m.data[name] as Map<string, Row>).set(String(keyOf(name, row)), row);
-      });
-    } catch {
-      /* the database is gone; start empty */
-    }
+    await source.read(async (tx) => {
+      for (const name of TABLES)
+        for (const row of await tx.all(name))
+          (m.data[name] as Map<string, Row>).set(String(keyOf(name, row)), row);
+    });
     return m;
   }
   private txOn(d: Dump): Tx {
