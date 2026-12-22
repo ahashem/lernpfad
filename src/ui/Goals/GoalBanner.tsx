@@ -1,12 +1,10 @@
 import IconEdit from '@tabler/icons-react/icons/IconEdit';
-import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import { useApp } from '../../app/context.ts';
 import { diffDays, fromDay } from '../../domain/dates.ts';
 import { hasFaces, isOver, isTest, safeSteps } from '../../domain/progress.ts';
 import type { Goal } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { subjectVar } from '../Icon/SubjectIcon.tsx';
-import shared from '../shared.module.css';
 import s from './Goals.module.css';
 
 export const typeName = (g: Goal, examWord: string): string =>
@@ -65,25 +63,6 @@ export function GoalBanner({
         <button type="button" className={s.btn} onClick={onEdit}>
           <IconEdit size={20} aria-hidden />
           {t.common.edit}
-        </button>
-      )}
-    </div>
-  );
-}
-
-export function EmptyGoals({ onAdd }: { onAdd: () => void }) {
-  const { canEdit, stage } = useApp();
-  const childText = stage.childTests ? t.goals.emptyTest : t.goals.emptyChild;
-  return (
-    <div className={`${shared.panel} ${s.empty}`}>
-      <h2>
-        <span data-marker>{t.goals.empty}</span>
-      </h2>
-      <p>{canEdit ? t.goals.emptyParent : childText}</p>
-      {(canEdit || stage.childTests) && (
-        <button type="button" className={shared.primary} onClick={onAdd}>
-          <IconPlus size={20} aria-hidden />
-          {canEdit ? t.goals.add : t.goals.addTest(stage.examWord)}
         </button>
       )}
     </div>

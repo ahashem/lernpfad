@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { ensurePlan, swapTask } from '../../db/actions.ts';
-import { complete, hasFaces, taskKey } from '../../domain/progress.ts';
+import { activeGoals, complete, hasFaces, taskKey } from '../../domain/progress.ts';
 import {
   loadOf,
   resolvePlan,
@@ -14,6 +14,7 @@ import {
 import type { ID, PlanItem } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
+import { FirstDay } from './FirstDay.tsx';
 import { NowCard } from './NowCard.tsx';
 import { dailyRoutines, Routines } from './Routines.tsx';
 import s from './TodayCard.module.css';
@@ -32,9 +33,13 @@ const keyOf = ({ item }: ResolvedItem) => taskKey(item.goalId, item.stepId, item
 export function TodayCard({
   onShow,
   onHomework,
+  onTest,
+  onRoutine,
 }: {
   onShow: (goalId: ID, stepId?: ID) => void;
   onHomework: () => void;
+  onTest: () => void;
+  onRoutine: () => void;
 }) {
   const { data, progress, stage, ctx, canEdit } = useApp();
   const { profile, goals } = data,
@@ -47,6 +52,9 @@ export function TodayCard({
   useEffect(() => {
     if (!free && items.length === 0) void attempt(ensurePlan(profile.id, today));
   }, [free, items.length, data.goals, today, profile.id]);
+
+  if (!activeGoals(data).length)
+    return <FirstDay onHomework={onHomework} onTest={onTest} onRoutine={onRoutine} />;
 
   const minutesOf = (r: ResolvedItem) => {
     const mock = r.goal.sections.some((x) =>

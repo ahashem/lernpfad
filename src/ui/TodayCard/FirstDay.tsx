@@ -1,0 +1,51 @@
+import IconChevronRight from '@tabler/icons-react/icons/IconChevronRight';
+import IconLock from '@tabler/icons-react/icons/IconLock';
+import { useApp } from '../../app/context.ts';
+import { toast } from '../../app/feedback.ts';
+import { t } from '../../i18n/index.ts';
+import shared from '../shared.module.css';
+import s from './TodayCard.module.css';
+
+/** Nothing was entered yet: three ways to begin, instead of an empty day. */
+export function FirstDay({
+  onHomework,
+  onTest,
+  onRoutine,
+}: {
+  onHomework: () => void;
+  onTest: () => void;
+  onRoutine: () => void;
+}) {
+  const { stage, canEdit } = useApp();
+  const starts = [
+    { id: 'homework', open: true, start: onHomework },
+    { id: 'test', open: canEdit || stage.childTests, start: onTest },
+    { id: 'routine', open: canEdit, start: onRoutine },
+  ] as const;
+  return (
+    <section className={s.card} aria-label={t.today.region}>
+      <h2 className={s.ask}>{t.firstDay.title}</h2>
+      <p className={shared.help}>{t.firstDay.intro}</p>
+      <ol className={s.starts}>
+        {starts.map(({ id, open, start }) => (
+          <li key={id}>
+            <button type="button" onClick={open ? start : () => toast(t.firstDay.askParent)}>
+              <span>
+                <b>{t.firstDay[id][0]}</b>
+                <small>{t.firstDay[id][1]}</small>
+              </span>
+              {open ? (
+                <IconChevronRight size={24} aria-hidden />
+              ) : (
+                <small className={s.locked}>
+                  <IconLock size={18} aria-hidden />
+                  {t.firstDay.parents}
+                </small>
+              )}
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

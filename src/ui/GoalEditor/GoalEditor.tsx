@@ -19,10 +19,13 @@ import { PasteEditor } from './PasteEditor.tsx';
 export function GoalEditor({
   goal,
   subjectId,
+  weekly,
   onClose,
 }: {
   goal: Goal | null;
   subjectId: ID | null;
+  /** A new goal starts as a weekly routine. */
+  weekly?: boolean;
   onClose: (saved?: ID) => void;
 }) {
   const { data, stage, subject } = useApp();
@@ -33,12 +36,13 @@ export function GoalEditor({
           {
             profileId: data.profile.id,
             subjectId: subjectId ?? data.subjects.find((x) => !x.archived)?.id ?? '',
-            type: stage.firstGoal,
+            type: weekly ? 'routine' : stage.firstGoal,
             title: '',
             date: null,
           },
           stage.routine,
         ),
+        ...(weekly && { repeat: 'weekly' }),
         sections: [],
       },
   );

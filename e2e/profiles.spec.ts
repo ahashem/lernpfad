@@ -10,7 +10,7 @@ test('a new child is set up in four steps, grade 1 with a habit first', async ({
   await expect(page.getByRole('radio', { name: 'Routine' })).toBeChecked();
   await page.getByRole('button', { name: 'Los geht es' }).click();
   await expect(page.getByRole('note')).toContainText('Zum Öffnen kurz gedrückt halten.');
-  await expect(page.getByRole('heading', { name: 'Routine Deutsch' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Deine Woche' })).toBeVisible();
 
   const today = page.getByRole('region', { name: 'Aufgaben für heute' });
   await expect(today).toContainText('Tippe auf deine Routine und hake ab.');

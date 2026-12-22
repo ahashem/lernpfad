@@ -2,6 +2,10 @@ import { addDays, mondayOf } from './dates.ts';
 import { isOver, isTest } from './progress.ts';
 import type { Day, Goal, LearnDay } from './types.ts';
 
+/** Without a test or project that is still open, the week takes the place of the path. */
+export const weekLeads = (goals: readonly Goal[], today: Day): boolean =>
+  !goals.some((g) => (isTest(g) || g.type === 'project') && !isOver(g, today));
+
 /**
  * The seven days of this week with what was learnt and what is due, and the first test after them.
  * Days that are past show nothing due, so that nothing ever looks missed.
