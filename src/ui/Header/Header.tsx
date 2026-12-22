@@ -11,6 +11,7 @@ import { cupIndex, safeStepsBySubject } from '../../domain/badges.ts';
 import { daysThisWeek } from '../../domain/routine.ts';
 import { levelInfo, XP_PER_LEVEL, xpOf } from '../../domain/xp.ts';
 import { t } from '../../i18n/index.ts';
+import { needsInstall } from '../Install/InstallCard.tsx';
 import s from './Header.module.css';
 
 const HOLD_MS = 1500;
@@ -114,7 +115,7 @@ export function Header({
     (a, n) => a + cupIndex(n),
     0,
   );
-  const due = backupDue(data, ctx.today);
+  const due = backupDue(data, ctx.today, needsInstall());
   return (
     <header className={s.header} data-on-header>
       <div className={s.level}>

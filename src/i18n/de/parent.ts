@@ -102,6 +102,8 @@ export const parent = {
       'Auf dem iPhone oder iPad: Lege die Seite zuerst auf den Home-Bildschirm und richte sie dort ein.',
   },
   install: {
+    short: 'Daten in Safari sichern',
+    how: 'So geht’s',
     title: 'Auf den Home-Bildschirm legen',
     why: 'Safari löscht Daten von Webseiten, die sieben Tage lang nicht benutzt werden. Als App auf dem Home-Bildschirm bleiben sie erhalten.',
     steps: [

@@ -13,6 +13,7 @@ import { EmptyGoals, GoalBanner } from '../../ui/Goals/GoalBanner.tsx';
 import { GoalChips } from '../../ui/Goals/Goals.tsx';
 import { Header } from '../../ui/Header/Header.tsx';
 import { InstallCard } from '../../ui/Install/InstallCard.tsx';
+import { InstallReminder } from '../../ui/Install/InstallReminder.tsx';
 import { PathMap } from '../../ui/PathMap/PathMap.tsx';
 import shared from '../../ui/shared.module.css';
 import { StepPanel } from '../../ui/StepPanel/StepPanel.tsx';
@@ -115,6 +116,7 @@ export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () =>
         onHintDone={onHintDone}
       />
       <main className={s.main}>
+        {!parent && <InstallReminder />}
         <div className={s.today}>
           <TodayCard onShow={show} onHomework={() => setOpen('homework')} />
         </div>

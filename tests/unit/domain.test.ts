@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { badgesNow, cupIndex, safeStepsBySubject } from '../../src/domain/badges.ts';
+import { backupDue } from '../../src/domain/backupDue.ts';
 import { expectedOutcome, wellCalibrated } from '../../src/domain/calibration.ts';
 import { celebrate } from '../../src/domain/celebrate.ts';
 import { layoutPath } from '../../src/domain/pathmap.ts';
@@ -289,5 +290,20 @@ describe('repeating goals', () => {
     const g = goal('g', [section('A', [step('a', 1)])], { type: 'routine', repeat: 'weekly' });
     const p = buildProgress({ ticks: [tick('g', 'a', 'at1', '2026-12-31')], ratings: [] });
     expect(['2027-01-03', '2027-01-04'].map((d) => countGoal(p, g, d).done)).toEqual([1, 0]);
+  });
+});
+
+describe('backup reminder', () => {
+  it.each([
+    [3, 5, true, true],
+    [2, 5, true, false],
+    [3, 4, true, false],
+    [3, 5, false, false],
+    [14, 20, false, true],
+  ])('after %i days and %i entries, at risk %s, is due: %s', (days, records, atRisk, due) => {
+    const d = data({ ticks: Array.from({ length: records }, () => tick('g', 's', 't')) });
+    d.profile.createdAt = at('2026-12-01');
+    const today = `2026-12-${String(1 + days).padStart(2, '0')}`;
+    expect(backupDue(d, today, atRisk)).toBe(due);
   });
 });

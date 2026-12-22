@@ -11,6 +11,7 @@ import type { Profile } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { ImportPathDialog } from '../../ui/Files/ImportPathDialog.tsx';
 import { RestoreDialog } from '../../ui/Files/RestoreDialog.tsx';
+import { needsInstall } from '../../ui/Install/InstallCard.tsx';
 import shared from '../../ui/shared.module.css';
 
 export function StorageSettings() {
@@ -46,7 +47,7 @@ export function StorageSettings() {
           ? t.settings.lastBackup(t.common.dateShort(new Date(profile.lastBackupAt)))
           : t.settings.noBackup}
       </p>
-      {backupDue(data, ctx.today) && (
+      {backupDue(data, ctx.today, needsInstall()) && (
         <p>
           <b>{t.settings.backupDue}</b>
         </p>
