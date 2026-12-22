@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
     "standards": "node scripts/check-standards.js",
-    "check": "npm run format:check && npm run lint && npm run standards && npm run typecheck && npm test"
+    "unused": "knip",
+    "check": "npm run format:check && npm run lint && npm run standards && npm run unused && npm run typecheck && npm test"
   },
   "dependencies": {
     "@fontsource-variable/lexend": "^5.3.1",
@@ -41,6 +42,7 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "knip": "^6.57.0",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0",

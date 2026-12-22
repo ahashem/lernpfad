@@ -7,8 +7,23 @@ import tseslint from 'typescript-eslint';
 const TESTS = ['**/*.{test,spec}.{ts,tsx}', 'e2e/**', 'tests/**'];
 
 const ban = (selector, message) => ({ selector, message });
+const noSilentCatch = ban(
+  'CallExpression[callee.property.name="catch"] > :function > BlockStatement[body.length=0]',
+  'Show the failure or let it rise.',
+);
+const noVoid = ban(
+  'UnaryExpression[operator="void"]:not([argument.callee.name=/^(run|attempt)$/])',
+  'Only run() and attempt() may be left unawaited, because they show failures.',
+);
+const noMemo = ban(
+  'ImportDeclaration[source.value="react"] > ImportSpecifier[imported.name=/^(memo|useMemo|useCallback)$/]',
+  'Measure first. Then disable this line with the measurement as the reason.',
+);
 const everywhere = [
   ban('TSEnumDeclaration', 'Use a union type.'),
+  noSilentCatch,
+  noVoid,
+  noMemo,
   ban('ExportDefaultDeclaration', 'Use a named export.'),
   ban('MemberExpression[property.name="toISOString"]', 'Days are local. Use domain/dates.'),
   ban('JSXAttribute[name.name="dangerouslySetInnerHTML"]', 'Render plain text only.'),
