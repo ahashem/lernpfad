@@ -1,5 +1,5 @@
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { ensurePlan, swapTask } from '../../db/actions.ts';
@@ -14,6 +14,7 @@ import {
 import type { ID, PlanItem } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
+import { DoneDay } from './DoneDay.tsx';
 import { NowCard } from './NowCard.tsx';
 import { dailyRoutines, Routines } from './Routines.tsx';
 import s from './TodayCard.module.css';
@@ -27,6 +28,44 @@ function moodOf(tasks: readonly boolean[], routines: readonly boolean[], free: b
   return 'empty';
 }
 
+/** A parent throws away today's tasks and lets the app pick again. */
+function Replan({ onReplan }: { onReplan: () => void }) {
+  const { data, ctx, canEdit } = useApp();
+  if (!canEdit || data.goals.length === 0) return null;
+  return (
+    <button
+      type="button"
+      className={shared.ghost}
+      onClick={() => {
+        onReplan();
+        void attempt(ensurePlan(data.profile.id, ctx.today, true));
+      }}
+    >
+      {t.today.replan}
+    </button>
+  );
+}
+
+function Head({
+  mood,
+  intro,
+  children,
+}: {
+  mood: ReturnType<typeof moodOf>;
+  intro: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={s.head}>
+      <h2>
+        <span>{t.today[`${mood}Title`]}</span>
+      </h2>
+      <p className={shared.help}>{mood === 'plan' ? intro : t.today[`${mood}Text`]}</p>
+      {children}
+    </div>
+  );
+}
+
 const keyOf = ({ item }: ResolvedItem) => taskKey(item.goalId, item.stepId, item.taskId);
 
 export function TodayCard({
@@ -36,8 +75,8 @@ export function TodayCard({
   onShow: (goalId: ID, stepId?: ID) => void;
   onHomework: () => void;
 }) {
-  const { data, progress, stage, ctx, canEdit } = useApp();
-  const { profile, goals } = data,
+  const { data, progress, stage, ctx } = useApp();
+  const { profile } = data,
     today = ctx.today;
   const free = loadOf(data, today) === 0;
   const plan = data.plans.find((p) => p.day === today);
@@ -69,7 +108,16 @@ export function TodayCard({
     shown.current.push(r.item);
     if (!(await swapTask(profile.id, today, r.item, shown.current))) toast(t.today.noSwap);
   };
+  const intro = t.today.intro(open.length, open.length < items.length, minutes);
   const show = (r: ResolvedItem) => onShow(r.goal.id, r.item.stepId);
+  // The last task may still wait for its face. The day is celebrated after that.
+  const celebrating = finished && !now;
+  const homework = (
+    <button type="button" className={`${shared.btn} ${s.homework}`} onClick={onHomework}>
+      <IconPlus size={20} aria-hidden />
+      {t.homework.add}
+    </button>
+  );
   const list = (rows: ResolvedItem[]) =>
     rows.length > 0 && (
       <ol className={s.list}>
@@ -80,21 +128,14 @@ export function TodayCard({
     );
   return (
     <section className={s.card} data-finished={finished || undefined} aria-label={t.today.region}>
-      <div className={s.head}>
-        <h2>
-          <span>{t.today[`${mood}Title`]}</span>
-        </h2>
-        <p className={shared.help}>
-          {mood === 'plan'
-            ? t.today.intro(open.length, open.length < items.length, minutes)
-            : t.today[`${mood}Text`]}
-        </p>
-        <button type="button" className={`${shared.btn} ${s.homework}`} onClick={onHomework}>
-          <IconPlus size={20} aria-hidden />
-          {t.homework.add}
-        </button>
-      </div>
-      {list(items.filter((r) => r.done && r !== now))}
+      {celebrating ? (
+        <DoneDay count={items.length} />
+      ) : (
+        <Head mood={mood} intro={intro}>
+          {homework}
+        </Head>
+      )}
+      {!celebrating && list(items.filter((r) => r.done && r !== now))}
       {now && (
         <NowCard
           key={keyOf(now)}
@@ -108,18 +149,8 @@ export function TodayCard({
       {list(open.filter((r) => r !== now))}
       <Routines onShow={onShow} />
       <div className={s.more}>
-        {canEdit && goals.length > 0 && !finished && !free && (
-          <button
-            type="button"
-            className={shared.ghost}
-            onClick={() => {
-              shown.current = [];
-              void attempt(ensurePlan(profile.id, today, true));
-            }}
-          >
-            {t.today.replan}
-          </button>
-        )}
+        {!finished && !free && <Replan onReplan={() => (shown.current = [])} />}
+        {celebrating && homework}
       </div>
     </section>
   );

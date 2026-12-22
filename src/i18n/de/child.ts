@@ -291,6 +291,7 @@ export const child = {
       `${started ? `noch ${count(c, 'Aufgabe', 'Aufgaben')}` : count(c, 'kleine Aufgabe', 'kleine Aufgaben')}, ca. ${min} Min.`,
     doneTitle: 'Fertig für heute!',
     doneText: 'Mehr ist heute nicht nötig.',
+    doneCount: (c: number) => `${count(c, 'Aufgabe', 'Aufgaben')} geschafft`,
     offTitle: 'Heute frei',
     offText: 'Heute ist Pause.',
     routineTitle: 'Heute',

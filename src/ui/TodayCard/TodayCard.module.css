@@ -25,6 +25,37 @@
 .more:empty {
   display: none;
 }
+.card[data-finished] .more {
+  justify-content: center;
+}
+.done {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding-block: var(--sp-4);
+  text-align: center;
+}
+.done h2 {
+  font-size: var(--fs-2xl);
+}
+.motto {
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-strong);
+  line-height: var(--lh-snug);
+  overflow-wrap: anywhere;
+}
+.count {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-control);
+  background: var(--c-sunken);
+  font-weight: var(--fw-strong);
+}
 .now {
   display: flex;
   flex-direction: column;
@@ -145,7 +176,7 @@
 }
 /* On a phone the bar at the bottom takes new homework. */
 @media (max-width: 699px) {
-  .head .homework {
+  .homework {
     display: none;
   }
 }
