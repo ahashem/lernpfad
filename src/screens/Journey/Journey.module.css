@@ -7,17 +7,6 @@
   margin-inline: auto;
   padding: var(--sp-3) var(--sp-5);
 }
-.app {
-  display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
-  gap: var(--sp-4);
-  align-items: start;
-}
-.middle {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-}
 .path {
   overflow: hidden;
   border-radius: var(--r-panel);
@@ -25,17 +14,8 @@
 .path > div {
   border-radius: 0;
 }
-@media (max-width: 1399px) {
-  .app {
-    grid-template-columns: var(--rail-compact) minmax(0, 1fr);
-    gap: var(--sp-3);
-  }
-}
 @media (max-width: 699px) {
   .main {
     padding: 10px;
-  }
-  .app {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

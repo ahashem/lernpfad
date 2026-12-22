@@ -154,6 +154,31 @@
   font-weight: var(--fw-strong);
   text-decoration: underline;
 }
+.tabs {
+  display: flex;
+  gap: var(--sp-1);
+}
+.tabs a,
+.tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-block-size: var(--tap);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-control);
+  font-weight: var(--fw-strong);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+.tabs a[aria-current] {
+  background: var(--c-sun);
+  color: var(--c-on-sun);
+}
+/* The Heute card has its own button on a wide screen. */
+.tabs button {
+  display: none;
+}
 @media (max-width: 1279px) {
   .label {
     display: none;
@@ -196,6 +221,37 @@
   }
   .btn:not(.level) {
     padding-inline: var(--sp-2);
+  }
+  .tabs {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: var(--z-sheet);
+    gap: 0;
+    padding-block-end: env(safe-area-inset-bottom);
+    background: var(--c-panel);
+    color: var(--c-ink-soft);
+    border-block-start: 1px solid var(--c-line);
+  }
+  .tabs a,
+  .tabs button {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    min-block-size: var(--tabs);
+    padding-inline: var(--sp-1);
+    border-radius: 0;
+    font-size: var(--fs-xs);
+  }
+  .tabs a[aria-current] {
+    background: none;
+    color: var(--c-ink);
+    box-shadow: inset 0 4px 0 var(--c-ink);
+  }
+  /* The end of the page stays reachable above the bar. */
+  :global(body):has(.tabs) {
+    padding-block-end: calc(var(--tabs) + env(safe-area-inset-bottom));
   }
   .dots {
     gap: 3px;

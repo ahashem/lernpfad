@@ -1,16 +1,19 @@
+import IconChevronRight from '@tabler/icons-react/icons/IconChevronRight';
+import IconEdit from '@tabler/icons-react/icons/IconEdit';
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
-import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useApp } from '../../app/context.ts';
 import { diffDays, fromDay } from '../../domain/dates.ts';
-import { complete, countGoal, isOver, type Progress } from '../../domain/progress.ts';
+import { activeGoals, complete, countGoal, isOver, type Progress } from '../../domain/progress.ts';
 import type { Day, Goal, ID } from '../../domain/types.ts';
 import { isGoalLocked } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
 import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
+import shared from '../shared.module.css';
 import s from './Goals.module.css';
 
 const LATER_DAYS = 30;
-type Group = 'main' | 'routine' | 'later' | 'over';
+type Group = 'soon' | 'routine' | 'later' | 'over';
 const isDone = (g: Goal, p: Progress, today: Day): boolean =>
   g.doneAt !== undefined || complete(countGoal(p, g, today));
 
@@ -19,7 +22,7 @@ export function groupOf(g: Goal, p: Progress, today: Day): Group {
   if (isOver(g, today) || (g.type === 'project' && isPast && isDone(g, p, today))) return 'over';
   if (g.type === 'routine') return 'routine';
   if (g.date ? diffDays(today, g.date) > LATER_DAYS : isGoalLocked(g, today)) return 'later';
-  return 'main';
+  return 'soon';
 }
 
 function goalWhen(g: Goal, p: Progress, today: Day): string {
@@ -32,105 +35,128 @@ function goalWhen(g: Goal, p: Progress, today: Day): string {
   return g.date ? t.time.left(diffDays(today, g.date)) : g.windowText || t.time.open;
 }
 
-function Ring({ part }: { part: number }) {
-  const r = 15,
-    c = 2 * Math.PI * r;
+function GoalRow({ goal, onOpen, onEdit }: { goal: Goal; onOpen: () => void; onEdit: () => void }) {
+  const { ctx, progress, subject, canEdit } = useApp();
+  const { done, total } = countGoal(progress, goal, ctx.today),
+    of = subject(goal.subjectId);
   return (
-    <svg className={s.ring} viewBox="0 0 38 38" aria-hidden="true">
-      <circle cx="19" cy="19" r={r} fill="none" stroke="var(--c-line)" strokeWidth="5" />
-      {part > 0 && (
-        <circle
-          cx="19"
-          cy="19"
-          r={r}
-          fill="none"
-          stroke="var(--subject)"
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeDasharray={`${c * part} ${c}`}
-          transform="rotate(-90 19 19)"
-        />
+    <li className={s.row} style={subjectVar(of?.color)}>
+      <button type="button" className={s.open} onClick={onOpen}>
+        <SubjectIcon icon={of?.icon ?? ''} />
+        <span className={s.name}>
+          <b>{goal.title}</b>
+          <small>{goalWhen(goal, progress, ctx.today)}</small>
+          <span className="sr-only">{t.goals.progress(done, total)}</span>
+        </span>
+        <span className={s.meter} aria-hidden="true">
+          <span style={{ '--part': total ? done / total : 0 } as CSSProperties} />
+        </span>
+        <IconChevronRight size={22} aria-hidden />
+      </button>
+      {canEdit && (
+        <button
+          type="button"
+          className={s.edit}
+          aria-label={t.goals.edit(goal.title)}
+          onClick={onEdit}
+        >
+          <IconEdit size={20} aria-hidden />
+        </button>
       )}
-    </svg>
+    </li>
   );
 }
 
-export function GoalChips({
-  goals,
+function SubjectFilter({
   selected,
   onSelect,
+}: {
+  selected: ID | null;
+  onSelect: (id: ID | null) => void;
+}) {
+  const { data } = useApp();
+  return (
+    <div className={s.filter} role="group" aria-label={t.subjects.title}>
+      <button type="button" aria-pressed={selected === null} onClick={() => onSelect(null)}>
+        {t.allSubjects}
+      </button>
+      {data.subjects
+        .filter((x) => !x.archived)
+        .map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            style={subjectVar(x.color)}
+            aria-pressed={selected === x.id}
+            onClick={() => onSelect(x.id)}
+          >
+            <SubjectIcon icon={x.icon} />
+            {x.name}
+          </button>
+        ))}
+    </div>
+  );
+}
+
+/** The page "Meine Ziele": every goal, one tap from its path or its tasks. */
+export function GoalList({
+  subjectId,
+  onSubject,
+  onOpen,
+  onEdit,
   onAdd,
 }: {
-  goals: Goal[];
-  selected: ID | null;
-  onSelect: (id: ID) => void;
+  subjectId: ID | null;
+  onSubject: (id: ID | null) => void;
+  onOpen: (goal: Goal) => void;
+  onEdit: (goal: Goal) => void;
   onAdd: () => void;
 }) {
-  const { ctx, progress, subject, canEdit } = useApp();
-  const [open, setOpen] = useState<Record<string, boolean>>({});
-  const groups = {
-    main: [] as Goal[],
-    routine: [] as Goal[],
-    later: [] as Goal[],
-    over: [] as Goal[],
-  };
-  for (const g of goals) groups[groupOf(g, progress, ctx.today)].push(g);
-  const chip = (g: Goal) => {
-    const c = countGoal(progress, g, ctx.today),
-      when = goalWhen(g, progress, ctx.today);
-    return (
-      <li key={g.id}>
-        <button
-          type="button"
-          className={s.chip}
-          style={subjectVar(subject(g.subjectId)?.color)}
-          aria-current={g.id === selected ? 'true' : undefined}
-          onClick={() => onSelect(g.id)}
-        >
-          <SubjectIcon icon={subject(g.subjectId)?.icon ?? ''} />
-          <Ring part={c.total ? c.done / c.total : 0} />
-          <span>
-            <b>{g.title}</b>
-            <small>{when}</small>
-            <span className="sr-only">{t.goals.progress(c.done, c.total)}</span>
-          </span>
-        </button>
-      </li>
+  const { data, ctx, progress, canEdit } = useApp();
+  const groups: Record<Group, Goal[]> = { soon: [], routine: [], later: [], over: [] };
+  const goals = activeGoals(data).filter((g) => !subjectId || g.subjectId === subjectId);
+  for (const g of goals.sort((a, b) => (a.date ?? '9').localeCompare(b.date ?? '9')))
+    groups[groupOf(g, progress, ctx.today)].push(g);
+  const rows = (group: Group) => (
+    <ol className={s.rows}>
+      {groups[group].map((g) => (
+        <GoalRow key={g.id} goal={g} onOpen={() => onOpen(g)} onEdit={() => onEdit(g)} />
+      ))}
+    </ol>
+  );
+  const part = (group: 'soon' | 'routine' | 'later') =>
+    groups[group].length > 0 && (
+      <section>
+        <h3>{t.goals[group]}</h3>
+        {rows(group)}
+      </section>
     );
-  };
-  const folded = [
-    { key: 'routine' as const, label: t.goals.routines },
-    { key: 'later' as const, label: t.goals.later },
-    { key: 'over' as const, label: t.goals.over },
-  ].filter((f) => groups[f.key].length > 0);
   return (
-    <div className={s.chips} role="group" aria-label={t.goals.title}>
-      <ul>
-        {groups.main.map(chip)}
-        {folded.flatMap((f) =>
-          groups[f.key].filter((g) => open[f.key] || g.id === selected).map(chip),
-        )}
-        {folded.map((f) => (
-          <li key={f.key}>
-            <button
-              type="button"
-              className={s.toggle}
-              aria-expanded={!!open[f.key]}
-              onClick={() => setOpen({ ...open, [f.key]: !open[f.key] })}
-            >
-              {f.label(groups[f.key].length)}
-            </button>
-          </li>
-        ))}
+    <div className={s.page}>
+      <div className={s.head}>
+        <h2>{t.goals.title}</h2>
+        <SubjectFilter selected={subjectId} onSelect={onSubject} />
         {canEdit && (
-          <li>
-            <button type="button" className={s.toggle} onClick={onAdd}>
-              <IconPlus size={20} aria-hidden />
-              {t.goals.add}
-            </button>
-          </li>
+          <button type="button" className={shared.primary} onClick={onAdd}>
+            <IconPlus size={20} aria-hidden />
+            {t.goals.add}
+          </button>
         )}
-      </ul>
+      </div>
+      {goals.length === 0 && <p>{t.goals.empty}</p>}
+      <div className={s.columns}>
+        {part('soon')}
+        <div>
+          {part('routine')}
+          {part('later')}
+          {groups.over.length > 0 && (
+            <details>
+              <summary>{t.goals.over(groups.over.length)}</summary>
+              {rows('over')}
+            </details>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

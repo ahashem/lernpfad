@@ -13,6 +13,11 @@
   block-size: auto;
   inset-block-start: auto;
 }
+@media (max-width: 699px) {
+  .toast {
+    inset-block-end: calc(var(--tabs) + var(--sp-3) + env(safe-area-inset-bottom));
+  }
+}
 .toast:popover-open {
   display: grid;
 }

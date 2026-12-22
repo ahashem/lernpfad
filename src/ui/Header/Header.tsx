@@ -1,7 +1,10 @@
+import IconListCheck from '@tabler/icons-react/icons/IconListCheck';
 import IconLock from '@tabler/icons-react/icons/IconLock';
 import IconLockOpen from '@tabler/icons-react/icons/IconLockOpen';
 import IconMedal from '@tabler/icons-react/icons/IconMedal';
+import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import IconSettings from '@tabler/icons-react/icons/IconSettings';
+import IconSun from '@tabler/icons-react/icons/IconSun';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { go } from '../../app/hooks.ts';
 import { useApp } from '../../app/context.ts';
@@ -121,13 +124,42 @@ function LevelButton({ onClick }: { onClick: () => void }) {
   );
 }
 
+interface TabsProps {
+  page: 'today' | 'goals';
+  onToday: () => void;
+  onHomework: () => void;
+}
+
+/** The two pages. A bar at the bottom of a phone, where it also takes new homework. */
+function Tabs({ page, onToday, onHomework }: TabsProps) {
+  return (
+    <nav className={s.tabs} aria-label={t.header.areas}>
+      <a href="#/" aria-current={page === 'today' ? 'page' : undefined} onClick={onToday}>
+        <IconSun size={22} aria-hidden />
+        {t.today.planTitle}
+      </a>
+      <button type="button" onClick={onHomework}>
+        <IconPlus size={22} aria-hidden />
+        {t.homework.add}
+      </button>
+      <a href="#/ziele" aria-current={page === 'goals' ? 'page' : undefined}>
+        <IconListCheck size={22} aria-hidden />
+        {t.goals.title}
+      </a>
+    </nav>
+  );
+}
+
 export function Header({
+  page,
+  onToday,
+  onHomework,
   onWeekGoal,
   onBadges,
   onSwitch,
   hint,
   onHintDone,
-}: {
+}: TabsProps & {
   onWeekGoal: () => void;
   onBadges: () => void;
   onSwitch: () => void;
@@ -148,6 +180,7 @@ export function Header({
             <h1 className={s.plain}>{profile.motto}</h1>
           )}
         </div>
+        <Tabs page={page} onToday={onToday} onHomework={onHomework} />
         <LevelButton onClick={onBadges} />
         <button
           type="button"
