@@ -195,7 +195,7 @@ export const profileDataSchema = z
       z.object({
         profileId: id,
         day,
-        items: z.array(z.object({ goalId: id, stepId: id, taskId: id })).max(10),
+        items: z.array(z.object({ goalId: id, stepId: id, taskId: id })),
       }),
     ),
   })
