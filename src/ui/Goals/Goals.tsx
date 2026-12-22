@@ -4,7 +4,13 @@ import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import type { CSSProperties } from 'react';
 import { useApp } from '../../app/context.ts';
 import { diffDays, fromDay } from '../../domain/dates.ts';
-import { activeGoals, complete, countGoal, isOver, type Progress } from '../../domain/progress.ts';
+import {
+  complete,
+  countGoal,
+  isOver,
+  openableGoals,
+  type Progress,
+} from '../../domain/progress.ts';
 import type { Day, Goal, ID } from '../../domain/types.ts';
 import { isGoalLocked } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
@@ -13,11 +19,12 @@ import shared from '../shared.module.css';
 import s from './Goals.module.css';
 
 const LATER_DAYS = 30;
-type Group = 'soon' | 'routine' | 'later' | 'over';
+type Group = 'soon' | 'routine' | 'later' | 'over' | 'shelved';
 const isDone = (g: Goal, p: Progress, today: Day): boolean =>
   g.doneAt !== undefined || complete(countGoal(p, g, today));
 
 export function groupOf(g: Goal, p: Progress, today: Day): Group {
+  if (g.shelvedIn) return 'shelved';
   const isPast = g.date !== null && g.date < today;
   if (isOver(g, today) || (g.type === 'project' && isPast && isDone(g, p, today))) return 'over';
   if (g.type === 'routine') return 'routine';
@@ -26,6 +33,8 @@ export function groupOf(g: Goal, p: Progress, today: Day): Group {
 }
 
 function goalWhen(g: Goal, p: Progress, today: Day): string {
+  // An unfinished goal of an earlier year never reads as done.
+  if (g.shelvedIn) return t.schoolYear.name(g.shelvedIn);
   if (groupOf(g, p, today) === 'over') return isDone(g, p, today) ? t.time.done : t.time.over;
   if (g.type === 'routine')
     return g.startsOn && g.startsOn > today
@@ -113,8 +122,8 @@ export function GoalList({
   onAdd: () => void;
 }) {
   const { data, ctx, progress, canEdit, stage } = useApp();
-  const groups: Record<Group, Goal[]> = { soon: [], routine: [], later: [], over: [] };
-  const goals = activeGoals(data).filter((g) => !subjectId || g.subjectId === subjectId);
+  const groups: Record<Group, Goal[]> = { soon: [], routine: [], later: [], over: [], shelved: [] };
+  const goals = openableGoals(data).filter((g) => !subjectId || g.subjectId === subjectId);
   for (const g of goals.sort((a, b) => (a.date ?? '9').localeCompare(b.date ?? '9')))
     groups[groupOf(g, progress, ctx.today)].push(g);
   const rows = (group: Group) => (
@@ -149,11 +158,14 @@ export function GoalList({
         <div>
           {part('routine')}
           {part('later')}
-          {groups.over.length > 0 && (
-            <details>
-              <summary>{t.goals.over(groups.over.length)}</summary>
-              {rows('over')}
-            </details>
+          {(['over', 'shelved'] as const).map(
+            (group) =>
+              groups[group].length > 0 && (
+                <details key={group}>
+                  <summary>{t.goals[group](groups[group].length)}</summary>
+                  {rows(group)}
+                </details>
+              ),
           )}
         </div>
       </div>

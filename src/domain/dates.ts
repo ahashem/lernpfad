@@ -42,12 +42,16 @@ export const mondayOf = (day: Day): Day => addDays(day, -weekday(day));
 
 export const inRange = (day: Day, r: DayRange): boolean => day >= r.from && day <= r.to;
 
+const FIRST_MONTH = 8;
 /** School years run from 1 August to 31 July: '2026-27'. */
 export const schoolYearOf = (day: Day): string => {
   const [y, m] = parts(day);
-  const start = m >= 8 ? y : y - 1;
+  const start = m >= FIRST_MONTH ? y : y - 1;
   return `${start}-${pad((start + 1) % 100)}`;
 };
+
+export const firstDayOf = (schoolYear: string): Day =>
+  `${schoolYear.slice(0, 4)}-${pad(FIRST_MONTH)}-01`;
 
 export const makeIsFree =
   (ranges: readonly DayRange[]) =>

@@ -17,6 +17,7 @@ import { TestDialog } from '../../ui/Goals/TestDialog.tsx';
 import { Header } from '../../ui/Header/Header.tsx';
 import { InstallCard } from '../../ui/Install/InstallCard.tsx';
 import { PathMap } from '../../ui/PathMap/PathMap.tsx';
+import { NewYearButton } from '../../ui/SchoolYear/NewYearButton.tsx';
 import { StepPanel } from '../../ui/StepPanel/StepPanel.tsx';
 import { TodayCard } from '../../ui/TodayCard/TodayCard.tsx';
 import { WeekGoalDialog } from '../../ui/WeekGoal/WeekGoalDialog.tsx';
@@ -183,6 +184,7 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
       <main className={s.main}>
         {page === 'today' ? (
           <>
+            <NewYearButton />
             <div className={s.columns}>
               <TodayCard
                 onShow={show}

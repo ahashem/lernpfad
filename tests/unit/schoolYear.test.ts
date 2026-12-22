@@ -55,10 +55,12 @@ it('undo keeps books, new goals and settings that came after the start', async (
   expect(d.subjects.filter((s) => !s.archived)).toHaveLength(4);
   expect(d.profile).toMatchObject({ motto: 'Neu', grade: 6, skin: 'wald' });
 });
-it('undo covers only the latest start', async () => {
+it('undo covers only the latest start, and the same stage keeps the motto', async () => {
   await seed();
   await startYear('p', next);
+  await updateProfile('p', { motto: 'Unser' });
   await startYear('p', { ...next, schoolYear: '2028-29', grade: 8, add: [] });
+  expect((await load()).profile.motto).toBe('Unser');
   await undoYear('p');
   await undoYear('p');
   const d = await load();
@@ -74,12 +76,20 @@ it('a start can be undone in a restored copy', async () => {
   await undoYear(copy!);
   expect((await load(copy)).subjects.map((s) => s.archived)).toEqual([false, false, true]);
 });
-it('a child who was set up in summer for the coming Klasse can keep it', async () => {
+it('a goal for the new year stays when it was entered before the start', async () => {
   await seed();
-  await updateProfile('p', { createdAt: at('2027-07-10') });
-  await startYear('p', { ...next, grade: 6 });
-  const { profile } = await load();
-  expect(profile).toMatchObject({ grade: 6, stage: 'S3', year: { schoolYear: '2027-28' } });
+  const later = { date: '2027-09-10' },
+    added = [
+      goal('september', steps, later),
+      goal('dropped', steps, { ...later, subjectId: 'sub2' }),
+    ];
+  await write((tx) => tx.add('goals', added));
+  await startYear('p', next);
+  const { goals } = await load();
+  const current = goals.filter((g) => !g.shelvedIn).map((g) => g.id);
+  expect(current.sort()).toEqual(['september', 'week']);
+  await undoYear('p');
+  expect(shelved(await load())).toEqual([]);
 });
 it.each([
   ['2026-12-22', '2027-28'],

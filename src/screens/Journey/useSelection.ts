@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
-import { activeGoals, flatSteps, hasPath, nextPathGoal } from '../../domain/progress.ts';
+import { flatSteps, hasPath, nextPathGoal, openableGoals } from '../../domain/progress.ts';
 import type { Goal, ID } from '../../domain/types.ts';
 import { nextStepId, stepAccess, type StepAccess } from '../../domain/unlock.ts';
 
@@ -25,7 +25,7 @@ export interface JourneySelection {
 export function useSelection(): JourneySelection {
   const { data, progress, ctx } = useApp();
   const [picked, setPicked] = useState(NONE);
-  const goals = activeGoals(data);
+  const goals = openableGoals(data);
   const select = (patch: Partial<Selection>) =>
     setPicked((old) => {
       const next = { ...old, ...patch };
@@ -36,8 +36,10 @@ export function useSelection(): JourneySelection {
     });
   const accessOf = (g: Goal | null) =>
     g ? stepAccess(g, progress, data.opened, ctx.today) : new Map<ID, StepAccess>();
-  const next = nextPathGoal(goals, ctx.today);
-  const goal = goals.find((g) => g.id === picked.goalId) ?? next ?? goals[0] ?? null;
+  // Goals of earlier years open on request, and are never picked by themselves.
+  const current = goals.filter((g) => !g.shelvedIn),
+    next = nextPathGoal(current, ctx.today);
+  const goal = goals.find((g) => g.id === picked.goalId) ?? next ?? current[0] ?? null;
   const pathGoal =
     goal && hasPath(goal) ? goal : (goals.find((g) => g.id === picked.pathId) ?? next);
   const access = accessOf(goal);
