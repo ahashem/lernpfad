@@ -67,6 +67,8 @@ const fromGoals: Source = (d, today, progress) => {
         cap: g.type === 'routine' ? 1 : 2,
         sort: [
           urgent ? 0 : 1,
+          // A project past its date never takes the place of what is still ahead.
+          g.date !== null && g.date < today ? 1 : 0,
           dayRank(section.day, today),
           section.day ? diffDays(today, section.day) : Infinity,
           g.date ? diffDays(today, g.date) : Infinity,

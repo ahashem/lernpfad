@@ -72,7 +72,7 @@ function Text({
 const numbers = <T extends number>(...list: T[]) => list.map((n) => [n, String(n)] as const);
 
 export function ProfileSettings() {
-  const { data, stage } = useApp();
+  const { data, stage, setParent } = useApp();
   const { profile } = data;
   const save = (patch: Partial<Profile>) => void attempt(updateProfile(profile.id, patch));
   const override = (patch: StageOverrides) =>
@@ -99,7 +99,11 @@ export function ProfileSettings() {
           // eslint-disable-next-line no-restricted-syntax -- this field edits the grade
           value={profile.grade}
           options={GRADES.map((g) => [g, t.gradeName(g)] as const)}
-          onChange={(grade) => save(correctGrade(profile, grade))}
+          onChange={(grade) => {
+            // A lower grade can bring back the lock for adults. Whoever corrects it stays in.
+            setParent(true);
+            save(correctGrade(profile, grade));
+          }}
         />
         <Pick
           label={t.settings.stage}
