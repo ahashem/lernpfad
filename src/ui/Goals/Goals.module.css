@@ -152,17 +152,6 @@
   color: var(--c-on-color);
   font-weight: var(--fw-strong);
 }
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-4);
-  padding-block: var(--sp-10);
-  text-align: center;
-}
-.empty h2 {
-  font-size: var(--fs-xl);
-}
 @media (max-width: 699px) {
   .filter {
     flex-wrap: nowrap;

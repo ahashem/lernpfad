@@ -10,7 +10,7 @@ test('a new child is set up in four steps, grade 1 with a habit first', async ({
   await expect(page.getByRole('radio', { name: 'Routine' })).toBeChecked();
   await page.getByRole('button', { name: 'Los geht es' }).click();
   await expect(page.getByRole('note')).toContainText('Zum Öffnen kurz gedrückt halten.');
-  await expect(page.getByRole('heading', { name: 'Routine Deutsch' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Deine Woche' })).toBeVisible();
 
   const today = page.getByRole('region', { name: 'Aufgaben für heute' });
   await expect(today).toContainText('Tippe auf deine Routine und hake ab.');
@@ -116,6 +116,8 @@ test('a pasted chat message replaces the template and gives tasks for today', as
   await open(page, [fresh]);
   const today = page.getByRole('region', { name: 'Aufgaben für heute' });
   await today.getByRole('button', { name: /^Geschafft/ }).click();
+  // Wait for the tick to be saved and drawn, so that the next click does not race the redraw.
+  await expect(today.getByRole('region', { name: 'Wie sicher bist du jetzt?' })).toBeVisible();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('button', { name: 'Text einfügen' }).click();
   await page

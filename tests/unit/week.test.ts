@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { weekOf } from '../../src/domain/week.ts';
+import { weekLeads, weekOf } from '../../src/domain/week.ts';
 import type { Goal } from '../../src/domain/types.ts';
 
 const goal = (type: Goal['type'], date: string) => ({ id: date, type, date }) as Goal;
@@ -15,4 +15,5 @@ test('the week shows nothing due on a past day and names the first test after it
   expect(days.map((d) => d.learnt)).toEqual([true, false, false, false, false, false, false]);
   expect(days.flatMap((d) => d.due.map((g) => g.date))).toEqual(['2026-12-23']);
   expect(next?.date).toBe('2026-12-30');
+  expect(weekLeads(goals.slice(0, 3), '2026-12-22')).toBe(true); // homework has no path
 });

@@ -18,6 +18,40 @@
 .head p {
   flex: 1 1 200px;
 }
+.ask {
+  font-size: var(--fs-2xl);
+}
+.starts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.starts button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  inline-size: 100%;
+  min-block-size: 88px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 2px solid var(--c-line-strong);
+  border-radius: var(--r-control);
+  text-align: start;
+}
+.starts b,
+.starts span small {
+  display: block;
+}
+.starts small {
+  font-size: var(--fs-sm);
+  color: var(--c-ink-soft);
+}
+.locked {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+}
 .more {
   display: flex;
   justify-content: flex-end;

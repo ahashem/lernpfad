@@ -7,10 +7,11 @@ import { useRef, useState, type RefObject } from 'react';
 import { useApp } from '../../app/context.ts';
 import { go } from '../../app/hooks.ts';
 import { hasPath } from '../../domain/progress.ts';
+import { weekLeads } from '../../domain/week.ts';
 import type { Goal, ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../../ui/Dialog/Dialog.tsx';
-import { EmptyGoals, GoalBanner } from '../../ui/Goals/GoalBanner.tsx';
+import { GoalBanner } from '../../ui/Goals/GoalBanner.tsx';
 import { GoalList } from '../../ui/Goals/Goals.tsx';
 import { TestDialog } from '../../ui/Goals/TestDialog.tsx';
 import { Header } from '../../ui/Header/Header.tsx';
@@ -19,11 +20,13 @@ import { PathMap } from '../../ui/PathMap/PathMap.tsx';
 import { StepPanel } from '../../ui/StepPanel/StepPanel.tsx';
 import { TodayCard } from '../../ui/TodayCard/TodayCard.tsx';
 import { WeekGoalDialog } from '../../ui/WeekGoal/WeekGoalDialog.tsx';
+import { WeekPath } from '../../ui/WeekStrip/WeekPath.tsx';
 import { WeekStrip } from '../../ui/WeekStrip/WeekStrip.tsx';
 import s from './Journey.module.css';
 import { useSelection, type JourneySelection } from './useSelection.ts';
 
-type Open = 'badges' | 'new' | 'edit' | 'homework' | 'lookback' | 'switch' | 'week' | null;
+type Open =
+  'badges' | 'new' | 'routine' | 'edit' | 'homework' | 'lookback' | 'switch' | 'week' | null;
 
 interface DialogProps {
   open: Open;
@@ -46,6 +49,7 @@ function Dialogs({ open, goal, subjectId, onClose, onSaved }: DialogProps) {
         ) : (
           <TestDialog subjectId={subjectId} onClose={onSaved} />
         ))}
+      {open === 'routine' && <GoalEditor goal={null} subjectId={null} weekly onClose={onSaved} />}
       {open === 'edit' && goal && (
         <GoalEditor goal={goal} subjectId={subjectId} onClose={onSaved} />
       )}
@@ -56,18 +60,20 @@ function Dialogs({ open, goal, subjectId, onClose, onSaved }: DialogProps) {
 
 function PathView({
   selection: { goal, pathGoal, pathAccess, step, select },
+  week,
   revealRef,
   onPick,
   onOpen,
 }: {
   selection: JourneySelection;
+  /** The week stands where the path would be. */
+  week: boolean;
   /** Set when a path was picked on the other page, so that it comes into view. */
   revealRef: RefObject<boolean>;
   onPick: (goalId: ID, stepId: ID) => void;
   onOpen: (dialog: Open) => void;
 }) {
   const { progress, stage, ctx, subject } = useApp();
-  if (!goal) return <EmptyGoals onAdd={() => onOpen('new')} />;
   // The dialogs work on the picked goal.
   const heading = (of: Goal) => {
     const open = (dialog: Open) => {
@@ -77,8 +83,14 @@ function PathView({
     return <GoalBanner goal={of} onEdit={() => open('edit')} onLookBack={() => open('lookback')} />;
   };
   // Homework has no path. Its heading says what was just picked or entered.
-  const homework = !hasPath(goal) && heading(goal);
-  if (!pathGoal) return homework;
+  const homework = goal && !hasPath(goal) && heading(goal);
+  if (week || !pathGoal)
+    return (
+      <>
+        {homework}
+        <WeekPath onWeekGoal={() => onOpen('week')} />
+      </>
+    );
   return (
     <>
       {homework}
@@ -97,7 +109,7 @@ function PathView({
           progress={progress}
           access={pathAccess}
           today={ctx.today}
-          selected={pathGoal.id === goal.id ? step : null}
+          selected={pathGoal.id === goal?.id ? step : null}
           rowH={stage.rowH}
           onSelect={(stepId) => onPick(pathGoal.id, stepId)}
         />
@@ -113,12 +125,14 @@ interface JourneyProps {
 }
 
 export function Journey({ page, hint, onHintDone }: JourneyProps) {
-  const { parent } = useApp();
+  const { parent, ctx } = useApp();
   const selection = useSelection(),
-    { goal, step, access, select } = selection;
+    { goals, goal, pathGoal, step, access, select } = selection;
   const [open, setOpen] = useState<Open>(null),
     [sheet, setSheet] = useState(false),
     [filter, setFilter] = useState<ID | null>(null),
+    // A path picked on the other page shows even while the week leads.
+    [chosen, setChosen] = useState<ID | null>(null),
     revealRef = useRef(false);
 
   const show = (goalId: ID, stepId: ID | null = null) => {
@@ -135,6 +149,7 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
     // Homework has no path, so its tasks open at once.
     if (!hasPath(picked)) return show(picked.id);
     select({ goalId: picked.id, stepId: null });
+    setChosen(picked.id);
     revealRef.current = true;
     go('/');
   };
@@ -147,6 +162,7 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
     close();
     if (id) select({ goalId: id, stepId: null });
   };
+  const week = pathGoal?.id !== chosen && weekLeads(goals, ctx.today);
   const panel =
     goal && step ? <StepPanel key={step} goal={goal} stepId={step} access={access} /> : null;
 
@@ -154,7 +170,10 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
     <>
       <Header
         page={page}
-        onToday={() => select({ goalId: null, stepId: null })}
+        onToday={() => {
+          select({ goalId: null, stepId: null });
+          setChosen(null);
+        }}
         onHomework={() => setOpen('homework')}
         onBadges={() => setOpen('badges')}
         onSwitch={() => setOpen('switch')}
@@ -165,17 +184,23 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
         {page === 'today' ? (
           <>
             <div className={s.columns}>
-              <TodayCard onShow={show} onHomework={() => setOpen('homework')} />
+              <TodayCard
+                onShow={show}
+                onHomework={() => setOpen('homework')}
+                onTest={() => setOpen('new')}
+                onRoutine={() => setOpen('routine')}
+              />
               <div className={s.way}>
                 <PathView
                   selection={selection}
+                  week={week}
                   revealRef={revealRef}
                   onPick={pickStep}
                   onOpen={setOpen}
                 />
               </div>
             </div>
-            <WeekStrip onWeekGoal={() => setOpen('week')} />
+            {!week && <WeekStrip onWeekGoal={() => setOpen('week')} />}
             {parent && <InstallCard />}
           </>
         ) : (
