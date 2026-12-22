@@ -42,9 +42,9 @@ const headers = (): Plugin => ({
     this.emitFile({ type: 'asset', fileName: '_headers', source: HEADERS });
   },
 });
-/** Without an owner this is the test version, which search engines should not list. */
-const testVersion = (): Plugin => ({
-  name: 'lernpfad-test-version',
+/** Search engines should not list a site without an owner, such as staging. */
+const noindex = (): Plugin => ({
+  name: 'lernpfad-noindex',
   transformIndexHtml: () =>
     siteConfig.owner
       ? []
@@ -77,7 +77,7 @@ export default defineConfig({
     csp(),
     title(),
     headers(),
-    testVersion(),
+    noindex(),
     legalWarning(),
     VitePWA({
       registerType: 'prompt',

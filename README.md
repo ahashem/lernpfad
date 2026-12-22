@@ -23,13 +23,18 @@ The browser tests need `npx playwright install chromium webkit` once. To use a C
 
 ## Publishing
 
-GitHub Pages holds the test version, at `https://ahashem.github.io/lernpfad/`. Production comes later on Cloudflare with an own domain.
+| | Staging | Production, later |
+|---|---|---|
+| Host | GitHub Pages | Cloudflare |
+| Address | `https://ahashem.github.io/lernpfad/` | own domain |
 
-### Test version on GitHub Pages
+Both run the same app with the same pages.
 
-Every merge into `main` publishes it. For that, the source under Settings > Pages must be "GitHub Actions". "Deploy from a branch" publishes the source files instead of the app.
+### Staging on GitHub Pages
 
-It is open to everyone who has the address. The build has no `LERNPFAD_OWNER`, so the footer says that it is a test version, imprint and privacy page are still empty, and search engines are asked not to list it. Do not give the address to other families.
+Every merge into `main` publishes it once the checks have passed. For that, the source under Settings > Pages must be "GitHub Actions". "Deploy from a branch" publishes the source files instead of the app.
+
+Only the settings differ from production: staging has no `LERNPFAD_OWNER`. So the imprint and the privacy page say that the details are missing, and a `noindex` tag asks search engines not to list the site. It is still open to everyone who has the address, so do not give it to other families.
 
 **What GitHub cannot do:** it ignores `dist/_headers`. The page itself still sets the content security policy and the referrer rule. Lost are `frame-ancestors` (other sites can show the app in a frame), `nosniff`, our own `Strict-Transport-Security` and the long caching.
 
@@ -57,7 +62,7 @@ Once connected, Cloudflare builds and publishes every merge into `main` as stati
 
 **Going live** is a pull request of its own:
 
-1. Change the privacy page (`src/i18n/de/legal.ts`) from GitHub to Cloudflare (the git history has the earlier text), and let the build fail instead of warn while the name is missing.
+1. Check that the privacy page (`src/i18n/de/legal.ts`) still matches what the app and Cloudflare do, and let the build fail instead of warn while the name is missing.
 2. Add the final address to `wrangler.jsonc`: `"routes": [{ "pattern": "example.org", "custom_domain": true }]`.
 3. After the merge, check that the live site sends no `NEL`, `Report-To` or `Set-Cookie` header and asks no other server, before anyone gets the address.
 

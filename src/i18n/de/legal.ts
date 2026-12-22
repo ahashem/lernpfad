@@ -30,7 +30,7 @@ const privacy = (who: Owner): LegalSection[] => [
       [
         'Was du hier einträgst, bleibt auf deinem Gerät. Ich kann es nicht sehen.',
         'Nimm einen Spitznamen, nicht deinen ganzen Namen.',
-        'Damit die Seite zu dir kommt, braucht eine Firma kurz die Internet-Adresse deines Geräts. Die Firma heißt GitHub.',
+        'Damit die Seite zu dir kommt, braucht eine Firma kurz die Internet-Adresse deines Geräts. Die Firma heißt Cloudflare.',
         'In einer Sicherung steht alles, was du eingetragen hast. Gib die Datei nur Menschen, denen du vertraust.',
         'Du hast eine Frage? Frag deine Eltern.',
       ],
@@ -55,7 +55,6 @@ const privacy = (who: Owner): LegalSection[] => [
       ],
       'Ich habe keinen Zugriff auf diese Daten. Die Speicherung ist unbedingt erforderlich, damit die App das tun kann, wofür ihr sie öffnet (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies setzt die App nicht.',
       'Die Daten bleiben gespeichert, bis ihr sie löscht oder der Browser sie entfernt. Ein einzelnes Profil löscht ihr in den Einstellungen der App. Alles zusammen löscht ihr in den Einstellungen des Browsers unter den Website-Daten.',
-      'Die Daten gehören zu genau dieser Webadresse. Die Adresse ist vorläufig. Zieht die App um, kommen die Daten nicht von selbst mit. Ihr nehmt sie mit einer Sicherung mit.',
     ],
   },
   {
@@ -75,12 +74,12 @@ const privacy = (who: Owner): LegalSection[] => [
   {
     title: 'Was beim Laden der Website passiert',
     blocks: [
-      'Die Website liegt bei GitHub Pages, einem Dienst von GitHub. In Europa ist das die GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande. Beim Aufruf, und später bei der Suche nach einer neuen Version, verarbeitet GitHub technische Daten. Dazu gehören die IP-Adresse, der Zeitpunkt, die abgerufene Datei und Angaben zu Browser und Betriebssystem.',
-      'GitHub speichert die IP-Adresse nach eigenen Angaben aus Sicherheitsgründen, auch wenn ihr dort kein Konto habt. Eine feste Frist nennt GitHub nicht.',
+      'Die Website liegt bei Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA. Beim Aufruf, und später bei der Suche nach einer neuen Version, verarbeitet Cloudflare technische Daten. Dazu gehören die IP-Adresse, der Zeitpunkt, die abgerufene Datei und Angaben zu Browser und Betriebssystem.',
       'Ohne diese Daten kann die Website nicht ausgeliefert und nicht vor Angriffen geschützt werden. Darin liegt mein berechtigtes Interesse (Art. 6 Abs. 1 Buchstabe f DSGVO).',
-      'GitHub nennt sich in seiner Datenschutzerklärung selbst als Verantwortlichen für die Daten, die bei der Nutzung seiner Dienste anfallen. Sie steht unter docs.github.com/site-policy/privacy-policies/github-general-privacy-statement.',
-      'GitHub kann die Daten auch in den USA verarbeiten. Dafür nutzt GitHub nach eigenen Angaben die Standardvertragsklauseln der EU und nimmt am EU-US-Datenschutzrahmen teil, für den ein Angemessenheitsbeschluss der EU-Kommission gilt.',
-      'GitHub zeigt mir weder die IP-Adressen noch Zahlen zu den Aufrufen dieser App.',
+      'Cloudflare verarbeitet die Daten in meinem Auftrag. Der Vertrag steht unter www.cloudflare.com/cloudflare-customer-dpa, die Datenschutzerklärung von Cloudflare unter www.cloudflare.com/privacypolicy.',
+      'Cloudflare kann die Daten auch in den USA verarbeiten. Das Unternehmen ist nach eigenen Angaben nach dem EU-US-Datenschutzrahmen zertifiziert, für den ein Angemessenheitsbeschluss der EU-Kommission gilt. Fällt die Zertifizierung weg, gelten laut Vertrag die Standardvertragsklauseln der EU.',
+      'Cloudflare speichert Protokolldaten nach eigenen Angaben für begrenzte Zeit und nennt keine feste Frist.',
+      'Im Verwaltungsbereich von Cloudflare kann ich Zahlen zu den Aufrufen und Angaben zu abgewehrten Angriffen sehen. Darunter können IP-Adressen sein.',
     ],
   },
   ...(who.email

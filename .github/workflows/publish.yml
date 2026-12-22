@@ -1,13 +1,16 @@
-name: Publish the test version
+name: Publish staging
 on:
-  push:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
     branches: [main]
-  workflow_dispatch:
 permissions:
   contents: read
 concurrency: pages
 jobs:
   build:
+    # Only the newest commit of main, and only after its checks passed.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha == github.sha
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

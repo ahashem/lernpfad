@@ -179,8 +179,7 @@ export const parent = {
     evictable: 'Kann vom Browser gelöscht werden',
     memory: 'Fortschritt wird gerade nicht gespeichert.',
     askPersist: 'Dauerhaft speichern',
-    storageNote:
-      'Die Daten gehören zu genau dieser Webadresse und diesem Browser. Die Adresse ist vorläufig: Zieht die App um, nehmt ihr die Daten mit einer Sicherung mit.',
+    storageNote: 'Die Daten gehören zu genau dieser Webadresse und diesem Browser.',
     backup: 'Sicherung speichern',
     restore: 'Sicherung laden',
     lastBackup: (d: string) => `Letzte Sicherung: ${d}`,
@@ -246,7 +245,8 @@ export const parent = {
   legal: {
     imprint: 'Impressum',
     privacy: 'Datenschutz',
-    missing: 'Das ist eine Testversion. Dieser Text kommt mit der Veröffentlichung.',
+    missing:
+      'Hier fehlen noch die Angaben der Betreiberin oder des Betreibers. Wie sie eingetragen werden, steht in der README.',
     back: 'Zurück',
   },
 } as const;
