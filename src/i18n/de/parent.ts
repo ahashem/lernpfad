@@ -187,7 +187,6 @@ export const parent = {
     filesText: 'Eine Pfad-Datei enthält eine Checkliste ohne Daten deines Kindes.',
     filesTextNeutral: 'Eine Pfad-Datei enthält eine Checkliste ohne deinen Fortschritt.',
     importPath: 'Pfad-Datei laden',
-    importOld: 'Daten der alten Seite laden',
     year: 'Neues Schuljahr',
     yearText: 'Alte Ziele werden abgelegt. XP, Abzeichen und Pokale bleiben.',
     yearStart: 'Neues Schuljahr vorbereiten',
@@ -226,21 +225,6 @@ export const parent = {
       `${count(s, 'Schritt', 'Schritte')}, ${count(t, 'Aufgabe', 'Aufgaben')}`,
     confirm: 'Als neues Ziel anlegen',
     done: 'Das Ziel ist angelegt.',
-  },
-  importOld: {
-    title: 'Daten der alten Seite',
-    summary: (g: number, ticks: number, ratings: number, days: number) =>
-      `${count(g, 'Ziel', 'Ziele')}, ${count(ticks, 'Häkchen', 'Häkchen')}, ${count(ratings, 'Einschätzung', 'Einschätzungen')}, ${count(days, 'Lerntag', 'Lerntage')}`,
-    orphans: (c: number) =>
-      `${count(c, 'Häkchen passt', 'Häkchen passen')} zu keiner heutigen Aufgabe. ${c === 1 ? 'Es zählt' : 'Sie zählen'} weiter für die XP.`,
-    xp: (x: number) => `${x} XP bleiben erhalten.`,
-    confirm: 'Übernehmen',
-    done: 'Die alten Daten sind übernommen.',
-    oldTask: 'Frühere Aufgabe',
-    oldStep: 'Früherer Schritt',
-    oldGoal: 'Früheres Ziel',
-    into: (x: string) => `Die Daten kommen zum Profil ${x} dazu.`,
-    twice: 'Diese Daten wurden schon übernommen.',
   },
   fileError: {
     json: 'Diese Datei ist keine gültige JSON-Datei.',
