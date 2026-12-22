@@ -59,6 +59,12 @@ export async function open(page: Page, profiles: ProfileData[]): Promise<void> {
   await expect(page.getByRole('region', { name: 'Aufgaben für heute' })).toBeVisible();
 }
 
+/** On a phone the step panel is a sheet that opens with a tap on the step. */
+export async function openFirstStep(page: Page): Promise<void> {
+  const stop = page.getByRole('button', { name: /^1\. Schritt 1/ });
+  if ((page.viewportSize()?.width ?? 0) < 1000) await stop.click();
+}
+
 /** Grades with an edit gate open the parent mode by holding the button. */
 export async function openSettings(page: Page): Promise<void> {
   const gate = page.getByRole('button', { name: /^Eltern/ });

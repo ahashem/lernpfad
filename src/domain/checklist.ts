@@ -1,3 +1,4 @@
+import { readPaste, type Row } from './pasteText.ts';
 import type { Book, ID, Section, Step, StepKind, Task } from './types.ts';
 
 const clean = (s: string) =>
@@ -35,41 +36,77 @@ export function sectionsToText(sections: readonly Section[]): string {
               .map(joined)
               .join('; ');
           const cells = [title, tasks === title ? '' : tasks, x.example ? clean(x.example) : ''];
-          while (cells.length > 1 && !cells[cells.length - 1]) cells.pop();
-          return cells.join(' | ');
+          // The bar that stays marks the line as exact, so a saved title is never read as pasted text.
+          while (cells.length > 2 && !cells[cells.length - 1]) cells.pop();
+          return cells.join(' | ').trim();
         });
       return [`# ${clean(s.title)}`, ...steps].join('\n');
     })
     .join('\n\n');
 }
 
-export function parseChecklist(text: string, books: readonly Book[], newId: () => ID): Section[] {
-  const out: Section[] = [];
-  for (const line of text.split(/\r?\n/)) {
-    const l = line.trim();
-    if (!l) continue;
-    if (/^#(\s|$)/.test(l)) {
-      out.push({ id: newId(), title: l.slice(1).trim(), steps: [] });
-      continue;
-    }
-    if (out.length === 0) out.push({ id: newId(), title: '', steps: [] });
-    const [title = '', tasks = '', ...example] = l.split('|').map((c) => c.trim());
-    if (!title) continue;
+const toTasks = (cell: string, books: readonly Book[], newId: () => ID): Task[] =>
+  cell
+    .split(';')
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .map((t) => toTask(t, books, newId()));
+
+export interface Parsed {
+  sections: Section[];
+  /** Lines that did not become a step, for the person to check. */
+  asides: Row[];
+}
+
+/** Reads the app's own format as well as any text a family already has. Nothing is left out unseen. */
+export function parseChecklist(text: string, books: readonly Book[], newId: () => ID): Parsed {
+  const sections: Section[] = [],
+    asides: Row[] = [],
+    headings = new Map<Section, Row>();
+  /** The topic without page numbers that those in the next line belong to. */
+  let above: { step: Step; line: number } | null = null;
+  const addSection = (title: string) => {
+    const section: Section = { id: newId(), title, steps: [] };
+    sections.push(section);
+    return section;
+  };
+  const addStep = (title: string, tasks = '', example = '') => {
     const step: Step = {
       id: newId(),
       title,
       kind: 'learn',
-      tasks: tasks
-        .split(';')
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .map((t) => toTask(t, books, newId())),
+      ...(example ? { example } : {}),
+      tasks: toTasks(tasks, books, newId),
     };
-    const ex = example.filter(Boolean).join(' | ');
-    if (ex) step.example = ex;
-    out[out.length - 1]!.steps.push(withTask(step, newId));
+    (sections.at(-1) ?? addSection('')).steps.push(step);
+    return step;
+  };
+  for (const row of readPaste(text)) {
+    if (row.kind === 'pages' && above?.line === row.line - 1) {
+      above.step.tasks.push(...toTasks(row.text, books, newId));
+      above.line = row.line;
+      continue;
+    }
+    above = null;
+    if (row.kind === 'aside') asides.push(row);
+    else if (row.kind === 'section') headings.set(addSection(row.text), row);
+    else if (row.kind === 'topic') {
+      const step = addStep(row.text, row.pages);
+      if (!row.pages) above = { step, line: row.line };
+    } else if (row.kind === 'pages') addStep(row.text);
+    else if (row.text.startsWith('#')) addSection(row.text.slice(1).trim());
+    else {
+      const [title = '', tasks, ...example] = row.text.split('|').map((c) => c.trim());
+      if (title) addStep(title, tasks, example.filter(Boolean).join(' | '));
+    }
   }
-  return out.filter((s) => s.steps.length > 0);
+  for (const [section, row] of headings) if (!section.steps.length) asides.push(row);
+  return {
+    sections: sections
+      .filter((s) => s.steps.length > 0)
+      .map((s) => ({ ...s, steps: s.steps.map((x) => withTask(x, newId)) })),
+    asides: asides.sort((a, b) => a.line - b.line),
+  };
 }
 
 /** Pairs new with old entries: same wording first, then same position, then a single leftover on each side. */
