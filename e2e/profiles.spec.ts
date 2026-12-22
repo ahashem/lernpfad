@@ -116,6 +116,8 @@ test('a pasted chat message replaces the template and gives tasks for today', as
   await open(page, [fresh]);
   const today = page.getByRole('region', { name: 'Aufgaben für heute' });
   await today.getByRole('button', { name: /^Geschafft/ }).click();
+  // Wait for the tick to be saved and drawn, so that the next click does not race the redraw.
+  await expect(today.getByRole('region', { name: 'Wie sicher bist du jetzt?' })).toBeVisible();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('button', { name: 'Text einfügen' }).click();
   await page
