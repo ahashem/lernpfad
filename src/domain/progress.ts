@@ -150,10 +150,16 @@ export function nextPathGoal(goals: readonly Goal[], today: Day): Goal | null {
   return sorted[0] ?? null;
 }
 
-/** Goals the child is asked to work on: those of a subject that was put away rest, but their records still count. */
+/** Goals the child is asked to work on: those of an earlier school year or a subject that was put away rest, but their records still count. */
 export function activeGoals(d: Pick<ProfileData, 'goals' | 'subjects'>): Goal[] {
   const archived = new Set(d.subjects.filter((s) => s.archived).map((s) => s.id));
-  return d.goals.filter((g) => !archived.has(g.subjectId));
+  return d.goals.filter((g) => !g.shelvedIn && !archived.has(g.subjectId));
+}
+
+/** Those, and everything of earlier school years, which can still be opened. */
+export function openableGoals(d: Pick<ProfileData, 'goals' | 'subjects'>): Goal[] {
+  const active = new Set(activeGoals(d));
+  return d.goals.filter((g) => g.shelvedIn !== undefined || active.has(g));
 }
 
 /** Faces make sense where a child learns something, not for homework or a daily routine. */

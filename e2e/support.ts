@@ -22,6 +22,7 @@ export function child(grade: number, steps = 7, subjects = 3): ProfileData {
     ...base,
     profile: {
       ...base.profile,
+      createdAt: NOW.getTime(), // set up in the running school year
       grade,
       stage,
       skin,

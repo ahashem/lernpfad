@@ -164,10 +164,10 @@ test('version 1 data survives the upgrade, a new school year and its undo', asyn
   expect(await goalsIn(page)).toEqual({ version: 20, goals });
 
   await openSettings(page);
-  await page.getByRole('button', { name: 'Neues Schuljahr vorbereiten' }).click();
-  await expect(page.getByText('1 offenes Ziel wird abgelegt')).toBeVisible();
+  await page.getByRole('button', { name: /vorbereiten$/ }).click();
+  await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(1);
   await page.getByRole('button', { name: 'Schuljahr starten' }).click();
-  await expect.poll(() => goalsIn(page)).toMatchObject({ goals: [{ shelvedIn: '1969-70' }] });
+  await expect.poll(() => goalsIn(page)).toMatchObject({ goals: [{ shelvedIn: '2026-27' }] });
   await page.getByRole('button', { name: 'Start des Schuljahres rückgängig machen' }).click();
   await expect.poll(() => goalsIn(page)).toEqual({ version: 20, goals });
 });
