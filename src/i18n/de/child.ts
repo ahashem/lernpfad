@@ -256,7 +256,7 @@ export const child = {
     'Legende',
   ],
   header: {
-    rankXp: (rank: string, xp: number) => `${rank} · ${xp} XP`,
+    rankXp: (rank: string, xp: number) => `${rank} · ${xp}\u00a0XP`,
     level: (l: number) => `Level ${l}`,
     levelWord: 'Level',
     badgesDone: 'Abzeichen geschafft',

@@ -8,7 +8,7 @@ test('saving, deleting and loading a backup brings everything back', async ({ pa
   const plan = page.getByRole('region', { name: 'Aufgaben für heute' }).getByRole('checkbox');
   await page.getByRole('button', { name: /^Geschafft/ }).click();
   await expect(plan.first()).toBeChecked();
-  const xp = page.getByText(/· \d+ XP$/);
+  const xp = page.getByText(/· \d+\sXP$/);
   const before = await xp.innerText();
   await openSettings(page);
   const text = await download(page, 'Sicherung speichern');
