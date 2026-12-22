@@ -14,6 +14,7 @@ import { cupIndex, safeStepsBySubject } from '../../domain/badges.ts';
 import { levelInfo, XP_PER_LEVEL, xpOf } from '../../domain/xp.ts';
 import { t } from '../../i18n/index.ts';
 import { WordArt } from '../WordArt/WordArt.tsx';
+import { needsInstall } from '../Install/InstallCard.tsx';
 import s from './Header.module.css';
 
 const HOLD_MS = 1500;
@@ -175,7 +176,7 @@ export function Header({
 }) {
   const { data, stage, ctx, canEdit, neutral } = useApp();
   const { profile } = data;
-  const due = backupDue(data, ctx.today);
+  const due = backupDue(data, ctx.today, needsInstall());
   return (
     <>
       <header className={s.header} data-on-header>

@@ -16,6 +16,7 @@ import { GoalList } from '../../ui/Goals/Goals.tsx';
 import { TestDialog } from '../../ui/Goals/TestDialog.tsx';
 import { Header } from '../../ui/Header/Header.tsx';
 import { InstallCard } from '../../ui/Install/InstallCard.tsx';
+import { InstallReminder } from '../../ui/Install/InstallReminder.tsx';
 import { PathMap } from '../../ui/PathMap/PathMap.tsx';
 import { NewYearButton } from '../../ui/SchoolYear/NewYearButton.tsx';
 import { StepPanel } from '../../ui/StepPanel/StepPanel.tsx';
@@ -186,12 +187,15 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
           <>
             <NewYearButton />
             <div className={s.columns}>
-              <TodayCard
-                onShow={show}
-                onHomework={() => setOpen('homework')}
-                onTest={() => setOpen('new')}
-                onRoutine={() => setOpen('routine')}
-              />
+              <div className={s.today}>
+                {!parent && <InstallReminder />}
+                <TodayCard
+                  onShow={show}
+                  onHomework={() => setOpen('homework')}
+                  onTest={() => setOpen('new')}
+                  onRoutine={() => setOpen('routine')}
+                />
+              </div>
               <div className={s.way}>
                 <PathView
                   selection={selection}

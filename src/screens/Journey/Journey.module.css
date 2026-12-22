@@ -14,8 +14,11 @@
   align-items: flex-start;
   gap: var(--sp-3);
 }
-.columns > :first-child {
+.today {
   flex: 999 1 560px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
   min-inline-size: 0;
 }
 .way {

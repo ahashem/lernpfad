@@ -35,8 +35,9 @@ export function useToday(): Day {
   return day;
 }
 
-/* localStorage holds only these two. The app works without them. */
-export function remember(key: 'lp.activeProfile' | 'lp.skin', value: string | null): void {
+/* localStorage holds only these. The app works without them. */
+type Key = 'lp.activeProfile' | 'lp.skin' | 'lp.installClosed';
+export function remember(key: Key, value: string | null): void {
   try {
     if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, value);
@@ -44,7 +45,7 @@ export function remember(key: 'lp.activeProfile' | 'lp.skin', value: string | nu
     /* blocked */
   }
 }
-export function recall(key: 'lp.activeProfile' | 'lp.skin'): string | null {
+export function recall(key: Key): string | null {
   try {
     return localStorage.getItem(key);
   } catch {
