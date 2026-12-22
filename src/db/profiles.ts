@@ -16,6 +16,7 @@ import { t } from '../i18n/index.ts';
 import { defaultTitle, makeGoal } from './goals.ts';
 import { write } from './index.ts';
 import { newId } from './newId.ts';
+import { checkGoal } from './schema.ts';
 import { insertProfile, removeProfile } from './store.ts';
 import { makeSubject } from './subjects.ts';
 
@@ -62,6 +63,7 @@ export async function createProfile(input: NewProfile): Promise<ID> {
           ),
         ]
       : [];
+  goals.forEach(checkGoal);
   await write((tx) =>
     insertProfile(tx, {
       profile,

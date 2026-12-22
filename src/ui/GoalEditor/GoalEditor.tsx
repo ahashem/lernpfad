@@ -4,7 +4,7 @@ import { attempt } from '../../app/feedback.ts';
 import { templateSections } from '../../config/templates.ts';
 import { defaultTitle, makeGoal, saveGoal } from '../../db/goals.ts';
 import { newId } from '../../db/newId.ts';
-import { goalSchema, withinLimits } from '../../db/schema.ts';
+import { goalIssue } from '../../db/schema.ts';
 import { finishDraft } from '../../domain/goalDraft.ts';
 import type { Goal, ID, Section } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -66,8 +66,9 @@ export function GoalEditor({
       touched,
       newId,
     });
-    if (!withinLimits(next.sections) || !goalSchema.safeParse(next).success) {
-      setError(t.editor.tooBig);
+    const issue = goalIssue(next);
+    if (issue) {
+      setError(t.goalError[issue]);
       return;
     }
     if (await attempt(saveGoal(next))) onClose(next.id);

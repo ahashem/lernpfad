@@ -20,6 +20,9 @@ export const fromDay = (day: Day): Date => {
 export const isDay = (s: unknown): s is Day =>
   typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && toDay(fromDay(s)) === s;
 
+/** For days that people type: "27" in a date field arrives as the year 0027. */
+export const isTypedDay = (s: unknown): s is Day => isDay(s) && s.startsWith('20');
+
 export const addDays = (day: Day, n: number): Day => {
   const [y, m, d] = parts(day);
   return toDay(new Date(y, m - 1, d + n, 12));

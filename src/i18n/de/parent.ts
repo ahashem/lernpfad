@@ -53,7 +53,6 @@ export const parent = {
     delete: 'Ziel löschen',
     deleteAsk:
       'Dieses Ziel mit allen Häkchen und Einschätzungen löschen? Das lässt sich nicht rückgängig machen.',
-    tooBig: 'Die Checkliste ist zu lang.',
     discard: 'Änderungen verwerfen?',
     discardAsk: 'Die Änderungen an diesem Ziel sind noch nicht gespeichert.',
     discardYes: 'Verwerfen',
