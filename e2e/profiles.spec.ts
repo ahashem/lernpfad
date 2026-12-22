@@ -3,7 +3,7 @@ import { APP, child, open } from './support.ts';
 
 test('a new child is set up in four steps, grade 1 with a habit first', async ({ page }) => {
   await page.goto(APP);
-  await page.getByRole('button', { name: 'Neues Kind' }).click();
+  await page.getByRole('button', { name: 'Jetzt starten' }).click();
   await page.getByLabel(/^Spitzname/).fill('Maus');
   await page.getByLabel('Klasse').selectOption('1');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Weiter' }).click();
@@ -11,6 +11,16 @@ test('a new child is set up in four steps, grade 1 with a habit first', async ({
   await page.getByRole('button', { name: 'Los geht es' }).click();
   await expect(page.getByRole('note')).toContainText('Zum Öffnen kurz gedrückt halten.');
   await expect(page.getByRole('heading', { name: 'Routine Deutsch' })).toBeVisible();
+});
+
+test('only a family without data sees the introduction', async ({ page }) => {
+  await page.goto(APP);
+  const intro = page.getByRole('heading', { name: 'Mit kleinen Schritten zum nächsten Test' });
+  await expect(intro).toBeVisible();
+  await open(page, [child(6)]);
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Aufgaben für heute' })).toBeVisible();
+  await expect(intro).toHaveCount(0);
 });
 
 test('two children never share data', async ({ page }) => {
@@ -63,11 +73,36 @@ test('renaming a step by hand or by pasting keeps its progress', async ({ page }
   await expect(
     page.getByText('7 Schritte behalten ihren Fortschritt, 0 neu, 0 entfallen'),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Übernehmen' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(
     page.getByRole('button', { name: /^1\. Noch ein Name.*1 von 2 erledigt/ }),
   ).toBeVisible();
+});
+
+test('a pasted chat message replaces the template and gives tasks for today', async ({ page }) => {
+  const fresh = child(9);
+  fresh.goals[0]!.placeholder = true;
+  await open(page, [fresh]);
+  const today = page.getByRole('region', { name: 'Aufgaben für heute' });
+  await today.getByRole('checkbox').first().click();
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await page.getByRole('button', { name: 'Text einfügen' }).click();
+  await page
+    .getByLabel('Checkliste als Text')
+    .fill('Hallo zusammen,\nThemen: Brüche kürzen S. 48, Winkel messen\nTaschenrechner mitbringen');
+  await expect(page.getByRole('region', { name: 'Nicht als Schritt erkannt' })).toContainText(
+    'Hallo zusammen,',
+  );
+  await page
+    .getByRole('button', { name: 'Als Schritt übernehmen: Taschenrechner mitbringen' })
+    .click();
+  await page.getByRole('button', { name: 'Liste', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Schritt', exact: true })).toHaveCount(3);
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(
+    page.getByRole('button', { name: /^1\. Brüche kürzen.*0 von 1 erledigt/ }),
+  ).toBeVisible();
+  await expect(today).toContainText('S. 48');
 });
 
 test('a day without tasks is a free day, and homework is added without parent mode', async ({

@@ -19,16 +19,35 @@ npm run size       # checks dist/ against the 200 KB budget
 npm run e2e        # browser tests against dist/, so build first
 ```
 
-The browser tests need `npx playwright install chromium webkit` once. To use a Chromium that is already installed, set `CHROMIUM_PATH` and add `-- --project=chromium`.
+The browser tests need `npx playwright install chromium webkit` once. To use a Chromium that is already installed, set `CHROMIUM_PATH` and add `-- --project=chromium`. GitHub runs them for every pull request, in Chromium and in WebKit, the engine of Safari.
 
 ## Publishing
 
-1. **Choose the final web address first.** Browser data belongs to the exact address, so moving later leaves every child with an empty app. Do not use `name.github.io/project`: all projects of that account would share one storage area. A domain or subdomain of its own is right.
-2. Fill in `site.config.ts` (imprint and privacy page). The build warns while they are empty. What has to be there is for the owner to decide.
-3. Run `npm run build` and upload `dist/` to any static host with HTTPS. Without HTTPS the app does not work offline.
-4. Paths are relative, so any folder works. If the host needs an absolute path, build with `LERNPFAD_BASE=/some/path/`.
-5. The content security policy is in the page as a meta tag. If the host allows headers, send the same policy (`CSP` in `vite.config.ts`) as a header and add `frame-ancestors 'none'`, which only works there.
-6. Let `index.html` and `sw.js` be revalidated on each visit (`Cache-Control: no-cache`). Files in `assets/` have a hash in their name and can be cached for good.
+Cloudflare builds and publishes every merge into `main` as static files. GitHub needs no secrets for that. `wrangler.jsonc` holds the settings of the site, `vite.config.ts` the response headers.
+
+**The site has no address yet, on purpose.** The test addresses that Cloudflare offers are switched off, because browser data belongs to the exact address: a child who starts on a test address begins again with an empty app on the final one. To try the site with its real headers, run `npm run build && npm run serve` and open http://localhost:4173.
+
+**Setting up Cloudflare once**
+
+1. Under Workers & Pages, import this repository with the name `lernpfad`, the build command `npm run build` and the deploy command `npx wrangler deploy`. Switch off builds for other branches, because each would get a public address.
+2. Add the build variables `LERNPFAD_OWNER` (name and postal address in one line) and `LERNPFAD_EMAIL`. They fill the imprint and the privacy page; both stay empty without a name. The email is optional, and its section on the privacy page appears only with it. This repository is public, so they must never be committed. A change shows up with the next build.
+3. Add the domain to the same account and set it up so that the site keeps its promises:
+
+   | Setting | Value | Why |
+   |---|---|---|
+   | Web Analytics | off | no tracking |
+   | Network Error Logging | off | browsers would report to another address |
+   | Bot Fight Mode | off | it sets a cookie |
+   | Always Use HTTPS | on | `http://` is another address with its own data, and cannot work offline |
+   | Browser Cache TTL | Respect Existing Headers | the default of 4 hours delays updates |
+
+**Going live** is a pull request of its own:
+
+1. Check that the privacy page (`src/i18n/de/legal.ts`) still matches what the app and Cloudflare do, and let the build fail instead of warn while the name is missing.
+2. Add the final address to `wrangler.jsonc`: `"routes": [{ "pattern": "example.org", "custom_domain": true }]`.
+3. After the merge, check that the live site sends no `NEL`, `Report-To` or `Set-Cookie` header and asks no other server, before anyone gets the address.
+
+**Another host** works too: upload `dist/` to any static host with HTTPS. Paths are relative, so any folder works. If the host needs an absolute path, build with `LERNPFAD_BASE=/some/path/`. If it does not read `dist/_headers`, set the same headers there. Do not use `name.github.io/project`: all projects of that account would share one storage area.
 
 After an update, open pages show "Neue Version verfügbar" with a button. They never reload by themselves.
 
@@ -44,6 +63,7 @@ The repository contains no holiday dates yet, see [Decisions](#decisions). Witho
    ```
 
 3. Compare the printed list with the official page, then commit `public/calendars/`.
+4. Update the privacy page: the app may load only the files of the chosen state, which can show the host which state that is.
 
 ## Adding a subject
 
@@ -77,6 +97,7 @@ Choices made where the description left room.
 
 **Files**
 - A step without tasks counts as one task with the same wording, whether it is pasted, typed or imported. That way a plain list of topics is enough to get tasks for today.
+- Pasted text is only reshaped. A line with `|` or `#` is taken exactly as written; in any other line, bullets, numbering and rating symbols go and page numbers become the task. Greetings and announcements are listed next to the preview, and one tap turns them into a step.
 - When pasting a checklist, "Book: text" becomes a book only if the subject has that book.
 - There is no import from the page that came before this app. Every child starts fresh.
 - The custom scale is free text for the target grade.
