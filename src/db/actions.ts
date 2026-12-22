@@ -151,9 +151,22 @@ export const ensurePlan = (profileId: ID, today: Day, force = false): Promise<vo
     const d = await loadProfile(tx, profileId);
     if (!d) return;
     const plan = d.plans.find((p) => p.day === today);
-    if (plan && !force && resolvePlan(d, plan.items, today, buildProgress(d)).length > 0) return;
-    const items = buildPlan(d, today, loadOf(d, today));
+    const kept = resolvePlan(d, plan?.items ?? [], today, buildProgress(d));
+    if (!force && kept.length > 0) return;
+    const done = kept.filter((r) => r.done).map((r) => r.item);
+    const items = [...done, ...buildPlan(d, today, loadOf(d, today) - done.length)];
     if (items.length || force) await tx.put('plans', { profileId, day: today, items });
+  });
+
+/** Saves new homework and puts it into a plan that already stands, if it cannot wait for another day. */
+export const addHomework = (goal: Goal, today: Day): Promise<void> =>
+  write(async (tx) => {
+    await tx.add('goals', [goal]);
+    const d = (await loadProfile(tx, goal.profileId))!;
+    const plan = d.plans.find((p) => p.day === today);
+    if (!plan || loadOf(d, today) === 0) return;
+    const fresh = buildPlan({ ...d, goals: [goal] }, today, 0);
+    if (fresh.length) await tx.put('plans', { ...plan, items: [...plan.items, ...fresh] });
   });
 
 /** False if there is nothing to swap in. */

@@ -118,9 +118,19 @@ describe('today plan', () => {
   });
   it('puts homework due tomorrow first and lets later homework wait', () => {
     const work = (id: string, date: string) =>
-      goal(id, [section('H', steps(id, 1))], { type: 'homework', date });
+      goal(id, [section('H', [step(id, 1)])], { type: 'homework', date });
     const exam = goal('e', [section('E', steps('e', 1), { day: T })], { date: '2026-12-23' });
     const d = data({ goals: [exam, work('soon', '2026-12-23'), work('late', '2026-12-30')] });
     expect(candidates(d, T).map((c) => c.goalId)).toEqual(['soon', 'e']);
+    d.goals.push(work('second', '2026-12-23'));
+    expect(buildPlan(d, T, 1).map((i) => i.goalId)).toEqual(['soon', 'second']);
+  });
+  it('plans homework before days without tasks, not on the day it is due', () => {
+    const d = data({
+      goals: [goal('h', [section('H', [step('h', 1)])], { type: 'homework', date: '2026-12-28' })],
+    });
+    d.profile.tasksByWeekday = [3, 3, 3, 3, 3, 0, 0];
+    const planned = (day: string) => buildPlan(d, day, 3).length;
+    expect(['2026-12-24', '2026-12-25'].map(planned)).toEqual([0, 1]);
   });
 });
