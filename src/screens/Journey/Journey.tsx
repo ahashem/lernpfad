@@ -6,6 +6,7 @@ import { SwitcherDialog } from '../../ui/Switcher/SwitcherDialog.tsx';
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { useMedia } from '../../app/hooks.ts';
+import { hasPath } from '../../domain/progress.ts';
 import type { Goal, ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../../ui/Dialog/Dialog.tsx';
@@ -48,29 +49,42 @@ function Dialogs({ open, goal, subjectId, onClose, onSaved }: DialogProps) {
 }
 
 function GoalView({
-  selection: { goal, step, access },
+  selection: { goal, pathGoal, pathAccess, step, select },
   onPick,
   onOpen,
 }: {
   selection: JourneySelection;
-  onPick: (stepId: ID) => void;
+  onPick: (goalId: ID, stepId: ID) => void;
   onOpen: (dialog: Open) => void;
 }) {
   const { progress, stage, ctx, subject } = useApp();
   if (!goal) return <EmptyGoals onAdd={() => onOpen('new')} />;
+  const heading = (of: Goal) => {
+    // The dialogs work on the picked goal.
+    const open = (dialog: Open) => {
+      select({ goalId: of.id });
+      onOpen(dialog);
+    };
+    return <GoalBanner goal={of} onEdit={() => open('edit')} onLookBack={() => open('lookback')} />;
+  };
   return (
     <>
-      <GoalBanner goal={goal} onEdit={() => onOpen('edit')} onLookBack={() => onOpen('lookback')} />
-      <PathMap
-        goal={goal}
-        color={subject(goal.subjectId)?.color}
-        progress={progress}
-        access={access}
-        today={ctx.today}
-        selected={step}
-        rowH={stage.rowH}
-        onSelect={onPick}
-      />
+      {!hasPath(goal) && heading(goal)}
+      {pathGoal && (
+        <section className={s.path}>
+          {heading(pathGoal)}
+          <PathMap
+            goal={pathGoal}
+            color={subject(pathGoal.subjectId)?.color}
+            progress={progress}
+            access={pathAccess}
+            today={ctx.today}
+            selected={pathGoal.id === goal.id ? step : null}
+            rowH={stage.rowH}
+            onSelect={(stepId) => onPick(pathGoal.id, stepId)}
+          />
+        </section>
+      )}
     </>
   );
 }
@@ -88,9 +102,15 @@ export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () =>
     // Without a step the sheet shows the next one. The map is too far down to be noticed.
     if (narrow) setSheet(true);
   };
-  const pickStep = (stepId: ID) => {
-    select({ stepId });
+  const pickStep = (goalId: ID, stepId: ID) => {
+    select({ goalId, stepId });
     setSheet(true);
+  };
+  const pickGoal = (goalId: ID) => {
+    select({ goalId, stepId: null });
+    // Homework has no stop to tap, so its tasks open at once.
+    const picked = goals.find((g) => g.id === goalId);
+    if (picked && !hasPath(picked)) setSheet(true);
   };
   const close = () => setOpen(null);
   const saved = (id?: ID) => {
@@ -124,7 +144,7 @@ export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () =>
               <GoalChips
                 goals={goals}
                 selected={goal?.id ?? null}
-                onSelect={(goalId) => select({ goalId, stepId: null })}
+                onSelect={pickGoal}
                 onAdd={() => setOpen('new')}
               />
             )}

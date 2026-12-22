@@ -18,6 +18,13 @@
   flex-direction: column;
   gap: var(--sp-3);
 }
+.path {
+  overflow: hidden;
+  border-radius: var(--r-panel);
+}
+.path > div {
+  border-radius: 0;
+}
 .detail {
   position: sticky;
   inset-block-start: var(--sp-3);

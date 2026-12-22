@@ -39,7 +39,8 @@ interface StopProps {
 
 function StopIcon({ look, level, ticked, secret, index }: StopProps) {
   if (secret) return '?';
-  if (look !== 'open') return <IconLock size={26} aria-hidden />;
+  // A step that is 'notyet' may be opened, so it shows its number like any other.
+  if (look === 'locked') return <IconLock size={26} aria-hidden />;
   if (level) return <Face level={level} size="100%" />;
   return ticked ? <IconCheck size={30} stroke={3} aria-hidden /> : index;
 }
