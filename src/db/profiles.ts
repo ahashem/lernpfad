@@ -1,17 +1,7 @@
 import { STAGES } from '../config/stages.ts';
 import type { SubjectKey } from '../config/subjects.ts';
 import { stageValues } from '../domain/newProfile.ts';
-import { isOver } from '../domain/progress.ts';
-import type {
-  Day,
-  FreeDay,
-  Goal,
-  GoalType,
-  ID,
-  Profile,
-  ProfileData,
-  Subject,
-} from '../domain/types.ts';
+import type { Day, FreeDay, GoalType, ID, Profile, Subject } from '../domain/types.ts';
 import { t } from '../i18n/index.ts';
 import { defaultTitle, makeGoal } from './goals.ts';
 import { write } from './index.ts';
@@ -92,25 +82,3 @@ export const deleteProfile = (id: ID): Promise<void> => write((tx) => removeProf
 export const addFreeDays = (row: FreeDay): Promise<void> => write((tx) => tx.put('freeDays', row));
 export const removeFreeDays = (row: FreeDay): Promise<void> =>
   write((tx) => tx.del('freeDays', row));
-
-/* ---------- new school year ---------- */
-
-export const openGoals = (d: ProfileData, today: Day): Goal[] =>
-  d.goals.filter((g) => !isOver(g, today));
-
-/** Old goals are put away; XP, badges and cups stay because no record is touched. */
-export const startSchoolYear = (id: ID, grade: number, useStage: boolean): Promise<void> =>
-  write(async (tx) => {
-    const p = await tx.get('profiles', id);
-    if (!p) return;
-    const now = Date.now();
-    for (const g of await tx.where('goals', 'profileId', id))
-      if (g.doneAt === undefined) await tx.put('goals', { ...g, doneAt: now, updatedAt: now });
-    // The parent's own overrides and weekdays stay in both cases.
-    await tx.put('profiles', {
-      ...p,
-      ...(useStage ? stageValues(grade) : {}),
-      grade,
-      updatedAt: now,
-    });
-  });

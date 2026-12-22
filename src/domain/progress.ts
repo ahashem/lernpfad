@@ -121,8 +121,9 @@ export function safeSteps(p: Progress, g: Goal): Count {
   };
 }
 
-/** A goal is over when it was closed, or when its day has passed. Homework stays open until it is done. */
+/** A goal is over when it was put away with its school year or closed, or when its day has passed. Homework stays open until it is done. */
 export const isOver = (g: Goal, today: Day): boolean =>
+  g.shelvedIn !== undefined ||
   g.doneAt !== undefined ||
   (g.type !== 'routine' && g.type !== 'homework' && g.date !== null && g.date < today);
 

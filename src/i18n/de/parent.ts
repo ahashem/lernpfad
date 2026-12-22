@@ -193,6 +193,10 @@ export const parent = {
     yearGoals: (c: number) => `${count(c, 'offenes Ziel wird', 'offene Ziele werden')} abgelegt`,
     yearConfirm: 'Schuljahr starten',
     yearDone: 'Das neue Schuljahr ist eingerichtet.',
+    yearUndo: 'Start des Schuljahres rückgängig machen',
+    yearUndoText:
+      'Abgelegte Ziele und alte Einstellungen kommen zurück. Was seitdem dazukam, bleibt.',
+    yearUndone: 'Der Start ist rückgängig gemacht.',
     yearKeep: 'Einstellungen beibehalten',
     yearNone: 'Klasse 13 ist die letzte Klasse.',
     change: (what: string, a: string, b: string) => `${what}: ${a} → ${b}`,

@@ -106,6 +106,8 @@ export class LernpfadDb extends Dexie {
       earned: '[profileId+badgeId], profileId',
       plans: '[profileId+day], profileId',
     });
+    // Adds Profile.year and Goal.shelvedIn. Both are optional, so the records of version 1 stay as they are.
+    this.version(2).upgrade(() => {});
   }
 }
 

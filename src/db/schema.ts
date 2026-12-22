@@ -23,6 +23,7 @@ const id = z.string().min(1).max(100);
 const day = z.string().refine(isDay);
 const time = z.number().finite().nonnegative();
 const minutes = z.number().int().min(1).max(600);
+const schoolYear = z.string().regex(/^\d{4}-\d{2}$/);
 const three = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 const kind = z.enum(['learn', 'mock', 'review']);
 export const goalType = z.enum(['exam', 'vocab', 'test', 'homework', 'project', 'routine']);
@@ -71,19 +72,22 @@ export const withinLimits = (sections: Sized): boolean => {
 };
 const unique = (ids: string[]) => new Set(ids).size === ids.length;
 
-export const profileSchema = z.object({
-  id,
-  nickname: z.string().min(1).max(40),
-  emoji: z.string().min(1).max(16),
+const yearSettings = z.object({
   grade: z.number().int().min(1).max(13),
   stage: z.enum(['S1', 'S2', 'S3', 'S4', 'S5']),
-  region: z.string().max(10).nullable(),
   scaleId: z.string().max(20),
   motto: z.string().max(60),
   skin: z.enum(['wald', 'heft']),
   weekGoal: z.literal(WEEK_GOALS),
   tasksPerDay: three,
   editGate: z.enum(['hold', 'none']),
+});
+const subjectIds = z.array(id).max(200);
+export const profileSchema = yearSettings.extend({
+  id,
+  nickname: z.string().min(1).max(40),
+  emoji: z.string().min(1).max(16),
+  region: z.string().max(10).nullable(),
   overrides: z
     .object({
       bodyPx: z.union([z.literal(16), z.literal(18), z.literal(20)]).optional(),
@@ -102,6 +106,20 @@ export const profileSchema = z.object({
     .length(7)
     .optional(),
   lastBackupAt: time.optional(),
+  year: z
+    .object({
+      schoolYear,
+      before: z
+        .object({
+          schoolYear,
+          profile: yearSettings.partial(),
+          archived: subjectIds,
+          revived: subjectIds,
+          added: subjectIds,
+        })
+        .optional(),
+    })
+    .optional(),
   createdAt: time,
   updatedAt: time,
 });
@@ -137,6 +155,7 @@ export const goalSchema = z
     startsOn: day.optional(),
     source: text,
     sections: z.array(section).refine(withinLimits),
+    shelvedIn: schoolYear.optional(),
     resultNote: text.optional(),
     doneAt: time.optional(),
     createdAt: time,
