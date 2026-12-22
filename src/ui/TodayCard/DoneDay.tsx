@@ -1,12 +1,14 @@
 import IconCheck from '@tabler/icons-react/icons/IconCheck';
+import IconChevronDown from '@tabler/icons-react/icons/IconChevronDown';
+import type { ReactNode } from 'react';
 import { useApp } from '../../app/context.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
 import { WordArt } from '../WordArt/WordArt.tsx';
 import s from './TodayCard.module.css';
 
-/** The finished day: the motto, large. The header already reads it out. */
-export function DoneDay({ count }: { count: number }) {
+/** The finished day: the motto, large. The header already reads it out. A wrong tick is taken back behind the count. */
+export function DoneDay({ count, children }: { count: number; children: ReactNode }) {
   const { data, stage } = useApp();
   return (
     <div className={s.done}>
@@ -20,10 +22,14 @@ export function DoneDay({ count }: { count: number }) {
       <h2>{t.today.doneTitle}</h2>
       <p className={shared.help}>{t.today.doneText}</p>
       {count > 0 && (
-        <p className={s.count}>
-          <IconCheck size={22} stroke={3} aria-hidden />
-          {t.today.doneCount(count)}
-        </p>
+        <details className={s.finished}>
+          <summary className={s.count}>
+            <IconCheck size={22} stroke={3} aria-hidden />
+            {t.today.doneCount(count)}
+            <IconChevronDown size={20} aria-hidden />
+          </summary>
+          {children}
+        </details>
       )}
     </div>
   );
