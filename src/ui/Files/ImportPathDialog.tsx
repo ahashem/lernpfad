@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { saveGoal } from '../../db/goals.ts';
@@ -15,7 +15,8 @@ export function ImportPathDialog({ onClose }: { onClose: () => void }) {
   const subjects = data.subjects.filter((x) => !x.archived);
   const [path, setPath] = useState<PathGoal | null>(null),
     [subject, setSubject] = useState<ID>(subjects[0]?.id ?? ''),
-    [date, setDate] = useState('');
+    [date, setDate] = useState(''),
+    [saving, startSaving] = useTransition();
   const { grade: forGrade = 0 } = path ?? {};
   const steps = path?.sections.flatMap((x) => x.steps) ?? [];
   const pick = (p: PathGoal) => {
@@ -77,8 +78,12 @@ export function ImportPathDialog({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               className={shared.primary}
-              disabled={!subject}
-              onClick={() => void attempt(apply())}
+              disabled={!subject || saving}
+              onClick={() =>
+                startSaving(async () => {
+                  await attempt(apply());
+                })
+              }
             >
               {t.importPath.confirm}
             </button>

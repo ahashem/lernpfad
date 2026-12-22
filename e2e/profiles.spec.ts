@@ -23,6 +23,31 @@ test('only a family without data sees the introduction', async ({ page }) => {
   await expect(intro).toHaveCount(0);
 });
 
+test('onboarding keeps a typed subject and the chosen one, and the grade can be corrected', async ({
+  page,
+}) => {
+  await page.goto(APP);
+  await page.getByRole('button', { name: 'Jetzt starten' }).click();
+  await page.getByLabel(/^Spitzname/).fill('Maus');
+  const next = page.getByRole('button', { name: 'Weiter' }),
+    subject = page.getByRole('combobox', { name: 'Fach' });
+  await next.click();
+  await next.click();
+  await page.getByLabel('Eigenes Fach').fill('Astronomie');
+  await next.click();
+  await subject.selectOption('Astronomie');
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await page.getByRole('button', { name: 'Deutsch', exact: true }).click();
+  await next.click();
+  await expect(subject).toHaveValue('Astronomie');
+  await page.getByRole('button', { name: 'Los geht es' }).click();
+  await expect(page.getByRole('heading', { name: /Astronomie/ }).first()).toBeVisible();
+
+  await page.getByRole('button', { name: /^Einstellungen/ }).click();
+  await page.getByRole('combobox', { name: 'Klasse' }).selectOption('2');
+  await expect(page.getByRole('combobox', { name: 'Stufe' })).toHaveValue('S1');
+});
+
 test('two children never share data', async ({ page }) => {
   const a = child(9),
     b = child(9);
@@ -116,4 +141,17 @@ test('a day without tasks is a free day, and homework is added without parent mo
   await page.getByLabel('Was ist zu tun?').fill('Arbeitsblatt');
   await page.getByRole('button', { name: 'Eintragen' }).click();
   await expect(page.getByRole('heading', { name: 'Arbeitsblatt' }).first()).toBeVisible();
+});
+
+test('homework for tomorrow joins the plan of a day that is already finished', async ({ page }) => {
+  await open(page, [child(1)]);
+  const today = page.getByRole('region', { name: 'Aufgaben für heute' });
+  await today.getByRole('checkbox').click();
+  await page.getByRole('button', { name: 'Weiter so!' }).click();
+  await expect(today.getByRole('heading', { name: 'Fertig für heute!' })).toBeVisible();
+  await page.getByRole('button', { name: 'Hausaufgabe' }).click();
+  await page.getByLabel('Was ist zu tun?').fill('Arbeitsblatt');
+  await page.getByRole('button', { name: 'Eintragen' }).click();
+  await expect(today.getByRole('checkbox', { checked: false })).toHaveCount(1);
+  await expect(today.getByRole('heading', { name: 'Fertig für heute!' })).toBeHidden();
 });

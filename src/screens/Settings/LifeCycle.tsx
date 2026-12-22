@@ -2,13 +2,40 @@ import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { MAX_GRADE } from '../../config/stages.ts';
-import { deleteProfile, openGoals, startSchoolYear } from '../../db/profiles.ts';
+import { deleteProfile } from '../../db/profiles.ts';
+import { startYear, undoYear } from '../../db/schoolYear.ts';
 import { stageValues, type StageValues } from '../../domain/newProfile.ts';
+import { isOver } from '../../domain/progress.ts';
+import { goalsToShelve, nextYear } from '../../domain/schoolYear.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 
-/** Shows what a new school year would change. Nothing happens until it is confirmed. */
 export function SchoolYear() {
+  const { data, ctx } = useApp();
+  const { profile } = data,
+    schoolYear = nextYear(profile, ctx.today);
+  const undo = async () => {
+    if (await attempt(undoYear(profile.id))) toast(t.settings.yearUndone);
+  };
+  return (
+    <>
+      {profile.year?.before && (
+        <>
+          <p>{t.settings.yearUndoText}</p>
+          <div>
+            <button type="button" className={shared.btn} onClick={() => void attempt(undo())}>
+              {t.settings.yearUndo}
+            </button>
+          </div>
+        </>
+      )}
+      {schoolYear && <StartYear key={schoolYear} schoolYear={schoolYear} />}
+    </>
+  );
+}
+
+/** Shows what a new school year would change. Nothing happens until it is confirmed. */
+function StartYear({ schoolYear }: { schoolYear: string }) {
   const { data, ctx } = useApp();
   const [open, setOpen] = useState(false),
     [useStage, setUseStage] = useState(true);
@@ -16,7 +43,8 @@ export function SchoolYear() {
     { grade: now } = profile,
     grade = now + 1;
   if (grade > MAX_GRADE) return <p>{t.settings.yearNone}</p>;
-  const next = stageValues(grade),
+  const shelved = goalsToShelve(data, []).filter((g) => !isOver(g, ctx.today)).length,
+    next = stageValues(grade),
     c = t.settings.change;
   const show: { [K in keyof StageValues]: (v: StageValues[K]) => string } = {
     stage: (v) => t.stage[v].name,
@@ -32,7 +60,12 @@ export function SchoolYear() {
       <li key={key}>{c(label, show[key](profile[key]), show[key](next[key]))}</li>
     );
   const start = async () => {
-    if (!(await attempt(startSchoolYear(profile.id, grade, useStage)))) return;
+    if (
+      !(await attempt(
+        startYear(profile.id, { schoolYear, grade, useStage, archive: [], revive: [], add: [] }),
+      ))
+    )
+      return;
     setOpen(false);
     toast(t.settings.yearDone);
   };
@@ -50,7 +83,7 @@ export function SchoolYear() {
             <li>
               {t.gradeName(now)} → {t.gradeName(grade)}
             </li>
-            <li>{t.settings.yearGoals(openGoals(data, ctx.today).length)}</li>
+            <li>{t.settings.yearGoals(shelved)}</li>
             {useStage && [
               row('stage', t.settings.stage),
               row('scaleId', t.start.scale),

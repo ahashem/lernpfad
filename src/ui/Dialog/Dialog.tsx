@@ -26,7 +26,8 @@ export function Dialog({
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null),
     id = useId(),
-    drag = useRef<number | null>(null);
+    drag = useRef<number | null>(null),
+    pressedScrim = useRef(false);
   useEffect(() => {
     const el = ref.current!,
       back = document.activeElement as HTMLElement | null;
@@ -51,14 +52,23 @@ export function Dialog({
       className={`${s.dialog} ${sheet ? s.sheet : ''}`}
       aria-labelledby={id}
       onCancel={(e) => {
+        // A file input inside sends the same event when its picker is closed.
+        if (e.target !== ref.current || !e.cancelable) return;
         e.preventDefault();
         onClose();
       }}
+      onClose={(e) => {
+        // The browser closes by itself on a repeated Escape. Only the parent decides, so open again.
+        if (e.target !== ref.current || ref.current.open) return;
+        ref.current.showModal();
+        onClose();
+      }}
       onPointerDown={(e) => {
-        if (dismissable && e.target === ref.current) {
-          e.preventDefault();
-          onClose();
-        }
+        pressedScrim.current = e.target === ref.current;
+      }}
+      onClick={(e) => {
+        // Closing before the click would let it press whatever lies under the dialog.
+        if (dismissable && pressedScrim.current && e.target === ref.current) onClose();
       }}
     >
       <div className={`${s.body} ${centered ? s.centered : ''}`}>

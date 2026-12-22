@@ -1,0 +1,80 @@
+import { stageValues } from '../domain/newProfile.ts';
+import { goalsToShelve, yearOf } from '../domain/schoolYear.ts';
+import type { ID, Profile, Subject, YearSettings } from '../domain/types.ts';
+import { write } from './index.ts';
+import { loadAll } from './store.ts';
+
+export interface YearStart {
+  schoolYear: string;
+  grade: number;
+  /** Whether the settings follow the stage of the new grade. */
+  useStage: boolean;
+  /** Subjects that are put away, come back or are new. */
+  archive: ID[];
+  revive: ID[];
+  add: Subject[];
+}
+
+/** Puts the old year away. No tick, rating, badge or finish date is touched, so XP and cups stay. */
+export const startYear = (id: ID, start: YearStart): Promise<void> =>
+  write(async (tx) => {
+    const d = await loadAll(tx, id);
+    if (!d) return;
+    const { profile } = d,
+      { grade, archive, revive, add } = start,
+      old = yearOf(profile);
+    if (start.schoolYear <= old) return; // a second tap
+    for (const g of goalsToShelve(d, archive)) await tx.put('goals', { ...g, shelvedIn: old });
+    for (const s of d.subjects)
+      if (archive.includes(s.id) || revive.includes(s.id))
+        await tx.put('subjects', { ...s, archived: archive.includes(s.id) });
+    await tx.add('subjects', add);
+    const given: Partial<YearSettings> = { ...(start.useStage ? stageValues(grade) : {}), grade };
+    const replaced = Object.keys(given).map((k) => [k, profile[k as keyof YearSettings]]);
+    // The parent's own overrides and weekdays stay in both cases.
+    await tx.put('profiles', {
+      ...profile,
+      ...given,
+      year: {
+        schoolYear: start.schoolYear,
+        before: {
+          schoolYear: old,
+          profile: Object.fromEntries(replaced) as Partial<YearSettings>,
+          archived: archive,
+          revived: revive,
+          added: add.map((s) => s.id),
+        },
+      },
+      updatedAt: Date.now(),
+    });
+  });
+
+/** Takes the latest start back. What was added or changed since then stays. */
+export const undoYear = (id: ID): Promise<void> =>
+  write(async (tx) => {
+    const d = await loadAll(tx, id),
+      before = d?.profile.year?.before;
+    if (!d || !before) return;
+    const { profile } = d;
+    const current = new Set(d.goals.filter((g) => !g.shelvedIn).map((g) => g.subjectId)),
+      used = new Set(d.goals.map((g) => g.subjectId));
+    for (const { shelvedIn, ...g } of d.goals)
+      if (shelvedIn === before.schoolYear) await tx.put('goals', g);
+    for (const s of d.subjects) {
+      if (before.archived.includes(s.id)) await tx.put('subjects', { ...s, archived: false });
+      if (before.revived.includes(s.id) && !current.has(s.id))
+        await tx.put('subjects', { ...s, archived: true });
+      if (before.added.includes(s.id) && !used.has(s.id) && !s.books.length)
+        await tx.del('subjects', s);
+    }
+    const given: Partial<Profile> = { ...stageValues(profile.grade), grade: profile.grade };
+    const unchanged = Object.entries(before.profile).filter(
+      ([k]) => profile[k as keyof YearSettings] === given[k as keyof YearSettings],
+    );
+    await tx.put('profiles', {
+      ...profile,
+      ...(Object.fromEntries(unchanged) as Partial<YearSettings>),
+      year: { schoolYear: before.schoolYear },
+      updatedAt: Date.now(),
+    });
+  });

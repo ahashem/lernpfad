@@ -53,6 +53,11 @@ export const parent = {
     delete: 'Ziel löschen',
     deleteAsk:
       'Dieses Ziel mit allen Häkchen und Einschätzungen löschen? Das lässt sich nicht rückgängig machen.',
+    discard: 'Änderungen verwerfen?',
+    discardAsk: 'Die Änderungen an diesem Ziel sind noch nicht gespeichert.',
+    discardYes: 'Verwerfen',
+    keepEditing: 'Weiter bearbeiten',
+    saveFirst: 'Zum Teilen oder Ablegen bitte erst die Änderungen speichern.',
     export: 'Als Pfad-Datei teilen',
     exportNote:
       'Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht. Es werden keine Daten deines Kindes weitergegeben.',
@@ -193,6 +198,10 @@ export const parent = {
     yearGoals: (c: number) => `${count(c, 'offenes Ziel wird', 'offene Ziele werden')} abgelegt`,
     yearConfirm: 'Schuljahr starten',
     yearDone: 'Das neue Schuljahr ist eingerichtet.',
+    yearUndo: 'Start des Schuljahres rückgängig machen',
+    yearUndoText:
+      'Abgelegte Ziele und alte Einstellungen kommen zurück. Was seitdem dazukam, bleibt.',
+    yearUndone: 'Der Start ist rückgängig gemacht.',
     yearKeep: 'Einstellungen beibehalten',
     yearNone: 'Klasse 13 ist die letzte Klasse.',
     change: (what: string, a: string, b: string) => `${what}: ${a} → ${b}`,

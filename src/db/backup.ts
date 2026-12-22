@@ -5,7 +5,7 @@ import { checkData, envelope, FileError, LIMITS, readJson } from './schema.ts';
 import { insertProfile, loadAll, removeProfile } from './store.ts';
 
 export const BACKUP_FORMAT = 'lernpfad-backup';
-export const BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
 export interface Backup {
   format: typeof BACKUP_FORMAT;
   version: number;
@@ -38,10 +38,29 @@ export function copyWithNewIds(d: ProfileData): ProfileData {
   const pid = newId();
   const subjects = new Map(d.subjects.map((s) => [s.id, newId()])),
     goals = new Map(d.goals.map((g) => [g.id, newId()]));
+  const { year } = d.profile,
+    before = year?.before;
+  const known = (ids: ID[]) => ids.flatMap((s) => subjects.get(s) ?? []);
   const own = <T extends { goalId: ID }>(rows: T[]) =>
     rows.map((r) => ({ ...r, id: newId(), profileId: pid, goalId: goals.get(r.goalId)! }));
   return {
-    profile: { ...d.profile, id: pid },
+    profile: {
+      ...d.profile,
+      id: pid,
+      ...(year && before
+        ? {
+            year: {
+              ...year,
+              before: {
+                ...before,
+                archived: known(before.archived),
+                revived: known(before.revived),
+                added: known(before.added),
+              },
+            },
+          }
+        : {}),
+    },
     subjects: d.subjects.map((s) => ({ ...s, id: subjects.get(s.id)!, profileId: pid })),
     goals: d.goals.map((g) => ({
       ...g,

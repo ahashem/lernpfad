@@ -72,8 +72,23 @@ export interface Profile {
   tasksByWeekday?: DayLoad[];
   /** When the last backup file was written, for the 14-day reminder. */
   lastBackupAt?: number;
+  /** The school year that was started last, and what that start changed. Missing: the year of createdAt. */
+  year?: { schoolYear: string; before?: YearBefore };
   createdAt: number;
   updatedAt: number;
+}
+/** The settings that a new school year can replace. */
+export type YearSettings = Pick<
+  Profile,
+  'grade' | 'stage' | 'scaleId' | 'motto' | 'skin' | 'weekGoal' | 'tasksPerDay' | 'editGate'
+>;
+/** What undoing the start of a school year needs. The lists hold subjects. */
+export interface YearBefore {
+  schoolYear: string;
+  profile: Partial<YearSettings>;
+  archived: ID[];
+  revived: ID[];
+  added: ID[];
 }
 export interface Book {
   title: string;
@@ -132,6 +147,8 @@ export interface Goal {
   startsOn?: Day;
   source: string;
   sections: Section[];
+  /** The school year it was put away with, such as '2026-27'. Missing: current. */
+  shelvedIn?: string;
   /** Optional note about the result, free text (section 8). */
   resultNote?: string;
   doneAt?: number;

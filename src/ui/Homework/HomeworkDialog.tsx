@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useTransition, type FormEvent } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
-import { makeHomework, saveGoal } from '../../db/goals.ts';
+import { addHomework } from '../../db/actions.ts';
+import { makeHomework } from '../../db/goals.ts';
 import { addDays } from '../../domain/dates.ts';
 import type { ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -22,7 +23,8 @@ export function HomeworkDialog({
   const [subject, setSubject] = useState(subjectId ?? subjects[0]?.id ?? ''),
     [text, setText] = useState(''),
     [due, setDue] = useState(tomorrow),
-    [error, setError] = useState(false);
+    [error, setError] = useState(false),
+    [saving, startSaving] = useTransition();
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const target = subjects.find((x) => x.id === subject);
@@ -31,11 +33,18 @@ export function HomeworkDialog({
       return;
     }
     const goal = makeHomework(data.profile.id, target, text.trim(), due || tomorrow);
-    if (await attempt(saveGoal(goal))) onClose(goal.id);
+    if (await attempt(addHomework(goal, ctx.today))) onClose(goal.id);
   };
   return (
-    <Dialog title={t.homework.title} onClose={() => onClose()}>
-      <form className={shared.stack} onSubmit={(e) => void attempt(submit(e))}>
+    <Dialog title={t.homework.title} onClose={() => onClose()} dismissable={false}>
+      <form
+        className={shared.stack}
+        onSubmit={(e) =>
+          startSaving(async () => {
+            await attempt(submit(e));
+          })
+        }
+      >
         <label className={shared.field}>
           {t.homework.what}
           <input
@@ -73,7 +82,7 @@ export function HomeworkDialog({
           </p>
         )}
         <div className={shared.end}>
-          <button type="submit" className={shared.primary}>
+          <button type="submit" className={shared.primary} disabled={saving}>
             {t.homework.save}
           </button>
         </div>
