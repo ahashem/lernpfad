@@ -1,0 +1,58 @@
+import { expect, test } from '@playwright/test';
+import { goal, section, step, tick } from '../tests/unit/fixtures.ts';
+import { child, open } from './support.ts';
+
+const MONDAY = '2026-12-21';
+
+test('a test that is past is only called done when it was done', async ({ page }) => {
+  const d = child(9),
+    s = [section('A', [step('a', 1)])];
+  d.goals.push(
+    goal('t1', s, { title: 'Test 2', date: MONDAY }),
+    goal('t2', s, { title: 'Test 3', date: MONDAY }),
+    goal('p1', s, { title: 'Plakat', type: 'project', date: MONDAY }),
+    goal('p2', s, { title: 'Vortrag', type: 'project', date: MONDAY }),
+  );
+  d.ticks = [tick('t2', 'a', 'at1'), tick('p2', 'a', 'at1')];
+  await open(page, [d]);
+  const chip = (name: string) =>
+    page.getByRole('group', { name: 'Ziele' }).getByRole('button', { name });
+  await expect(chip('Plakat')).toContainText('noch offen');
+  await chip('Vorbei (3)').click();
+  await expect(chip('Test 2')).toContainText('vorbei');
+  await expect(chip('Test 3')).toContainText('geschafft');
+  await expect(chip('Vortrag')).toContainText('geschafft');
+});
+
+test('homework opens and closes when its tasks are edited', async ({ page }) => {
+  const d = child(9);
+  d.goals = [
+    goal('h', [section('A', [step('a', 1)])], { title: 'Blatt', type: 'homework', date: MONDAY }),
+  ];
+  await open(page, [d]);
+  const chip = page.getByRole('button', { name: /^Blatt/ }),
+    edit = page.getByRole('button', { name: 'Bearbeiten' }),
+    save = page.getByRole('button', { name: 'Speichern' });
+  await page.getByRole('region', { name: 'Meine Aufgaben' }).getByRole('checkbox').click();
+  await expect(chip).toContainText('geschafft');
+  await edit.click();
+  await page.getByRole('button', { name: 'Schritt hinzufügen' }).click();
+  await page.getByRole('textbox', { name: 'Schritt', exact: true }).last().fill('Nummer 2');
+  await save.click();
+  await expect(chip).toContainText('noch offen');
+  await edit.click();
+  await page.getByRole('button', { name: 'Schritt: Nummer 2, Entfernen' }).click();
+  await save.click();
+  await expect(chip).toContainText('geschafft');
+});
+
+test('a routine that became weekly can be unticked', async ({ page }) => {
+  const d = child(9);
+  d.goals = [goal('r', [section('A', [step('a', 1)])], { type: 'routine', repeat: 'weekly' })];
+  d.ticks = [tick('r', 'a', 'at1', MONDAY), tick('r', 'a', 'at1')];
+  await open(page, [d]);
+  const task = page.getByRole('region', { name: 'Meine Aufgaben' }).getByRole('checkbox');
+  await expect(task).toBeChecked();
+  await task.click();
+  await expect(task).not.toBeChecked();
+});

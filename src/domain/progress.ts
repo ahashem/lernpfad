@@ -121,12 +121,12 @@ export function safeSteps(p: Progress, g: Goal): Count {
   };
 }
 
-/** A goal is over when it was closed, or when its day has passed. Homework stays open until it is done. */
-export const isOver = (g: Goal, today: Day): boolean =>
-  g.doneAt !== undefined ||
-  (g.type !== 'routine' && g.type !== 'homework' && g.date !== null && g.date < today);
-
 export const isTest = (g: Goal): boolean =>
   g.type === 'exam' || g.type === 'vocab' || g.type === 'test';
+
+/** A goal is over when it was closed, or when the day of its test has passed. Homework and projects stay open until they are done. */
+export const isOver = (g: Goal, today: Day): boolean =>
+  g.doneAt !== undefined || (isTest(g) && g.date !== null && g.date < today);
+
 /** Faces make sense where a child learns something, not for homework or a daily routine. */
 export const hasFaces = (g: Goal): boolean => g.repeat !== 'daily' && g.type !== 'homework';

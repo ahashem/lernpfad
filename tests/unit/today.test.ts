@@ -76,6 +76,8 @@ describe('today plan', () => {
       ),
     ).toEqual([]);
     expect(candidates(data({ goals: [goal('t', s, { date: T })] }), T)).toHaveLength(1);
+    const late = goal('late', s, { type: 'project', date: '2026-12-21' });
+    expect(candidates(data({ goals: [late] }), T)).toHaveLength(1);
   });
   it('swaps for something that was not shown yet', () => {
     const d = data({ goals: [goal('g', [section('A', steps('a', 3))])] });

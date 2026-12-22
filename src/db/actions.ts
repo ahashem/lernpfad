@@ -36,8 +36,12 @@ async function act(
   });
 }
 
-/** Homework is over as soon as everything is ticked, and open again when a tick is taken back. */
-async function closeHomework(tx: Tx, goal: Goal, ctx: Ctx): Promise<void> {
+/** Homework is over as soon as everything is ticked, and open again when something is left to do. */
+export async function closeHomework(
+  tx: Tx,
+  goal: Goal,
+  ctx: Pick<Ctx, 'today' | 'now'>,
+): Promise<void> {
   const ticks = (await tx.where('ticks', 'goalId', goal.id)).filter((x) => !x.undoneAt);
   const { doneAt: _old, ...rest } = goal;
   await tx.put(
@@ -58,17 +62,19 @@ export const setTick = (
     const goal = d.goals.find((g) => g.id === ref.goalId);
     if (!goal) return;
     // One row per task and period, checked inside the transaction. Taking a tick back marks the row, ticking again revives it.
-    const [row] = (await tx.where('ticks', 'goalId', goal.id)).filter(
+    // After a routine changed from daily to weekly, one period can hold several rows.
+    const rows = (await tx.where('ticks', 'goalId', goal.id)).filter(
       (x) =>
         x.stepId === ref.stepId &&
         x.taskId === ref.taskId &&
         samePeriod(goal.repeat, x.day, ctx.today),
     );
-    if (on === (row !== undefined && !row.undoneAt)) return;
-    if (!on && row) await tx.put('ticks', { ...row, undoneAt: ctx.now });
+    const live = rows.filter((x) => !x.undoneAt);
+    if (on === live.length > 0) return;
+    for (const row of live) await tx.put('ticks', { ...row, undoneAt: ctx.now });
     if (on)
       await tx.put('ticks', {
-        id: row?.id ?? newId(),
+        id: rows[0]?.id ?? newId(),
         profileId,
         ...ref,
         day: ctx.today,

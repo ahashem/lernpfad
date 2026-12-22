@@ -28,7 +28,7 @@ export function useSelection(): JourneySelection {
   const goals = data.goals.filter((g) => !picked.subjectId || g.subjectId === picked.subjectId);
   const goal =
     goals.find((g) => g.id === picked.goalId) ??
-    goals.find((g) => groupOf(g, ctx.today) === 'main') ??
+    goals.find((g) => groupOf(g, progress, ctx.today) === 'main') ??
     goals[0] ??
     null;
   const access = goal

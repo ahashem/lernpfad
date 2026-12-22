@@ -1,7 +1,10 @@
 import { templateSections } from '../config/templates.ts';
 import { keepProgress } from '../domain/checklist.ts';
+import { toDay } from '../domain/dates.ts';
+import { activeTasks, flatSteps } from '../domain/progress.ts';
 import type { Day, Goal, GoalType, ID, Subject } from '../domain/types.ts';
 import { t } from '../i18n/index.ts';
+import { closeHomework } from './actions.ts';
 import { write } from './index.ts';
 import { newId } from './newId.ts';
 
@@ -40,6 +43,10 @@ export function makeHomework(profileId: ID, subject: Subject, text: string, date
   };
 }
 
+/** What has to be ticked. While this stays the same, homework that was closed by hand stays closed. */
+const todo = (g: Goal): string =>
+  [g.type, ...flatSteps(g).flatMap((f) => activeTasks(f.step).map((x) => x.id))].sort().join();
+
 /** Editing keeps every ID. Steps and tasks with progress that were removed stay behind as archived. */
 export const saveGoal = (goal: Goal): Promise<void> =>
   write(async (tx) => {
@@ -55,11 +62,14 @@ export const saveGoal = (goal: Goal): Promise<void> =>
       steps: new Set([...ticks, ...ratings].map((r) => r.stepId)),
       tasks: new Set(ticks.map((x) => x.taskId)),
     };
-    await tx.put('goals', {
+    const next = {
       ...goal,
       sections: keepProgress(old.sections, goal.sections, used),
       updatedAt: now,
-    });
+    };
+    await tx.put('goals', next);
+    if (next.type === 'homework' && todo(next) !== todo(old))
+      await closeHomework(tx, next, { today: toDay(new Date(now)), now });
   });
 
 export const setGoalDone = (id: ID, done: boolean): Promise<void> =>
