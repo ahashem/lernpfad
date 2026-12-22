@@ -24,6 +24,10 @@ export const child = {
     crash: 'Hier ist etwas schiefgegangen. Was gespeichert war, ist noch da.',
     reload: 'Neu laden',
   },
+  goalError: {
+    date: 'Bitte prüfe das Datum. Das Jahr hat vier Ziffern.',
+    size: 'Die Checkliste ist zu lang.',
+  },
   common: {
     save: 'Speichern',
     cancel: 'Abbrechen',

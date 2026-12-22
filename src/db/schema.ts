@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isDay } from '../domain/dates.ts';
+import { isDay, isTypedDay } from '../domain/dates.ts';
 import { SWATCHES, WEEK_GOALS, type Goal, type ProfileData } from '../domain/types.ts';
 
 // Zod would otherwise try to compile code at runtime, which the page's security policy forbids.
@@ -50,7 +50,7 @@ const section = z.object({
 });
 
 type Sized = { steps: { tasks: unknown[] }[] }[];
-export const withinLimits = (sections: Sized): boolean => {
+const withinLimits = (sections: Sized): boolean => {
   const steps = sections.flatMap((s) => s.steps);
   return (
     sections.length <= LIMITS.sections &&
@@ -116,7 +116,8 @@ export const goalSchema = z
     typeLabel: text.optional(),
     title: text,
     target: text,
-    date: day.nullable(),
+    // Older versions saved a mistyped year. Such a goal comes back without a date, so the rest of the backup is not lost.
+    date: day.nullable().catch(null),
     windowText: text.optional(),
     locked: z.boolean(),
     provisional: z.boolean(),
@@ -135,6 +136,23 @@ export const goalSchema = z
       unique(g.sections.map((s) => s.id)) &&
       unique(g.sections.flatMap((s) => s.steps.map((x) => x.id))),
   );
+
+export type GoalIssue = 'date' | 'size';
+export class GoalError extends Error {
+  constructor(readonly code: GoalIssue) {
+    super(code);
+  }
+}
+/** What would keep a backup with this goal from being restored. */
+export function goalIssue(g: Goal): GoalIssue | null {
+  const days = [g.date, g.startsOn, ...g.sections.map((s) => s.day)];
+  if (!days.every((d) => !d || isTypedDay(d))) return 'date';
+  return goalSchema.safeParse(g).success ? null : 'size';
+}
+export function checkGoal(g: Goal): void {
+  const issue = goalIssue(g);
+  if (issue) throw new GoalError(issue);
+}
 
 const ref = { id, profileId: id, goalId: id };
 export const profileDataSchema = z
