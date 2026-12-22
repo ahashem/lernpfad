@@ -9,7 +9,6 @@ import { backupDue } from '../../domain/backupDue.ts';
 import { toDay } from '../../domain/dates.ts';
 import type { Profile } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
-import { ImportLegacyDialog } from '../../ui/Files/ImportLegacyDialog.tsx';
 import { ImportPathDialog } from '../../ui/Files/ImportPathDialog.tsx';
 import { RestoreDialog } from '../../ui/Files/RestoreDialog.tsx';
 import shared from '../../ui/shared.module.css';
@@ -98,20 +97,16 @@ export function StorageSettings() {
 
 export function FileSettings() {
   const { neutral } = useApp();
-  const [open, setOpen] = useState<'path' | 'old' | null>(null);
+  const [open, setOpen] = useState(false);
   return (
     <>
       <p>{neutral ? t.settings.filesTextNeutral : t.settings.filesText}</p>
       <div className={shared.row}>
-        <button type="button" className={shared.btn} onClick={() => setOpen('path')}>
+        <button type="button" className={shared.btn} onClick={() => setOpen(true)}>
           {t.settings.importPath}
         </button>
-        <button type="button" className={shared.btn} onClick={() => setOpen('old')}>
-          {t.settings.importOld}
-        </button>
       </div>
-      {open === 'path' && <ImportPathDialog onClose={() => setOpen(null)} />}
-      {open === 'old' && <ImportLegacyDialog onClose={() => setOpen(null)} />}
+      {open && <ImportPathDialog onClose={() => setOpen(false)} />}
     </>
   );
 }

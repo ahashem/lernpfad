@@ -78,7 +78,7 @@ Choices made where the description left room.
 **Files**
 - A step without tasks counts as one task with the same wording, whether it is pasted, typed or imported. That way a plain list of topics is enough to get tasks for today.
 - When pasting a checklist, "Book: text" becomes a book only if the subject has that book.
-- Import from the old page: a step without tasks gets one task per hint. Ticks without a matching task become "Frühere Aufgabe". The badge `rs5` has no equivalent and is left out. The same file cannot be imported twice.
+- There is no import from the page that came before this app. Every child starts fresh.
 - The custom scale is free text for the target grade.
 
 **Technology**
