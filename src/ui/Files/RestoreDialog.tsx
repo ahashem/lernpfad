@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { attempt } from '../../app/feedback.ts';
 import { readBackup, restoreBackup, type RestoreChoice } from '../../db/backup.ts';
 import { useProfiles } from '../../db/index.ts';
@@ -25,7 +25,8 @@ export function RestoreDialog({
   const known = new Set((useProfiles() ?? []).map((p) => p.id));
   const [list, setList] = useState<ProfileData[] | null>(null),
     [choices, setChoices] = useState<Record<ID, RestoreChoice>>({}),
-    [error, setError] = useState('');
+    [error, setError] = useState(''),
+    [saving, startSaving] = useTransition();
   const apply = async () => {
     if (list!.some((d) => known.has(d.profile.id) && !choices[d.profile.id])) {
       setError(t.restore.needPick);
@@ -94,7 +95,16 @@ export function RestoreDialog({
       )}
       {!!list?.length && (
         <div className={shared.end}>
-          <button type="button" className={shared.primary} onClick={() => void attempt(apply())}>
+          <button
+            type="button"
+            className={shared.primary}
+            disabled={saving}
+            onClick={() =>
+              startSaving(async () => {
+                await attempt(apply());
+              })
+            }
+          >
             {t.restore.confirm}
           </button>
         </div>

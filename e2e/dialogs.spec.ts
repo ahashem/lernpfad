@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { child, open, openSettings } from './support.ts';
+import type { Backup } from '../src/db/backup.ts';
+import { backupFile, child, download, open, openSettings } from './support.ts';
 
 test.use({ hasTouch: true });
 
@@ -56,4 +57,35 @@ test('a tap beside the dialog keeps typed homework', async ({ page }) => {
   await text.fill('Arbeitsblatt');
   await page.mouse.click(5, 5);
   await expect(text).toHaveValue('Arbeitsblatt');
+});
+
+test('a double click saves homework, a path and a copied profile only once', async ({ page }) => {
+  await open(page, [child(9)]);
+  const dialog = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Hausaufgabe' }).click();
+  await page.getByLabel('Was ist zu tun?').fill('Arbeitsblatt');
+  await page.getByRole('button', { name: 'Eintragen' }).dblclick();
+  await expect(dialog).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  const path = await download(page, 'Als Pfad-Datei teilen');
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
+  await openSettings(page);
+  await page.getByRole('button', { name: 'Pfad-Datei laden' }).click();
+  await page
+    .getByLabel('Datei auswählen')
+    .setInputFiles({ name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(path) });
+  await page.getByRole('button', { name: 'Als neues Ziel anlegen' }).dblclick();
+  await expect(dialog).toHaveCount(0);
+  const { profiles } = JSON.parse(await download(page, 'Sicherung speichern')) as Backup;
+  expect(profiles[0]!.goals).toHaveLength(3);
+
+  await page.getByRole('button', { name: 'Sicherung laden' }).click();
+  await page.getByLabel('Datei auswählen').setInputFiles(backupFile(profiles));
+  await page.getByRole('radio', { name: 'Als Kopie hinzufügen' }).click();
+  await page.getByRole('button', { name: 'Jetzt laden' }).dblclick();
+  await expect(dialog).toHaveCount(0);
+  await openSettings(page);
+  const all = JSON.parse(await download(page, 'Sicherung für alle Kinder')) as Backup;
+  expect(all.profiles).toHaveLength(2);
 });
