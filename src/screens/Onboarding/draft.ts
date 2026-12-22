@@ -15,9 +15,11 @@ export interface Draft {
   scaleId: string;
   keys: readonly SubjectKey[];
   custom: readonly string[];
+  /** Typed as an own subject, but not added yet. It counts all the same. */
+  own: string;
   type: GoalType;
-  /** Position in the list of chosen subjects */
-  subject: number;
+  /** Name of the chosen subject. Falls back to the first one when it is no longer chosen. */
+  subject: string;
   date: string;
 }
 
@@ -41,17 +43,21 @@ export const startDraft = (): Draft => ({
   emoji: '🦊',
   region: '',
   custom: [],
-  subject: 0,
+  own: '',
+  subject: '',
   date: '',
 });
 
-export const chosenSubjects = ({
+export function chosenSubjects({
   stage,
   keys,
   custom,
-}: Draft): { source: SubjectKey | { name: string }; name: string }[] => [
-  ...SUGGESTIONS[stage].all
+  own,
+}: Draft): { source: SubjectKey | { name: string }; name: string }[] {
+  const suggested = SUGGESTIONS[stage].all
     .filter((k) => keys.includes(k))
-    .map((k) => ({ source: k, name: t.subject[k][0] })),
-  ...custom.map((name) => ({ source: { name }, name })),
-];
+    .map((k) => ({ source: k, name: t.subject[k][0] }));
+  const names = new Set([...custom, own.trim()].filter((name) => name !== ''));
+  for (const { name } of suggested) names.delete(name);
+  return [...suggested, ...[...names].map((name) => ({ source: { name }, name }))];
+}
