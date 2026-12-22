@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
-import { makeHomework, saveGoal } from '../../db/goals.ts';
+import { addHomework } from '../../db/actions.ts';
+import { makeHomework } from '../../db/goals.ts';
 import { addDays } from '../../domain/dates.ts';
 import type { ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -31,7 +32,7 @@ export function HomeworkDialog({
       return;
     }
     const goal = makeHomework(data.profile.id, target, text.trim(), due || tomorrow);
-    if (await attempt(saveGoal(goal))) onClose(goal.id);
+    if (await attempt(addHomework(goal, ctx.today))) onClose(goal.id);
   };
   return (
     <Dialog title={t.homework.title} onClose={() => onClose()}>
