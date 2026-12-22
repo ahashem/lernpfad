@@ -3,7 +3,7 @@ import { useApp } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
 import { newId } from '../../db/newId.ts';
 import { addFreeDays, removeFreeDays, updateProfile } from '../../db/profiles.ts';
-import { fromDay, isDay } from '../../domain/dates.ts';
+import { fromDay, isDay, isTypedDay } from '../../domain/dates.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 
@@ -16,8 +16,9 @@ export function DaysSettings() {
     [error, setError] = useState('');
   const add = (e: FormEvent) => {
     e.preventDefault();
-    if (!isDay(from) || !isDay(to) || to < from) {
-      setError(t.settings.badRange);
+    const typed = isTypedDay(from) && isTypedDay(to);
+    if (!typed || to < from) {
+      setError(typed ? t.settings.badRange : t.goalError.date);
       return;
     }
     setError('');

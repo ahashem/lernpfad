@@ -53,7 +53,6 @@ export const parent = {
     delete: 'Ziel löschen',
     deleteAsk:
       'Dieses Ziel mit allen Häkchen und Einschätzungen löschen? Das lässt sich nicht rückgängig machen.',
-    tooBig: 'Die Checkliste ist zu lang.',
     export: 'Als Pfad-Datei teilen',
     exportNote:
       'Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht. Es werden keine Daten deines Kindes weitergegeben.',
