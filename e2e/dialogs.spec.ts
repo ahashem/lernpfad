@@ -67,7 +67,7 @@ test('a double click saves homework, a path and a copied profile only once', asy
   await page.getByRole('button', { name: 'Eintragen' }).dblclick();
   await expect(dialog).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await page.getByRole('button', { name: 'Bearbeiten' }).first().click();
   const path = await download(page, 'Als Pfad-Datei teilen');
   await page.getByRole('button', { name: 'Abbrechen' }).click();
   await openSettings(page);

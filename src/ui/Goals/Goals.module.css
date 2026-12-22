@@ -51,8 +51,6 @@
   border-style: solid;
 }
 .banner {
-  position: relative;
-  overflow: hidden;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -61,16 +59,6 @@
   border-radius: var(--r-panel);
   background: var(--subject);
   color: var(--c-on-color);
-}
-.banner > * {
-  position: relative;
-}
-.water {
-  position: absolute !important;
-  inset-inline-end: -6px;
-  inset-block-end: -28px;
-  opacity: 0.16;
-  pointer-events: none;
 }
 .text {
   flex: 1 1 260px;
@@ -82,7 +70,7 @@
 .text h2 {
   font-size: var(--fs-goal);
 }
-.safe {
+.left {
   font-weight: var(--fw-strong);
 }
 .btn {

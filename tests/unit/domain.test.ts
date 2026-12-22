@@ -3,7 +3,7 @@ import { badgesNow, cupIndex, safeStepsBySubject } from '../../src/domain/badges
 import { expectedOutcome, wellCalibrated } from '../../src/domain/calibration.ts';
 import { celebrate } from '../../src/domain/celebrate.ts';
 import { layoutPath } from '../../src/domain/pathmap.ts';
-import { buildProgress, countGoal } from '../../src/domain/progress.ts';
+import { buildProgress, countGoal, nextPathGoal } from '../../src/domain/progress.ts';
 import { daysThisWeek, routineRun } from '../../src/domain/routine.ts';
 import type { Level, ProfileData } from '../../src/domain/types.ts';
 import { levelInfo, xpOf } from '../../src/domain/xp.ts';
@@ -265,12 +265,28 @@ describe('path layout', () => {
         const l = layoutPath(w, c);
         expect(l.pos).toHaveLength(c + 1);
         expect(l.segments).toHaveLength(c);
+        expect(l.pos[c]!.y).toBeLessThanOrEqual(l.pos[0]!.y + 16);
         for (const p of l.pos) {
           expect(p.x).toBeGreaterThanOrEqual(l.labelW / 2 - 1);
           expect(p.x).toBeLessThanOrEqual(w - l.labelW / 2 + 1);
           expect(p.y).toBeLessThan(l.height);
         }
       }
+  });
+});
+
+describe('the path on screen', () => {
+  const of = (id: string, patch: Parameters<typeof goal>[2]) => goal(id, [], patch);
+  const homework = of('hw', { type: 'homework', date: '2026-12-23' });
+  const exam = of('exam', { date: '2026-12-30' });
+  it.each([
+    ['is the test although homework is due first', [homework, exam], 'exam'],
+    ['is the nearest test', [of('far', { date: '2027-02-01' }), exam], 'exam'],
+    ['is a test before a routine', [of('r', { type: 'routine' }), exam], 'exam'],
+    ['is not a test that is over', [of('old', { date: '2026-12-01' }), exam], 'exam'],
+    ['is none with homework only', [homework], undefined],
+  ])('%s', (_, goals, id) => {
+    expect(nextPathGoal(goals, '2026-12-22')?.id).toBe(id);
   });
 });
 

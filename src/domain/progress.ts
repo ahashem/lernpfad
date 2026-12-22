@@ -130,6 +130,26 @@ export const isOver = (g: Goal, today: Day): boolean =>
   g.doneAt !== undefined ||
   (isTest(g) && g.date !== null && g.date < today);
 
+/** Homework is ticked in the list of today. Everything else is a way with steps. */
+export const hasPath = (g: Goal): boolean => g.type !== 'homework';
+
+/** Smaller comes first: a test or project still ahead, one without a day or past it, a routine, what is over. */
+function pathRank(g: Goal, today: Day): [number, string] {
+  if (isOver(g, today)) return [3, ''];
+  if (!isTest(g) && g.type !== 'project') return [2, ''];
+  return g.date !== null && g.date >= today ? [0, g.date] : [1, ''];
+}
+
+/** The path shown when the child has not picked one. */
+export function nextPathGoal(goals: readonly Goal[], today: Day): Goal | null {
+  const sorted = goals.filter(hasPath).sort((a, b) => {
+    const [x, dayA] = pathRank(a, today),
+      [y, dayB] = pathRank(b, today);
+    return x - y || dayA.localeCompare(dayB);
+  });
+  return sorted[0] ?? null;
+}
+
 /** Goals the child is asked to work on: those of a subject that was put away rest, but their records still count. */
 export function activeGoals(d: Pick<ProfileData, 'goals' | 'subjects'>): Goal[] {
   const archived = new Set(d.subjects.filter((s) => s.archived).map((s) => s.id));
