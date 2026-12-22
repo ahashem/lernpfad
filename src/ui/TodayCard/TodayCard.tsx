@@ -3,15 +3,23 @@ import { useEffect, useRef } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { ensurePlan, swapTask } from '../../db/actions.ts';
-import { taskKey } from '../../domain/progress.ts';
+import { complete, taskKey } from '../../domain/progress.ts';
 import { loadOf, resolvePlan, taskMinutes, type ResolvedItem } from '../../domain/today.ts';
 import type { ID, PlanItem } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
 import { NextTest } from './NextTest.tsx';
-import { Routines } from './Routines.tsx';
+import { dailyRoutines, Routines } from './Routines.tsx';
 import s from './TodayCard.module.css';
 import { TodayItem } from './TodayItem.tsx';
+
+/** Without tasks for today, the daily routines are what there is to do. */
+function moodOf(tasks: readonly boolean[], routines: readonly boolean[], free: boolean) {
+  if (tasks.length) return tasks.every(Boolean) ? 'done' : 'plan';
+  if (free) return 'off';
+  if (routines.length) return routines.every(Boolean) ? 'done' : 'routine';
+  return 'empty';
+}
 
 export function TodayCard({
   onShow,
@@ -38,9 +46,14 @@ export function TodayCard({
     return taskMinutes(r.task, mock ? stage.mockMinutes : stage.taskMinutes);
   };
   const open = items.filter((i) => !i.done),
-    finished = items.length > 0 && open.length === 0;
-  const mood = finished ? 'done' : items.length ? 'plan' : free ? 'off' : 'empty',
     minutes = open.reduce((a, r) => a + minutesOf(r), 0);
+  const routines = dailyRoutines(data, progress, today).map((r) => complete(r.count));
+  const mood = moodOf(
+      items.map((r) => r.done),
+      routines,
+      free,
+    ),
+    finished = mood === 'done';
   const swap = async (r: ResolvedItem) => {
     shown.current.push(r.item);
     if (!(await swapTask(profile.id, today, r.item, shown.current))) toast(t.today.noSwap);

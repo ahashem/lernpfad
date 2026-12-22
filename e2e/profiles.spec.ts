@@ -11,6 +11,13 @@ test('a new child is set up in four steps, grade 1 with a habit first', async ({
   await page.getByRole('button', { name: 'Los geht es' }).click();
   await expect(page.getByRole('note')).toContainText('Zum Öffnen kurz gedrückt halten.');
   await expect(page.getByRole('heading', { name: 'Routine Deutsch' })).toBeVisible();
+
+  const today = page.getByRole('region', { name: 'Aufgaben für heute' });
+  await expect(today).toContainText('Tippe auf deine Routine und hake ab.');
+  await today.getByRole('button', { name: 'Deutsch 0/2' }).click();
+  const tasks = page.getByRole('region', { name: 'Meine Aufgaben' });
+  await tasks.getByRole('checkbox').first().click();
+  await expect(today).toContainText('Deutsch 1/2');
 });
 
 test('only a family without data sees the introduction', async ({ page }) => {
