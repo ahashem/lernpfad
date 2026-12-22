@@ -187,18 +187,33 @@
     padding-inline: var(--sp-4);
   }
 }
-@media (max-width: 699px) {
+/* The bar has no room for the motto below 1000px; the heading stays for screen readers. */
+@media (max-width: 999px) {
   .header {
     gap: 6px;
-    padding: var(--sp-2) 10px;
+    padding-inline: var(--sp-2);
   }
-  /* The bar has no room for it on a phone; the heading stays for screen readers. */
   .motto {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+  .tabs {
+    margin-inline-end: auto;
+  }
+  .tabs a svg {
+    display: none;
+  }
+  .tabs a {
+    padding-inline: var(--sp-2);
+  }
+}
+@media (max-width: 699px) {
+  .header {
+    gap: 6px;
+    padding: var(--sp-2) 10px;
   }
   .level {
     flex: 1 1 0;
@@ -243,6 +258,9 @@
     padding-inline: var(--sp-1);
     border-radius: 0;
     font-size: var(--fs-xs);
+  }
+  .tabs a svg {
+    display: block;
   }
   .tabs a[aria-current] {
     background: none;

@@ -67,11 +67,14 @@ test('a routine that became weekly can be unticked', async ({ page }) => {
 test('every goal is two taps away from Heute on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const d = child(5);
-  d.goals.push(goal('t2', [section('A', [step('a', 1)])], { title: 'Test 2', date: '2027-03-01' }));
+  for (let i = 2; i <= 12; i++)
+    d.goals.push(goal(`t${i}`, [section('A', [step('a', 1)])], { title: `Test ${i}` }));
   await open(page, [d]);
   await expect(page.getByRole('heading', { name: 'Test 1' })).toBeVisible();
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await page.getByRole('link', { name: 'Meine Ziele' }).click();
-  await page.getByRole('button', { name: /^Test 2/ }).click();
+  await expect(page.getByRole('heading', { name: 'Meine Ziele' })).toBeInViewport();
+  await page.getByRole('button', { name: /^Test 2(?!\d)/ }).click();
   await expect(page.getByRole('heading', { name: 'Test 2' })).toBeInViewport();
   await page.getByRole('link', { name: 'Heute' }).click();
   await expect(page.getByRole('heading', { name: 'Test 1' })).toBeVisible();
