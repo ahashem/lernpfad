@@ -1,4 +1,5 @@
 const long = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: 'numeric', month: 'long' });
+const weekday = new Intl.DateTimeFormat('de-DE', { weekday: 'short' });
 const short = new Intl.DateTimeFormat('de-DE', {
   day: '2-digit',
   month: '2-digit',
@@ -8,4 +9,5 @@ const short = new Intl.DateTimeFormat('de-DE', {
 export const count = (n: number, one: string, many: string): string =>
   `${n} ${n === 1 ? one : many}`;
 export const longDate = (d: Date): string => long.format(d);
+export const weekdayShort = (d: Date): string => weekday.format(d);
 export const shortDate = (d: Date): string => short.format(d);

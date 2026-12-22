@@ -19,6 +19,7 @@ import { PathMap } from '../../ui/PathMap/PathMap.tsx';
 import { StepPanel } from '../../ui/StepPanel/StepPanel.tsx';
 import { TodayCard } from '../../ui/TodayCard/TodayCard.tsx';
 import { WeekGoalDialog } from '../../ui/WeekGoal/WeekGoalDialog.tsx';
+import { WeekStrip } from '../../ui/WeekStrip/WeekStrip.tsx';
 import s from './Journey.module.css';
 import { useSelection, type JourneySelection } from './useSelection.ts';
 
@@ -155,7 +156,6 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
         page={page}
         onToday={() => select({ goalId: null, stepId: null })}
         onHomework={() => setOpen('homework')}
-        onWeekGoal={() => setOpen('week')}
         onBadges={() => setOpen('badges')}
         onSwitch={() => setOpen('switch')}
         hint={hint}
@@ -175,6 +175,7 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
                 />
               </div>
             </div>
+            <WeekStrip onWeekGoal={() => setOpen('week')} />
             {parent && <InstallCard />}
           </>
         ) : (

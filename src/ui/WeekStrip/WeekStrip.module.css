@@ -1,0 +1,133 @@
+.week {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-panel);
+  background: var(--c-sunken);
+}
+.title {
+  flex: 0 0 170px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: var(--tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink);
+  font: inherit;
+  text-align: start;
+}
+.title strong {
+  font-size: var(--fs-lg);
+}
+.title span {
+  color: var(--c-ink-soft);
+  font-size: var(--fs-sm);
+}
+.days {
+  flex: 1 1 560px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.days li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2) 2px;
+  border: 3px solid transparent;
+  border-radius: var(--r-control);
+  color: var(--c-ink-soft);
+}
+.days li[aria-current] {
+  border-color: var(--c-ink);
+  background: var(--c-panel);
+  color: var(--c-ink);
+}
+.name {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-strong);
+}
+.mark {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border: 2px solid var(--c-line-strong);
+  border-radius: 50%;
+}
+.mark[data-learnt] {
+  border-color: var(--c-sun);
+  background: var(--c-sun);
+  color: var(--c-ink);
+}
+.due {
+  max-inline-size: 100%;
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-check);
+  background: var(--subject);
+  color: var(--c-on-color);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.next {
+  flex: 0 1 210px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--c-ink-soft);
+}
+.next p {
+  margin: 0;
+}
+.next strong {
+  display: block;
+  color: var(--c-ink);
+}
+/* On a phone the days lead the page: a bar stands for a due date, and a tap anywhere sets the goal. */
+@media (max-width: 699px) {
+  .week {
+    order: -1;
+    padding: var(--sp-1);
+  }
+  .title {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .number,
+  .next {
+    display: none;
+  }
+  .days {
+    flex-basis: 100%;
+  }
+  .days li {
+    padding-block: var(--sp-1);
+  }
+  .due {
+    inline-size: 22px;
+    block-size: 6px;
+    padding: 0;
+  }
+  .title > *,
+  .type {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

@@ -27,7 +27,7 @@ test('a tick and a better rating are named, and the child sets the week goal', a
   await page.getByRole('button', { name: 'ganz gut' }).click();
   await expect(status).toContainText('Von nicht so gut zu ganz gut');
   await page.keyboard.press('Escape'); // closes the sheet on a phone
-  await page.getByRole('button', { name: /^Lerntage/ }).click();
+  await page.getByRole('button', { name: /^Diese Woche/ }).click();
   await page.getByRole('button', { name: '6 Tage' }).click();
-  await expect(page.getByRole('button', { name: /^Lerntage diese Woche: 1 von 6/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Diese Woche 1 von 6 Lerntagen/ })).toBeVisible();
 });
