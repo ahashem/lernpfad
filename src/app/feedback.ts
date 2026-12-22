@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { GoalError } from '../db/schema.ts';
 import { t } from '../i18n/index.ts';
 
 const TOAST_MS = 1800;
@@ -30,8 +31,8 @@ export async function attempt(action: Promise<unknown>): Promise<boolean> {
   try {
     await action;
     return true;
-  } catch {
-    toast(t.app.error);
+  } catch (e) {
+    toast(e instanceof GoalError ? t.goalError[e.code] : t.app.error);
     return false;
   }
 }

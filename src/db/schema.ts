@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isDay } from '../domain/dates.ts';
+import { isDay, isTypedDay } from '../domain/dates.ts';
 import { SWATCHES, WEEK_GOALS, type Goal, type ProfileData } from '../domain/types.ts';
 
 // Zod would otherwise try to compile code at runtime, which the page's security policy forbids.
@@ -13,6 +13,8 @@ export const LIMITS = {
   sections: 40,
   steps: 200,
   tasks: 1000,
+  archivedSteps: 2000,
+  archivedTasks: 10_000,
   text: 500,
 } as const;
 
@@ -41,22 +43,30 @@ const step = z.object({
   hint: text.optional(),
   hidden: z.boolean().optional(),
   archived: z.boolean().optional(),
-  tasks: z.array(task).max(LIMITS.tasks),
+  tasks: z.array(task).max(LIMITS.tasks + LIMITS.archivedTasks),
 });
 const section = z.object({
   id,
   title: text,
   day: day.optional(),
-  steps: z.array(step).max(LIMITS.steps),
+  steps: z.array(step).max(LIMITS.steps + LIMITS.archivedSteps),
 });
 
-type Sized = { steps: { tasks: unknown[] }[] }[];
+type Archivable = { archived?: boolean | undefined };
+type Sized = { steps: (Archivable & { tasks: (Archivable & { text: string })[] })[] }[];
+/** Archived entries only carry progress. They have their own cap and take no room from the checklist. */
 export const withinLimits = (sections: Sized): boolean => {
-  const steps = sections.flatMap((s) => s.steps);
+  const steps = sections.flatMap((s) => s.steps),
+    tasks = steps.flatMap((s) => s.tasks.map((k) => s.archived || k.archived));
+  const active = steps.filter((s) => !s.archived).length,
+    activeTasks = tasks.filter((archived) => !archived).length;
   return (
-    sections.length <= LIMITS.sections &&
-    steps.length <= LIMITS.steps &&
-    steps.reduce((a, s) => a + s.tasks.length, 0) <= LIMITS.tasks
+    sections.filter((s) => !s.steps.length || s.steps.some((x) => !x.archived)).length <=
+      LIMITS.sections &&
+    active <= LIMITS.steps &&
+    steps.length - active <= LIMITS.archivedSteps &&
+    activeTasks <= LIMITS.tasks &&
+    tasks.length - activeTasks <= LIMITS.archivedTasks
   );
 };
 const unique = (ids: string[]) => new Set(ids).size === ids.length;
@@ -117,7 +127,8 @@ export const goalSchema = z
     typeLabel: text.optional(),
     title: text,
     target: text,
-    date: day.nullable(),
+    // Older versions saved a mistyped year. Such a goal comes back without a date, so the rest of the backup is not lost.
+    date: day.nullable().catch(null),
     windowText: text.optional(),
     locked: z.boolean(),
     provisional: z.boolean(),
@@ -136,6 +147,23 @@ export const goalSchema = z
       unique(g.sections.map((s) => s.id)) &&
       unique(g.sections.flatMap((s) => s.steps.map((x) => x.id))),
   );
+
+export type GoalIssue = 'date' | 'size';
+export class GoalError extends Error {
+  constructor(readonly code: GoalIssue) {
+    super(code);
+  }
+}
+/** What would keep a backup with this goal from being restored. */
+export function goalIssue(g: Goal): GoalIssue | null {
+  const days = [g.date, g.startsOn, ...g.sections.map((s) => s.day)];
+  if (!days.every((d) => !d || isTypedDay(d))) return 'date';
+  return goalSchema.safeParse(g).success ? null : 'size';
+}
+export function checkGoal(g: Goal): void {
+  const issue = goalIssue(g);
+  if (issue) throw new GoalError(issue);
+}
 
 const ref = { id, profileId: id, goalId: id };
 export const profileDataSchema = z

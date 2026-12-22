@@ -25,6 +25,10 @@ export const child = {
     lost: 'Die gespeicherten Daten sind gerade nicht erreichbar. Es wurde nichts gelöscht. Bitte lade die Seite neu.',
     reload: 'Neu laden',
   },
+  goalError: {
+    date: 'Bitte prüfe das Datum. Das Jahr hat vier Ziffern.',
+    size: 'Die Checkliste ist zu lang.',
+  },
   common: {
     save: 'Speichern',
     cancel: 'Abbrechen',
