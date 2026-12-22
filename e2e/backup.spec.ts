@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Backup } from '../src/db/backup.ts';
+import { exportPath } from '../src/db/pathfile.ts';
 import { APP, child, download, open, openSettings } from './support.ts';
 
 test('saving, deleting and loading a backup brings everything back', async ({ page }) => {
@@ -75,4 +76,21 @@ test('without a database the app keeps running and says that nothing is saved', 
   await task.click();
   await expect(task).toBeChecked();
   await expect(page.getByRole('alert')).toHaveText('Fortschritt wird gerade nicht gespeichert.');
+});
+
+test('a year typed with two digits is refused and the message names the date', async ({ page }) => {
+  const c = child(9);
+  await open(page, [c]);
+  await openSettings(page);
+  await page.getByRole('button', { name: 'Pfad-Datei laden' }).click();
+  const path = exportPath(c.goals[0]!, c.subjects[0]!, c.profile);
+  await page.getByLabel('Datei auswählen').setInputFiles({
+    name: 'p.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(path)),
+  });
+  await page.getByLabel('Termin').fill('0027-01-20');
+  await page.getByRole('button', { name: 'Als neues Ziel anlegen' }).click();
+  await expect(page.getByRole('status').getByText(/prüfe das Datum/)).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Pfad-Datei laden' })).toBeVisible();
 });

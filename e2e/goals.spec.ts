@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { goal, section, step, tick } from '../tests/unit/fixtures.ts';
-import { child, open } from './support.ts';
+import { child, open, openFirstStep } from './support.ts';
 
 const MONDAY = '2026-12-21';
 
@@ -33,7 +33,9 @@ test('homework opens and closes when its tasks are edited', async ({ page }) => 
   const chip = page.getByRole('button', { name: /^Blatt/ }),
     edit = page.getByRole('button', { name: 'Bearbeiten' }),
     save = page.getByRole('button', { name: 'Speichern' });
+  await openFirstStep(page, 'Title a');
   await page.getByRole('region', { name: 'Meine Aufgaben' }).getByRole('checkbox').click();
+  await page.keyboard.press('Escape'); // closes the sheet on a phone
   await expect(chip).toContainText('geschafft');
   await edit.click();
   await page.getByRole('button', { name: 'Schritt hinzufügen' }).click();
@@ -51,6 +53,7 @@ test('a routine that became weekly can be unticked', async ({ page }) => {
   d.goals = [goal('r', [section('A', [step('a', 1)])], { type: 'routine', repeat: 'weekly' })];
   d.ticks = [tick('r', 'a', 'at1', MONDAY), tick('r', 'a', 'at1')];
   await open(page, [d]);
+  await openFirstStep(page, 'Title a');
   const task = page.getByRole('region', { name: 'Meine Aufgaben' }).getByRole('checkbox');
   await expect(task).toBeChecked();
   await task.click();
