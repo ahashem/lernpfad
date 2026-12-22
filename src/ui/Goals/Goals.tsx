@@ -112,7 +112,7 @@ export function GoalList({
   onEdit: (goal: Goal) => void;
   onAdd: () => void;
 }) {
-  const { data, ctx, progress, canEdit } = useApp();
+  const { data, ctx, progress, canEdit, stage } = useApp();
   const groups: Record<Group, Goal[]> = { soon: [], routine: [], later: [], over: [] };
   const goals = activeGoals(data).filter((g) => !subjectId || g.subjectId === subjectId);
   for (const g of goals.sort((a, b) => (a.date ?? '9').localeCompare(b.date ?? '9')))
@@ -136,10 +136,10 @@ export function GoalList({
       <div className={s.head}>
         <h2>{t.goals.title}</h2>
         <SubjectFilter selected={subjectId} onSelect={onSubject} />
-        {canEdit && (
+        {(canEdit || stage.childTests) && (
           <button type="button" className={shared.primary} onClick={onAdd}>
             <IconPlus size={20} aria-hidden />
-            {t.goals.add}
+            {canEdit ? t.goals.add : t.goals.addTest(stage.examWord)}
           </button>
         )}
       </div>

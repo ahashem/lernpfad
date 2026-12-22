@@ -79,3 +79,19 @@ test('every goal is two taps away from Heute on a phone', async ({ page }) => {
   await page.getByRole('link', { name: 'Heute' }).click();
   await expect(page.getByRole('heading', { name: 'Test 1' })).toBeVisible();
 });
+
+test('a child enters the next test from Klasse 5 on, without parent mode', async ({ page }) => {
+  await open(page, [child(5)]);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await page.getByRole('button', { name: 'Klassenarbeit eintragen' }).click();
+  await page.getByLabel('Termin').fill('2027-01-12');
+  await page.getByRole('button', { name: 'Eintragen', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Klassenarbeit Fach 1/ })).toBeVisible();
+});
+
+test('in Klasse 4 only a parent enters a test', async ({ page }) => {
+  await open(page, [child(4)]);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await expect(page.getByRole('heading', { name: 'Meine Ziele' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /eintragen|Neues Ziel/ })).toHaveCount(0);
+});
