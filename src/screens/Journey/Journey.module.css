@@ -18,6 +18,13 @@
   flex-direction: column;
   gap: var(--sp-3);
 }
+.path {
+  overflow: hidden;
+  border-radius: var(--r-panel);
+}
+.path > div {
+  border-radius: 0;
+}
 @media (max-width: 1399px) {
   .app {
     grid-template-columns: var(--rail-compact) minmax(0, 1fr);
