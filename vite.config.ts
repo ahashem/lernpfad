@@ -42,6 +42,14 @@ const headers = (): Plugin => ({
     this.emitFile({ type: 'asset', fileName: '_headers', source: HEADERS });
   },
 });
+/** Search engines should not list a site without an owner, such as staging. */
+const noindex = (): Plugin => ({
+  name: 'lernpfad-noindex',
+  transformIndexHtml: () =>
+    siteConfig.owner
+      ? []
+      : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' }],
+});
 const legalWarning = (): Plugin => ({
   name: 'lernpfad-legal',
   apply: 'build',
@@ -69,6 +77,7 @@ export default defineConfig({
     csp(),
     title(),
     headers(),
+    noindex(),
     legalWarning(),
     VitePWA({
       registerType: 'prompt',

@@ -179,8 +179,7 @@ export const parent = {
     evictable: 'Kann vom Browser gelöscht werden',
     memory: 'Fortschritt wird gerade nicht gespeichert.',
     askPersist: 'Dauerhaft speichern',
-    storageNote:
-      'Die Daten gehören zu genau dieser Webadresse und diesem Browser. Die Adresse ist vorläufig: Zieht die App um, nehmt ihr die Daten mit einer Sicherung mit.',
+    storageNote: 'Die Daten gehören zu genau dieser Webadresse und diesem Browser.',
     backup: 'Sicherung speichern',
     restore: 'Sicherung laden',
     lastBackup: (d: string) => `Letzte Sicherung: ${d}`,

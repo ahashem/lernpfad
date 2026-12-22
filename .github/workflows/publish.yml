@@ -1,11 +1,16 @@
-name: Publish on GitHub Pages
-# Only by hand: a merge never publishes anything.
-on: workflow_dispatch
+name: Publish staging
+on:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
 concurrency: pages
 jobs:
   build:
+    # Only the newest commit of main, and only after its checks passed.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha == github.sha
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -14,17 +19,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Build with the imprint
-        # Secrets, because the logs of a public repository are public and variables show up in them.
-        env:
-          LERNPFAD_OWNER: ${{ secrets.LERNPFAD_OWNER }}
-          LERNPFAD_EMAIL: ${{ secrets.LERNPFAD_EMAIL }}
-        run: |
-          if [ -z "$LERNPFAD_OWNER" ]; then
-            echo "::error::The secret LERNPFAD_OWNER is missing, so the site would have no imprint."
-            exit 1
-          fi
-          npm run build
+      - run: npm run build
       - run: npm run size
       - uses: actions/upload-pages-artifact@v5
         with:
