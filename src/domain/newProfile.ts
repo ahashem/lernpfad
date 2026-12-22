@@ -1,6 +1,6 @@
 import { STAGES, stageForGrade } from '../config/stages.ts';
 import { t } from '../i18n/index.ts';
-import type { YearSettings } from './types.ts';
+import type { Profile, YearSettings } from './types.ts';
 
 export type StageValues = Omit<YearSettings, 'grade'>;
 
