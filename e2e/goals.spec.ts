@@ -33,7 +33,7 @@ test('homework opens and closes when its tasks are edited', async ({ page }) => 
   const chip = page.getByRole('button', { name: /^Blatt/ }),
     edit = page.getByRole('button', { name: 'Bearbeiten' }),
     save = page.getByRole('button', { name: 'Speichern' });
-  await openFirstStep(page, 'Title a');
+  await chip.click(); // homework has no stop: its chip opens the tasks
   await page.getByRole('region', { name: 'Meine Aufgaben' }).getByRole('checkbox').click();
   await page.keyboard.press('Escape'); // closes the sheet on a phone
   await expect(chip).toContainText('geschafft');
