@@ -39,8 +39,8 @@ export function Rating({
   };
   return (
     <>
-      <section aria-label={t.step.howSafe}>
-        <h4>{t.step.howSafe}</h4>
+      <section className={s.rating} aria-label={t.step.howSafe}>
+        <h3>{t.step.howSafe}</h3>
         <div className={s.faces}>
           {LEVELS.map((l) => (
             <button key={l} type="button" aria-pressed={level === l} onClick={() => pick(l)}>

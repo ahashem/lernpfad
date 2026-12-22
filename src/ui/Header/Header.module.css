@@ -54,7 +54,7 @@
   text-align: start;
 }
 .rank {
-  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .xp {
   display: block;
@@ -205,8 +205,32 @@
     block-size: 9px;
   }
 }
-/* A narrow phone or parent mode: level and medals only, so the bar stays one row. */
-@container (max-width: 129px) {
+/* Parent mode adds a fifth button, which must still fit beside the others. */
+@media (max-width: 359px) {
+  .header {
+    gap: var(--sp-1);
+    padding-inline: 6px;
+  }
+  .level {
+    min-inline-size: 84px;
+    padding-inline: var(--sp-1);
+  }
+  .btn:not(.level) {
+    padding-inline: var(--sp-1);
+  }
+  .dots {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+    max-inline-size: 40px;
+  }
+  .dots i {
+    inline-size: 7px;
+    block-size: 7px;
+  }
+}
+/* A narrow phone or parent mode: level and medals only, so no word of the rank breaks. */
+@container (max-width: 10em) {
   .standing {
     position: absolute;
     inline-size: 1px;
