@@ -63,11 +63,36 @@ test('renaming a step by hand or by pasting keeps its progress', async ({ page }
   await expect(
     page.getByText('7 Schritte behalten ihren Fortschritt, 0 neu, 0 entfallen'),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Übernehmen' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(
     page.getByRole('button', { name: /^1\. Noch ein Name.*1 von 2 erledigt/ }),
   ).toBeVisible();
+});
+
+test('a pasted chat message replaces the template and gives tasks for today', async ({ page }) => {
+  const fresh = child(9);
+  fresh.goals[0]!.placeholder = true;
+  await open(page, [fresh]);
+  const today = page.getByRole('region', { name: 'Aufgaben für heute' });
+  await today.getByRole('checkbox').first().click();
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await page.getByRole('button', { name: 'Text einfügen' }).click();
+  await page
+    .getByLabel('Checkliste als Text')
+    .fill('Hallo zusammen,\nThemen: Brüche kürzen S. 48, Winkel messen\nTaschenrechner mitbringen');
+  await expect(page.getByRole('region', { name: 'Nicht als Schritt erkannt' })).toContainText(
+    'Hallo zusammen,',
+  );
+  await page
+    .getByRole('button', { name: 'Als Schritt übernehmen: Taschenrechner mitbringen' })
+    .click();
+  await page.getByRole('button', { name: 'Liste', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Schritt', exact: true })).toHaveCount(3);
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(
+    page.getByRole('button', { name: /^1\. Brüche kürzen.*0 von 1 erledigt/ }),
+  ).toBeVisible();
+  await expect(today).toContainText('S. 48');
 });
 
 test('a day without tasks is a free day, and homework is added without parent mode', async ({
