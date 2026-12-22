@@ -44,8 +44,13 @@ export function GoalEditor({
   );
   const [mode, setMode] = useState<'list' | 'paste'>('list'),
     [touched, setTouched] = useState(false),
+    [changed, setChanged] = useState(false),
+    [asking, setAsking] = useState(false),
     [error, setError] = useState('');
-  const set = (patch: Partial<Goal>) => setDraft((d) => ({ ...d, ...patch }));
+  const set = (patch: Partial<Goal>) => {
+    setChanged(true);
+    setDraft((d) => ({ ...d, ...patch }));
+  };
   const setSections = (sections: Section[]) => {
     setTouched(true);
     set({ sections });
@@ -69,13 +74,19 @@ export function GoalEditor({
     if (await attempt(saveGoal(next))) onClose(next.id);
   };
 
+  const leave = () => (changed ? setAsking(true) : onClose());
+
   return (
     <Dialog
       title={goal ? t.editor.editTitle : t.editor.newTitle}
-      onClose={() => onClose()}
+      onClose={leave}
       dismissable={false}
     >
-      <form className={shared.stack} onSubmit={(e) => void attempt(submit(e))}>
+      <form
+        className={shared.stack}
+        onSubmit={(e) => void attempt(submit(e))}
+        onChange={() => setChanged(true)}
+      >
         <GoalFields draft={draft} set={set} />
         <MoreFields draft={draft} set={set} />
 
@@ -116,7 +127,7 @@ export function GoalEditor({
           </p>
         )}
         <div className={`${shared.end} ${s.actions}`}>
-          <button type="button" className={shared.btn} onClick={() => onClose()}>
+          <button type="button" className={shared.btn} onClick={leave}>
             {t.common.cancel}
           </button>
           <button type="submit" className={shared.primary} disabled={!sub}>
@@ -124,7 +135,20 @@ export function GoalEditor({
           </button>
         </div>
       </form>
-      {goal && sub && <GoalActions goal={goal} subject={sub} onClose={onClose} />}
+      {goal && sub && <GoalActions goal={goal} subject={sub} changed={changed} onClose={onClose} />}
+      {asking && (
+        <Dialog title={t.editor.discard} centered onClose={() => setAsking(false)}>
+          <p>{t.editor.discardAsk}</p>
+          <div className={shared.row}>
+            <button type="button" className={shared.btn} onClick={() => setAsking(false)}>
+              {t.editor.keepEditing}
+            </button>
+            <button type="button" className={shared.danger} onClick={() => onClose()}>
+              {t.editor.discardYes}
+            </button>
+          </div>
+        </Dialog>
+      )}
     </Dialog>
   );
 }
