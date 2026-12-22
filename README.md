@@ -19,7 +19,7 @@ npm run size       # checks dist/ against the 200 KB budget
 npm run e2e        # browser tests against dist/, so build first
 ```
 
-The browser tests need `npx playwright install chromium webkit` once. To use a Chromium that is already installed, set `CHROMIUM_PATH` and add `-- --project=chromium`.
+The browser tests need `npx playwright install chromium webkit` once. To use a Chromium that is already installed, set `CHROMIUM_PATH` and add `-- --project=chromium`. GitHub runs them for every pull request, in Chromium and in WebKit, the engine of Safari.
 
 ## Publishing
 
