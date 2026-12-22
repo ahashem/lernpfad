@@ -315,13 +315,20 @@ export const child = {
     save: 'Eintragen',
     need: 'Bitte schreib auf, was zu tun ist.',
   },
+  schoolYear: {
+    name: (y: string) => `Schuljahr ${y.replace('-', '/')}`,
+    start: 'Neues Schuljahr starten',
+    askAdult:
+      'Hol eine erwachsene Person dazu. Sie hält zuerst „Eltern“ gedrückt und tippt dann noch einmal hier.',
+  },
   subjects: { title: 'Fächer', open: (c: number) => count(c, 'Ziel', 'Ziele') },
   goals: {
     title: 'Ziele',
     add: 'Neues Ziel',
     routines: (c: number) => `Routinen (${c})`,
     later: (c: number) => `Später (${c})`,
-    finished: (c: number) => `Geschafft (${c})`,
+    over: (c: number) => `Vorbei (${c})`,
+    shelved: (c: number) => `Frühere Schuljahre (${c})`,
     empty: 'Hier gibt es noch kein Ziel.',
     emptyParent: 'Lege das erste Ziel an, zum Beispiel den nächsten Test.',
     emptyChild: 'Frag eine erwachsene Person, ob ihr zusammen eins anlegt.',

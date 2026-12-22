@@ -1,13 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
-import { fileSafe, saveFile } from '../../app/hooks.ts';
-import { updateProfile } from '../../db/profiles.ts';
-import { exportBackup } from '../../db/backup.ts';
+import { saveBackup } from '../../app/saveBackup.ts';
 import { isPersisted, persist, useProfiles, useStoreKind } from '../../db/index.ts';
 import { backupDue } from '../../domain/backupDue.ts';
-import { toDay } from '../../domain/dates.ts';
-import type { Profile } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { ImportPathDialog } from '../../ui/Files/ImportPathDialog.tsx';
 import { RestoreDialog } from '../../ui/Files/RestoreDialog.tsx';
@@ -23,12 +19,6 @@ export function StorageSettings() {
     void attempt(isPersisted().then(setPersisted));
   }, []);
   const { profile } = data;
-  const backup = async (list: readonly Profile[], name: string) => {
-    const now = new Date(),
-      file = await exportBackup(list.map((p) => p.id));
-    if (!(await saveFile(`lernpfad-${fileSafe(name)}-${toDay(now)}.json`, file))) return;
-    for (const p of list) await updateProfile(p.id, { lastBackupAt: now.getTime() });
-  };
   return (
     <>
       <p role="status">
@@ -55,7 +45,7 @@ export function StorageSettings() {
         <button
           type="button"
           className={shared.primary}
-          onClick={() => void attempt(backup([profile], profile.nickname))}
+          onClick={() => void attempt(saveBackup([profile], profile.nickname))}
         >
           {t.settings.backup}
         </button>
@@ -63,7 +53,7 @@ export function StorageSettings() {
           <button
             type="button"
             className={shared.btn}
-            onClick={() => void attempt(backup(profiles, t.settings.allName))}
+            onClick={() => void attempt(saveBackup(profiles, t.settings.allName))}
           >
             {t.settings.backupAll}
           </button>

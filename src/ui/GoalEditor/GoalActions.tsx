@@ -38,17 +38,19 @@ export function GoalActions({
           <button type="button" className={shared.btn} disabled={changed} onClick={share}>
             {t.editor.export}
           </button>
-          <button
-            type="button"
-            className={shared.btn}
-            disabled={changed}
-            onClick={() => {
-              void attempt(setGoalDone(goal.id, goal.doneAt === undefined));
-              onClose(goal.id);
-            }}
-          >
-            {goal.doneAt === undefined ? t.goals.markDone : t.goals.reopen}
-          </button>
+          {!goal.shelvedIn && (
+            <button
+              type="button"
+              className={shared.btn}
+              disabled={changed}
+              onClick={() => {
+                void attempt(setGoalDone(goal.id, goal.doneAt === undefined));
+                onClose(goal.id);
+              }}
+            >
+              {goal.doneAt === undefined ? t.goals.markDone : t.goals.reopen}
+            </button>
+          )}
           <button type="button" className={shared.danger} onClick={() => setAsking(true)}>
             {t.editor.delete}
           </button>

@@ -15,6 +15,7 @@ import { Header } from '../../ui/Header/Header.tsx';
 import { InstallCard } from '../../ui/Install/InstallCard.tsx';
 import { PathMap } from '../../ui/PathMap/PathMap.tsx';
 import shared from '../../ui/shared.module.css';
+import { NewYearButton } from '../../ui/SchoolYear/NewYearButton.tsx';
 import { StepPanel } from '../../ui/StepPanel/StepPanel.tsx';
 import { SubjectRail } from '../../ui/SubjectRail/SubjectRail.tsx';
 import { TodayCard } from '../../ui/TodayCard/TodayCard.tsx';
@@ -22,6 +23,9 @@ import { WeekGoalDialog } from '../../ui/WeekGoal/WeekGoalDialog.tsx';
 import { WordArt } from '../../ui/WordArt/WordArt.tsx';
 import s from './Journey.module.css';
 import { useSelection, type JourneySelection } from './useSelection.ts';
+
+/** Hidden from families until the official topics can be released with it. */
+const NEW_YEAR = import.meta.env.DEV;
 
 type Open = 'badges' | 'new' | 'edit' | 'homework' | 'lookback' | 'switch' | 'week' | null;
 
@@ -115,6 +119,7 @@ export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () =>
         onHintDone={onHintDone}
       />
       <main className={s.main}>
+        {NEW_YEAR && <NewYearButton />}
         <div className={s.today}>
           <TodayCard onShow={show} onHomework={() => setOpen('homework')} />
         </div>

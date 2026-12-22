@@ -1,6 +1,6 @@
 import { stageValues } from '../domain/newProfile.ts';
 import { goalsToShelve, yearOf } from '../domain/schoolYear.ts';
-import type { ID, Profile, Subject, YearSettings } from '../domain/types.ts';
+import type { Goal, ID, Profile, Subject, YearSettings } from '../domain/types.ts';
 import { write } from './index.ts';
 import { loadAll } from './store.ts';
 
@@ -13,6 +13,8 @@ export interface YearStart {
   archive: ID[];
   revive: ID[];
   add: Subject[];
+  /** A routine that the family wants to begin with. */
+  routine?: Goal;
 }
 
 /** Puts the old year away. No tick, rating, badge or finish date is touched, so XP and cups stay. */
@@ -24,11 +26,12 @@ export const startYear = (id: ID, start: YearStart): Promise<void> =>
       { grade, archive, revive, add } = start,
       old = yearOf(profile);
     if (start.schoolYear <= old) return; // a second tap
-    for (const g of goalsToShelve(d, archive)) await tx.put('goals', { ...g, shelvedIn: old });
+    for (const g of goalsToShelve(d, start)) await tx.put('goals', { ...g, shelvedIn: old });
     for (const s of d.subjects)
       if (archive.includes(s.id) || revive.includes(s.id))
         await tx.put('subjects', { ...s, archived: archive.includes(s.id) });
     await tx.add('subjects', add);
+    if (start.routine) await tx.add('goals', [start.routine]);
     const given: Partial<YearSettings> = { ...(start.useStage ? stageValues(grade) : {}), grade };
     const replaced = Object.keys(given).map((k) => [k, profile[k as keyof YearSettings]]);
     // The parent's own overrides and weekdays stay in both cases.

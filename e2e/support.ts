@@ -50,9 +50,9 @@ export const backupFile = (profiles: ProfileData[]) => ({
   ),
 });
 
-export async function open(page: Page, profiles: ProfileData[]): Promise<void> {
+export async function open(page: Page, profiles: ProfileData[], url = APP): Promise<void> {
   await page.clock.setFixedTime(NOW);
-  await page.goto(APP);
+  await page.goto(url);
   await page.getByRole('button', { name: 'Ich habe eine Sicherung' }).click();
   await page.getByLabel('Datei auswählen').setInputFiles(backupFile(profiles));
   await page.getByRole('button', { name: 'Jetzt laden' }).click();
@@ -60,8 +60,8 @@ export async function open(page: Page, profiles: ProfileData[]): Promise<void> {
 }
 
 /** On a phone the step panel is a sheet that opens with a tap on the step. */
-export async function openFirstStep(page: Page): Promise<void> {
-  const stop = page.getByRole('button', { name: /^1\. Schritt 1/ });
+export async function openFirstStep(page: Page, title = 'Schritt 1'): Promise<void> {
+  const stop = page.getByRole('button', { name: `1. ${title},` });
   if ((page.viewportSize()?.width ?? 0) < 1000) await stop.click();
 }
 

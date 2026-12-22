@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { APP, child, open, openFirstStep, openSettings } from './support.ts';
+import { APP, child, open, openFirstStep } from './support.ts';
 
 type Failing = { full: boolean; broken: 'open' | 'none' | 'all' };
 type Methods = Record<string, (this: object, ...args: unknown[]) => unknown>;
@@ -134,7 +134,7 @@ const goalsIn = (page: Page) =>
     return { version: db.version, goals };
   });
 
-test('version 1 data survives the upgrade, a new school year and its undo', async ({ page }) => {
+test('version 1 data survives the upgrade unchanged', async ({ page }) => {
   const { profile, subjects, goals } = child(9),
     rows: Record<string, object[]> = { profiles: [profile], subjects, goals };
   await page.route('**/empty', (r) => r.fulfill({ contentType: 'text/html', body: '<p>' }));
@@ -162,12 +162,4 @@ test('version 1 data survives the upgrade, a new school year and its undo', asyn
   await page.goto(APP);
   await expect(page.getByRole('heading', { name: 'Test 1' })).toBeVisible();
   expect(await goalsIn(page)).toEqual({ version: 20, goals });
-
-  await openSettings(page);
-  await page.getByRole('button', { name: 'Neues Schuljahr vorbereiten' }).click();
-  await expect(page.getByText('1 offenes Ziel wird abgelegt')).toBeVisible();
-  await page.getByRole('button', { name: 'Schuljahr starten' }).click();
-  await expect.poll(() => goalsIn(page)).toMatchObject({ goals: [{ shelvedIn: '1969-70' }] });
-  await page.getByRole('button', { name: 'Start des Schuljahres rückgängig machen' }).click();
-  await expect.poll(() => goalsIn(page)).toEqual({ version: 20, goals });
 });

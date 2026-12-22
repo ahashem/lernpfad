@@ -2,7 +2,7 @@ import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { diffDays, fromDay } from '../../domain/dates.ts';
-import { countGoal, isOver } from '../../domain/progress.ts';
+import { complete, countGoal, isOver, type Progress } from '../../domain/progress.ts';
 import type { Day, Goal, ID } from '../../domain/types.ts';
 import { isGoalLocked } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
@@ -10,21 +10,27 @@ import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
 import s from './Goals.module.css';
 
 const LATER_DAYS = 30;
-type Group = 'main' | 'routine' | 'later' | 'over';
-export function groupOf(g: Goal, today: Day): Group {
-  if (isOver(g, today)) return 'over';
+type Group = 'main' | 'routine' | 'later' | 'over' | 'shelved';
+const isDone = (g: Goal, p: Progress, today: Day): boolean =>
+  g.doneAt !== undefined || complete(countGoal(p, g, today));
+
+export function groupOf(g: Goal, p: Progress, today: Day): Group {
+  if (g.shelvedIn) return 'shelved';
+  const isPast = g.date !== null && g.date < today;
+  if (isOver(g, today) || (g.type === 'project' && isPast && isDone(g, p, today))) return 'over';
   if (g.type === 'routine') return 'routine';
   if (g.date ? diffDays(today, g.date) > LATER_DAYS : isGoalLocked(g, today)) return 'later';
   return 'main';
 }
 
-export function goalWhen(g: Goal, today: Day): string {
-  if (isOver(g, today)) return t.time.done;
+function goalWhen(g: Goal, p: Progress, today: Day): string {
+  if (g.shelvedIn) return t.schoolYear.name(g.shelvedIn);
+  if (groupOf(g, p, today) === 'over') return isDone(g, p, today) ? t.time.done : t.time.over;
   if (g.type === 'routine')
     return g.startsOn && g.startsOn > today
       ? t.time.from(t.common.date(fromDay(g.startsOn)))
       : t.time[g.repeat];
-  if (g.type === 'homework' && g.date && g.date < today) return t.time.stillOpen;
+  if (g.date && g.date < today) return t.time.stillOpen;
   return g.date ? t.time.left(diffDays(today, g.date)) : g.windowText || t.time.open;
 }
 
@@ -69,11 +75,12 @@ export function GoalChips({
     routine: [] as Goal[],
     later: [] as Goal[],
     over: [] as Goal[],
+    shelved: [] as Goal[],
   };
-  for (const g of goals) groups[groupOf(g, ctx.today)].push(g);
+  for (const g of goals) groups[groupOf(g, progress, ctx.today)].push(g);
   const chip = (g: Goal) => {
     const c = countGoal(progress, g, ctx.today),
-      when = goalWhen(g, ctx.today);
+      when = goalWhen(g, progress, ctx.today);
     return (
       <li key={g.id}>
         <button
@@ -97,7 +104,8 @@ export function GoalChips({
   const folded = [
     { key: 'routine' as const, label: t.goals.routines },
     { key: 'later' as const, label: t.goals.later },
-    { key: 'over' as const, label: t.goals.finished },
+    { key: 'over' as const, label: t.goals.over },
+    { key: 'shelved' as const, label: t.goals.shelved },
   ].filter((f) => groups[f.key].length > 0);
   return (
     <div className={s.chips} role="group" aria-label={t.goals.title}>

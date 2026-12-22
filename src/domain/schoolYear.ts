@@ -1,4 +1,4 @@
-import { schoolYearOf, toDay } from './dates.ts';
+import { addDays, firstDayOf, schoolYearOf, toDay } from './dates.ts';
 import type { Day, Goal, ID, Profile, ProfileData } from './types.ts';
 
 /** Without a started year, a child is in the school year in which the profile was made. */
@@ -10,19 +10,20 @@ export function nextYear(profile: Pick<Profile, 'year' | 'createdAt'>, today: Da
   const now = schoolYearOf(today),
     own = yearOf(profile);
   if (own < now) return now;
-  return own === now ? schoolYearOf(`${Number(now.slice(0, 4)) + 1}-08-01`) : null;
+  return own === now ? schoolYearOf(addDays(firstDayOf(now), 366)) : null;
 }
 
-/** Everything of the old year, except running routines of subjects that go on. */
+/** Everything of the old year. In subjects that go on, running routines and goals with a date in the new year stay. */
 export function goalsToShelve(
   d: Pick<ProfileData, 'goals' | 'subjects'>,
-  archive: readonly ID[],
+  { schoolYear, archive }: { schoolYear: string; archive: readonly ID[] },
 ): Goal[] {
   const goesOn = new Set(
-    d.subjects.filter((s) => !s.archived && !archive.includes(s.id)).map((s) => s.id),
-  );
-  return d.goals.filter(
-    (g) =>
-      !g.shelvedIn && !(g.type === 'routine' && g.doneAt === undefined && goesOn.has(g.subjectId)),
-  );
+      d.subjects.filter((s) => !s.archived && !archive.includes(s.id)).map((s) => s.id),
+    ),
+    first = firstDayOf(schoolYear);
+  const stays = (g: Goal) =>
+    goesOn.has(g.subjectId) &&
+    (g.type === 'routine' ? g.doneAt === undefined : g.date !== null && g.date >= first);
+  return d.goals.filter((g) => !g.shelvedIn && !stays(g));
 }
