@@ -25,6 +25,7 @@ export function GoalActions({
 }) {
   const { data, neutral } = useApp();
   const [asking, setAsking] = useState(false);
+  const closed = goal.doneAt !== undefined || goal.shelvedIn !== undefined;
   const share = () =>
     void attempt(
       saveFile(`${fileSafe(goal.title)}.lernpfad.json`, exportPath(goal, subject, data.profile)),
@@ -43,11 +44,11 @@ export function GoalActions({
             className={shared.btn}
             disabled={changed}
             onClick={() => {
-              void attempt(setGoalDone(goal.id, goal.doneAt === undefined));
+              void attempt(setGoalDone(goal.id, !closed));
               onClose(goal.id);
             }}
           >
-            {goal.doneAt === undefined ? t.goals.markDone : t.goals.reopen}
+            {closed ? t.goals.reopen : t.goals.markDone}
           </button>
           <button type="button" className={shared.danger} onClick={() => setAsking(true)}>
             {t.editor.delete}

@@ -75,11 +75,12 @@ export const saveGoal = (goal: Goal): Promise<void> =>
       await closeHomework(tx, next, { today: toDay(new Date(now)), now });
   });
 
+/** Opening a goal again also brings it back from the school year it was put away with. */
 export const setGoalDone = (id: ID, done: boolean): Promise<void> =>
   write(async (tx) => {
     const g = await tx.get('goals', id);
     if (!g) return;
-    const { doneAt: _old, ...rest } = g;
+    const { doneAt: _old, shelvedIn: _year, ...rest } = g;
     await tx.put('goals', {
       ...rest,
       ...(done ? { doneAt: Date.now() } : {}),
