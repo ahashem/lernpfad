@@ -166,3 +166,16 @@ test('homework for tomorrow joins the plan of a day that is already finished', a
   await expect(today.getByRole('button', { name: /^Geschafft/ })).toBeVisible();
   await expect(today.getByRole('heading', { name: 'Fertig für heute!' })).toBeHidden();
 });
+
+test('a wrong tick is taken back on the finished day', async ({ page }) => {
+  await open(page, [child(1)]);
+  const today = page.getByRole('region', { name: 'Aufgaben für heute' });
+  await today.getByRole('button', { name: /^Geschafft/ }).click();
+  await page.getByRole('button', { name: 'Weiter so!' }).click();
+  await page.waitForTimeout(550); // two quick taps count as one
+  await today.getByRole('button', { name: 'Später' }).click();
+  await today.getByText('1 Aufgabe geschafft').click();
+  await today.getByRole('checkbox', { checked: true }).click();
+  await expect(today.getByRole('button', { name: /^Geschafft/ })).toBeVisible();
+  await expect(today.getByRole('heading', { name: 'Fertig für heute!' })).toBeHidden();
+});

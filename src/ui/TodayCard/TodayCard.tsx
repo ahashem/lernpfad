@@ -137,7 +137,7 @@ export function TodayCard({
   return (
     <section className={s.card} data-finished={finished || undefined} aria-label={t.today.region}>
       {celebrating ? (
-        <DoneDay count={items.length} />
+        <DoneDay count={items.length}>{list(items)}</DoneDay>
       ) : (
         <Head mood={mood} intro={intro}>
           {homework}
