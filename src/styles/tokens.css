@@ -93,7 +93,7 @@
   --fs-2xl: calc(var(--fs-base) * 1.875); /* 30px */
   --fs-3xl: calc(var(--fs-base) * 2.5); /* 40px */
   --fs-goal: clamp(22px, 2.2vw, 32px);
-  --fs-art: clamp(30px, 6vw, 92px);
+  --fs-art: clamp(22px, 2.6vw, 30px);
   --lh-tight: 1.05;
   --lh-snug: 1.25;
   --lh-body: 1.5;

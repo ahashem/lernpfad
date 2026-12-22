@@ -2,10 +2,8 @@
 .art {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
   gap: 0 0.28em;
-  padding: var(--sp-3) var(--sp-3) var(--sp-2);
   font: 400 var(--fs-art)/1.05 var(--f-art);
   color: var(--c-ink);
 }

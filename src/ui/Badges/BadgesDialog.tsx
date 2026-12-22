@@ -3,6 +3,7 @@ import IconTrophy from '@tabler/icons-react/icons/IconTrophy';
 import { useApp } from '../../app/context.ts';
 import { BADGES, CUPS } from '../../config/badges.ts';
 import { cupIndex, safeStepsBySubject } from '../../domain/badges.ts';
+import { levelInfo, xpOf } from '../../domain/xp.ts';
 import { t } from '../../i18n/index.ts';
 import { CUP_COLORS } from '../Celebration/Celebration.tsx';
 import { Dialog } from '../Dialog/Dialog.tsx';
@@ -11,9 +12,11 @@ import s from './BadgesDialog.module.css';
 export function BadgesDialog({ onClose }: { onClose: () => void }) {
   const { data, progress } = useApp();
   const steps = safeStepsBySubject(data, progress),
-    earned = new Set(data.earned.map((e) => e.badgeId));
+    earned = new Set(data.earned.map((e) => e.badgeId)),
+    level = levelInfo(xpOf(data));
   return (
     <Dialog title={t.badges.title} onClose={onClose}>
+      <p>{t.badges.nextLevel(level.toNext, level.level + 1)}</p>
       <h3>{t.cup.title}</h3>
       <ul className={s.grid}>
         {data.subjects

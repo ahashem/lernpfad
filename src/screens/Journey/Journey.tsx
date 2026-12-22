@@ -19,7 +19,6 @@ import { StepPanel } from '../../ui/StepPanel/StepPanel.tsx';
 import { SubjectRail } from '../../ui/SubjectRail/SubjectRail.tsx';
 import { TodayCard } from '../../ui/TodayCard/TodayCard.tsx';
 import { WeekGoalDialog } from '../../ui/WeekGoal/WeekGoalDialog.tsx';
-import { WordArt } from '../../ui/WordArt/WordArt.tsx';
 import s from './Journey.module.css';
 import { useSelection, type JourneySelection } from './useSelection.ts';
 
@@ -77,7 +76,7 @@ function GoalView({
 }
 
 export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () => void }) {
-  const { data, stage, canEdit, parent } = useApp();
+  const { canEdit, parent } = useApp();
   const selection = useSelection(),
     { subjectId, goals, goal, step, access, select } = selection;
   const [open, setOpen] = useState<Open>(null),
@@ -103,11 +102,6 @@ export function Journey({ hint, onHintDone }: { hint: boolean; onHintDone: () =>
 
   return (
     <>
-      {stage.header === 'art' ? (
-        <WordArt text={data.profile.motto} />
-      ) : (
-        <h1 className={s.motto}>{data.profile.motto}</h1>
-      )}
       <Header
         onWeekGoal={() => setOpen('week')}
         onBadges={() => setOpen('badges')}
