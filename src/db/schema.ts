@@ -12,6 +12,8 @@ export const LIMITS = {
   sections: 40,
   steps: 200,
   tasks: 1000,
+  archivedSteps: 2000,
+  archivedTasks: 10_000,
   text: 500,
 } as const;
 
@@ -40,22 +42,30 @@ const step = z.object({
   hint: text.optional(),
   hidden: z.boolean().optional(),
   archived: z.boolean().optional(),
-  tasks: z.array(task).max(LIMITS.tasks),
+  tasks: z.array(task).max(LIMITS.tasks + LIMITS.archivedTasks),
 });
 const section = z.object({
   id,
   title: text,
   day: day.optional(),
-  steps: z.array(step).max(LIMITS.steps),
+  steps: z.array(step).max(LIMITS.steps + LIMITS.archivedSteps),
 });
 
-type Sized = { steps: { tasks: unknown[] }[] }[];
+type Archivable = { archived?: boolean | undefined };
+type Sized = { steps: (Archivable & { tasks: (Archivable & { text: string })[] })[] }[];
+/** Archived entries only carry progress. They have their own cap and take no room from the checklist. */
 const withinLimits = (sections: Sized): boolean => {
-  const steps = sections.flatMap((s) => s.steps);
+  const steps = sections.flatMap((s) => s.steps),
+    tasks = steps.flatMap((s) => s.tasks.map((k) => s.archived || k.archived));
+  const active = steps.filter((s) => !s.archived).length,
+    activeTasks = tasks.filter((archived) => !archived).length;
   return (
-    sections.length <= LIMITS.sections &&
-    steps.length <= LIMITS.steps &&
-    steps.reduce((a, s) => a + s.tasks.length, 0) <= LIMITS.tasks
+    sections.filter((s) => !s.steps.length || s.steps.some((x) => !x.archived)).length <=
+      LIMITS.sections &&
+    active <= LIMITS.steps &&
+    steps.length - active <= LIMITS.archivedSteps &&
+    activeTasks <= LIMITS.tasks &&
+    tasks.length - activeTasks <= LIMITS.archivedTasks
   );
 };
 const unique = (ids: string[]) => new Set(ids).size === ids.length;

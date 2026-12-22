@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import { exportBackup, readBackup, restoreBackup } from '../../src/db/backup.ts';
 import { makeHomework, saveGoal } from '../../src/db/goals.ts';
 import { createProfile } from '../../src/db/profiles.ts';
-import { data, goal } from './fixtures.ts';
+import { goalIssue } from '../../src/db/schema.ts';
+import { data, goal, section, step, tick } from './fixtures.ts';
 
 // Without a browser the app runs on its memory store.
 const restored = async () => {
@@ -20,4 +21,21 @@ it('restores a backup in which an older version saved a mistyped year', async ()
   const old = data({ goals: [goal('g', [], { date: '0027-01-20' })] });
   await restoreBackup([old], () => 'replace');
   expect(await restored()).toMatchObject([{ id: 'g', date: null }]);
+});
+it('restores and edits a goal whose archived steps go beyond the limits', async () => {
+  const list = (name: string, steps: number, tasks: number) => [
+    section(
+      name,
+      Array.from({ length: steps }, (_, i) => step(`${name}${i}`, tasks)),
+    ),
+  ];
+  const old = list('old', 200, 5);
+  const ticks = old[0]!.steps.map((s) => tick('g', s.id, s.tasks[0]!.id));
+  await restoreBackup([data({ goals: [goal('g', old)], ticks })], () => 'replace');
+  await saveGoal(goal('g', list('new', 200, 5)));
+  const [saved] = await restored();
+  expect(saved!.sections[0]!.steps).toHaveLength(400);
+  expect(goalIssue(saved!)).toBeNull();
+  expect(goalIssue(goal('g', list('big', 201, 1)))).toBe('size');
+  expect(goalIssue(goal('g', list('big', 1, 1001)))).toBe('size');
 });
