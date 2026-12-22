@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { child, open } from './support.ts';
+import { child, open, openFirstStep } from './support.ts';
 
 type Failing = { full: boolean; broken: 'open' | 'none' | 'all' };
 type Methods = Record<string, (this: object, ...args: unknown[]) => unknown>;
@@ -56,6 +56,7 @@ const UNREADABLE = /nicht erreichbar.*Bitte lade die Seite neu/;
 test('on a full disk a rating goes on in memory', async ({ page }) => {
   await breakable(page);
   await open(page, [child(9)]);
+  await openFirstStep(page);
   await page.evaluate(() => Object.assign(window, { full: true }));
   await page.getByRole('button', { name: 'ganz gut', exact: true }).click();
   await expect(page.getByRole('button', { name: 'ganz gut', exact: true })).toHaveAttribute(
