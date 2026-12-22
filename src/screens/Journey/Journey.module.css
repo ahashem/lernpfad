@@ -7,6 +7,25 @@
   margin-inline: auto;
   padding: var(--sp-3) var(--sp-5);
 }
+/* Today and the path stand side by side where both have room. On narrow screens the path follows. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+.columns > :first-child {
+  flex: 999 1 560px;
+  min-inline-size: 0;
+}
+.way {
+  /* 540px holds three stops in a row, which keeps a path of 7 steps on a laptop screen. */
+  flex: 1 1 540px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-inline-size: 0;
+}
 .path {
   overflow: hidden;
   border-radius: var(--r-panel);

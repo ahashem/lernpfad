@@ -55,3 +55,12 @@ test('a child ticks the big task and rates it in the same card', async ({ page }
   await card.getByRole('button', { name: 'ganz gut' }).click();
   await expect(card.getByRole('button', { name: /^Geschafft/ })).toBeVisible();
 });
+
+test('tasks and path share the first screen of a laptop and of a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page, [child(6)]);
+  const next = page.getByRole('button', { name: /^1\. Schritt 1/ });
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('heading', { name: 'Test 1' })).toBeInViewport();
+});

@@ -155,27 +155,32 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
         onHintDone={onHintDone}
       />
       <main className={s.main}>
-        {page === 'today' && (
-          <div className={s.today}>
-            <TodayCard onShow={show} onHomework={() => setOpen('homework')} />
-          </div>
-        )}
-        {parent && <InstallCard />}
         {page === 'today' ? (
-          <PathView
-            selection={selection}
-            revealRef={revealRef}
-            onPick={pickStep}
-            onOpen={setOpen}
-          />
+          <>
+            <div className={s.columns}>
+              <TodayCard onShow={show} onHomework={() => setOpen('homework')} />
+              <div className={s.way}>
+                <PathView
+                  selection={selection}
+                  revealRef={revealRef}
+                  onPick={pickStep}
+                  onOpen={setOpen}
+                />
+              </div>
+            </div>
+            {parent && <InstallCard />}
+          </>
         ) : (
-          <GoalList
-            subjectId={filter}
-            onSubject={setFilter}
-            onOpen={openGoal}
-            onEdit={editGoal}
-            onAdd={() => setOpen('new')}
-          />
+          <>
+            {parent && <InstallCard />}
+            <GoalList
+              subjectId={filter}
+              onSubject={setFilter}
+              onOpen={openGoal}
+              onEdit={editGoal}
+              onAdd={() => setOpen('new')}
+            />
+          </>
         )}
         {sheet && panel && (
           <Dialog title={t.step.panel} sheet hideTitle onClose={() => setSheet(false)}>
