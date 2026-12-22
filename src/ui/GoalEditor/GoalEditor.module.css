@@ -22,6 +22,10 @@
 .line > input {
   font-weight: var(--fw-label);
 }
+.line > span:first-child {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
 .tools {
   display: flex;
   flex: none;

@@ -1,0 +1,41 @@
+.page {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  align-items: center;
+  gap: var(--sp-8) var(--sp-10);
+  inline-size: min(100%, 1120px);
+  margin-inline: auto;
+  padding: var(--sp-6) var(--sp-4);
+}
+.pitch,
+.sample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.name {
+  color: var(--c-primary);
+  font: 400 var(--fs-xl) / var(--lh-tight) var(--f-art);
+}
+.pitch h1 {
+  font-size: clamp(var(--fs-2xl), 4vw, var(--fs-3xl));
+}
+.lead {
+  font-size: var(--fs-lg);
+}
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  font-weight: var(--fw-label);
+}
+.facts li {
+  display: flex;
+  gap: var(--sp-2);
+}
+.facts svg {
+  color: var(--c-success);
+}
+.sample figcaption {
+  color: var(--c-ink-soft);
+}
