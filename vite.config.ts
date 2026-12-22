@@ -41,9 +41,9 @@ const legalWarning = (): Plugin => ({
   name: 'lernpfad-legal',
   apply: 'build',
   buildEnd() {
-    for (const [page, text] of Object.entries(siteConfig))
-      if (!text.some((l) => l.trim()))
-        this.warn(`site.config.ts: "${page}" is empty. Fill it in before publishing.`);
+    for (const [name, value] of Object.entries(siteConfig))
+      if (!value.trim())
+        this.warn(`site.config.ts: "${name}" is empty. Set its build variable before publishing.`);
   },
 });
 
