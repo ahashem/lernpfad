@@ -12,6 +12,7 @@ import { t } from '../../i18n/index.ts';
 import { Dialog } from '../../ui/Dialog/Dialog.tsx';
 import { EmptyGoals, GoalBanner } from '../../ui/Goals/GoalBanner.tsx';
 import { GoalList } from '../../ui/Goals/Goals.tsx';
+import { TestDialog } from '../../ui/Goals/TestDialog.tsx';
 import { Header } from '../../ui/Header/Header.tsx';
 import { InstallCard } from '../../ui/Install/InstallCard.tsx';
 import { PathMap } from '../../ui/PathMap/PathMap.tsx';
@@ -32,13 +33,19 @@ interface DialogProps {
   onSaved: (id?: ID) => void;
 }
 function Dialogs({ open, goal, subjectId, onClose, onSaved }: DialogProps) {
+  const { canEdit } = useApp();
   return (
     <>
       {open === 'badges' && <BadgesDialog onClose={onClose} />}
       {open === 'switch' && <SwitcherDialog onClose={onClose} />}
       {open === 'week' && <WeekGoalDialog onClose={onClose} />}
       {open === 'homework' && <HomeworkDialog subjectId={subjectId} onClose={onSaved} />}
-      {open === 'new' && <GoalEditor goal={null} subjectId={subjectId} onClose={onSaved} />}
+      {open === 'new' &&
+        (canEdit ? (
+          <GoalEditor goal={null} subjectId={subjectId} onClose={onSaved} />
+        ) : (
+          <TestDialog subjectId={subjectId} onClose={onSaved} />
+        ))}
       {open === 'edit' && goal && (
         <GoalEditor goal={goal} subjectId={subjectId} onClose={onSaved} />
       )}

@@ -72,17 +72,18 @@ export function GoalBanner({
 }
 
 export function EmptyGoals({ onAdd }: { onAdd: () => void }) {
-  const { canEdit } = useApp();
+  const { canEdit, stage } = useApp();
+  const childText = stage.childTests ? t.goals.emptyTest : t.goals.emptyChild;
   return (
     <div className={`${shared.panel} ${s.empty}`}>
       <h2>
         <span data-marker>{t.goals.empty}</span>
       </h2>
-      <p>{canEdit ? t.goals.emptyParent : t.goals.emptyChild}</p>
-      {canEdit && (
+      <p>{canEdit ? t.goals.emptyParent : childText}</p>
+      {(canEdit || stage.childTests) && (
         <button type="button" className={shared.primary} onClick={onAdd}>
           <IconPlus size={20} aria-hidden />
-          {t.goals.add}
+          {canEdit ? t.goals.add : t.goals.addTest(stage.examWord)}
         </button>
       )}
     </div>
