@@ -256,13 +256,12 @@ export const child = {
     'Legende',
   ],
   header: {
-    xp: (xp: number, toNext: number, level: number) =>
-      `${xp} XP · noch ${toNext} bis Level ${level}`,
+    rankXp: (rank: string, xp: number) => `${rank} · ${xp} XP`,
     level: (l: number) => `Level ${l}`,
+    levelWord: 'Level',
+    badgesDone: 'Abzeichen geschafft',
     days: (a: number, b: number) => `Lerntage diese Woche: ${a} von ${b}. Wochenziel ändern`,
     daysShort: 'Lerntage',
-    badges: 'Abzeichen',
-    badgesLabel: (c: number) => `${c} Abzeichen geschafft`,
     profile: (name: string) => `Profil wechseln, jetzt ${name}`,
     parents: 'Eltern',
     parentsEnd: 'Eltern-Modus beenden',
@@ -426,6 +425,7 @@ export const child = {
   badges: {
     title: 'Pokale und Abzeichen',
     list: 'Abzeichen',
+    nextLevel: (toNext: number, level: number) => `Noch ${toNext} XP bis Level ${level}`,
     earned: 'geschafft',
     open: 'noch offen',
   },

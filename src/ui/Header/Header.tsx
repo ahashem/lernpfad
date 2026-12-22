@@ -11,6 +11,7 @@ import { cupIndex, safeStepsBySubject } from '../../domain/badges.ts';
 import { daysThisWeek } from '../../domain/routine.ts';
 import { levelInfo, XP_PER_LEVEL, xpOf } from '../../domain/xp.ts';
 import { t } from '../../i18n/index.ts';
+import { WordArt } from '../WordArt/WordArt.tsx';
 import s from './Header.module.css';
 
 const HOLD_MS = 1500;
@@ -86,8 +87,36 @@ function ParentButton({ dot }: { dot: boolean }) {
     >
       <span className={s.fill} aria-hidden="true" />
       {parent ? <IconLockOpen size={22} aria-hidden /> : <IconLock size={22} aria-hidden />}
-      <span className={s.label}>{t.header.parents}</span>
       {dot && <span className={s.dot} aria-hidden="true" />}
+    </button>
+  );
+}
+
+function LevelButton({ onClick }: { onClick: () => void }) {
+  const { data, progress } = useApp();
+  const xp = xpOf(data),
+    info = levelInfo(xp);
+  const cups = [...safeStepsBySubject(data, progress).values()].reduce(
+    (a, n) => a + cupIndex(n),
+    0,
+  );
+  const badges = data.earned.length + cups;
+  const rank = t.rank[info.rank]!; // levelInfo keeps the rank inside the list
+  return (
+    <button type="button" className={`${s.btn} ${s.level}`} onClick={onClick}>
+      <span className={s.ring}>
+        <span className="sr-only">{t.header.levelWord} </span>
+        {info.level}
+      </span>
+      <span className={s.standing}>
+        <span className={s.rank}>{t.header.rankXp(rank, xp)}</span>
+        <span className={s.xp} aria-hidden="true">
+          <span style={{ '--part': info.into / XP_PER_LEVEL } as CSSProperties} />
+        </span>
+      </span>
+      <IconMedal size={22} aria-hidden />
+      {badges}
+      <span className="sr-only"> {t.header.badgesDone}</span>
     </button>
   );
 }
@@ -105,86 +134,68 @@ export function Header({
   hint: boolean;
   onHintDone: () => void;
 }) {
-  const { data, progress, ctx, canEdit, neutral } = useApp();
+  const { data, stage, ctx, canEdit, neutral } = useApp();
   const { profile } = data;
-  const xp = xpOf(data),
-    info = levelInfo(xp),
-    days = daysThisWeek(data.learnDays, ctx.today);
-  const cups = [...safeStepsBySubject(data, progress).values()].reduce(
-    (a, n) => a + cupIndex(n),
-    0,
-  );
+  const days = daysThisWeek(data.learnDays, ctx.today);
   const due = backupDue(data, ctx.today);
   return (
-    <header className={s.header} data-on-header>
-      <div className={s.level}>
-        <span className={s.ring} role="img" aria-label={t.header.level(info.level)}>
-          {info.level}
-        </span>
-        <div>
-          <strong>{t.rank[info.rank]}</strong>
-          <small>{t.header.xp(xp, info.toNext, info.level + 1)}</small>
-          <span className={s.xp} aria-hidden="true">
-            <span style={{ '--part': info.into / XP_PER_LEVEL } as CSSProperties} />
-          </span>
+    <>
+      <header className={s.header} data-on-header>
+        <div className={s.motto}>
+          {stage.header === 'art' ? (
+            <WordArt text={profile.motto} />
+          ) : (
+            <h1 className={s.plain}>{profile.motto}</h1>
+          )}
         </div>
-      </div>
-      <button
-        type="button"
-        className={s.btn}
-        onClick={onWeekGoal}
-        aria-label={t.header.days(days, profile.weekGoal)}
-      >
-        <span className={s.dots}>
-          {Array.from({ length: Math.max(profile.weekGoal, days) }, (_, i) => (
-            <i key={i} data-on={i < days || undefined} />
-          ))}
-        </span>
-        <span className={s.label}>{t.header.daysShort}</span>
-      </button>
-      <button
-        type="button"
-        className={s.btn}
-        onClick={onBadges}
-        aria-label={t.header.badgesLabel(data.earned.length + cups)}
-      >
-        <IconMedal size={22} aria-hidden />
-        <b>{data.earned.length + cups}</b> <span className={s.label}>{t.header.badges}</span>
-      </button>
-      <button
-        type="button"
-        className={s.btn}
-        onClick={onSwitch}
-        aria-label={t.header.profile(profile.nickname)}
-      >
-        <span className={s.emoji} aria-hidden="true">
-          {profile.emoji}
-        </span>
-        <span className={`${s.label} ${s.name}`}>{profile.nickname}</span>
-      </button>
-      {canEdit && (
+        <LevelButton onClick={onBadges} />
         <button
           type="button"
           className={s.btn}
-          onClick={() => go('/settings')}
-          aria-label={
-            neutral && due ? `${t.header.settings}. ${t.header.backupDue}` : t.header.settings
-          }
+          onClick={onWeekGoal}
+          aria-label={t.header.days(days, profile.weekGoal)}
         >
-          <IconSettings size={22} aria-hidden />
-          <span className={s.label}>{t.header.settings}</span>
-          {neutral && due && <span className={s.dot} aria-hidden="true" />}
+          <span className={s.dots}>
+            {Array.from({ length: Math.max(profile.weekGoal, days) }, (_, i) => (
+              <i key={i} data-on={i < days || undefined} />
+            ))}
+          </span>
+          <span className={s.label}>{t.header.daysShort}</span>
         </button>
-      )}
-      {!neutral && <ParentButton dot={due} />}
+        <button
+          type="button"
+          className={s.btn}
+          onClick={onSwitch}
+          aria-label={t.header.profile(profile.nickname)}
+        >
+          <span className={s.emoji} aria-hidden="true">
+            {profile.emoji}
+          </span>
+          <span className={`${s.label} ${s.name}`}>{profile.nickname}</span>
+        </button>
+        {canEdit && (
+          <button
+            type="button"
+            className={s.btn}
+            onClick={() => go('/settings')}
+            aria-label={
+              neutral && due ? `${t.header.settings}. ${t.header.backupDue}` : t.header.settings
+            }
+          >
+            <IconSettings size={22} aria-hidden />
+            {neutral && due && <span className={s.dot} aria-hidden="true" />}
+          </button>
+        )}
+        {!neutral && <ParentButton dot={due} />}
+      </header>
       {hint && (
-        <p className={s.hint} role="note">
-          {neutral ? t.header.editHint : t.header.parentHint}{' '}
+        <p className={s.notice} role="note">
+          {neutral ? t.header.editHint : t.header.parentHint}
           <button type="button" onClick={onHintDone}>
             {t.header.gotIt}
           </button>
         </p>
       )}
-    </header>
+    </>
   );
 }
