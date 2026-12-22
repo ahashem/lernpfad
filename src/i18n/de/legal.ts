@@ -50,7 +50,7 @@ const privacy = (who: Owner): LegalSection[] => [
       [
         'Profil: Spitzname, Emoji, Klassenstufe, Bundesland (falls angegeben), Motto und Einstellungen',
         'Lernen: Fächer, Bücher, Ziele mit Terminen, Aufgaben und eigene Texte',
-        'Fortschritt: erledigte Aufgaben, Selbsteinschätzungen, Ergebnisse mit Notizen, Lerntage, freie Tage, Abzeichen und der Plan für den Tag',
+        'Fortschritt: erledigte Aufgaben und Selbsteinschätzungen (mit Zeitpunkt, auch wenn ihr sie zurücknehmt), Ergebnisse mit Notizen, Lerntage, freie Tage, Abzeichen und der Plan für den Tag',
         'Technik: welches Profil zuletzt offen war, das gewählte Aussehen, der Zeitpunkt der letzten Sicherung und die Dateien der App, damit sie ohne Internet funktioniert',
       ],
       'Ich habe keinen Zugriff auf diese Daten. Die Speicherung ist unbedingt erforderlich, damit die App das tun kann, wofür ihr sie öffnet (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies setzt die App nicht.',
@@ -61,7 +61,8 @@ const privacy = (who: Owner): LegalSection[] => [
     title: 'Sicherungen und andere Dateien',
     blocks: [
       'Ihr könnt eine Sicherung als Datei speichern. Sie enthält alle Angaben der ausgewählten Profile und ist nicht verschlüsselt. Bei der Sicherung eines einzelnen Profils steht der Spitzname auch im Dateinamen.',
-      'Ihr entscheidet, wo die Datei liegt und wer sie bekommt. Auf Handys und Tablets öffnet sich dafür das Teilen-Menü des Geräts. Schickt ihr die Datei dort an eine andere App, gelten deren Datenschutzregeln. Dateien, die ihr in die App ladet, werden nur auf eurem Gerät gelesen.',
+      'Ein einzelnes Ziel könnt ihr als Pfad-Datei teilen. Darin stehen Fach, Klassenstufe, Titel, Quelle und die Schritte mit ihren Aufgaben, aber kein Spitzname, kein Termin und kein Fortschritt.',
+      'Ihr entscheidet, wo eine Datei liegt und wer sie bekommt. Auf Handys und Tablets öffnet sich dafür das Teilen-Menü des Geräts. Schickt ihr die Datei dort an eine andere App, gelten deren Datenschutzregeln. Dateien, die ihr in die App ladet, werden nur auf eurem Gerät gelesen.',
     ],
   },
   {
