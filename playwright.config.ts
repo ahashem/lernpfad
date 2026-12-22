@@ -18,6 +18,6 @@ export default defineConfig({
   ],
   webServer: [
     { command: 'npx vite preview --port 4173 --strictPort', port: 4173, reuseExistingServer: true },
-    { command: 'npx vite --port 4173 --strictPort', port: 5173, reuseExistingServer: true },
+    { command: 'npx vite --port 5173 --strictPort', port: 5173, reuseExistingServer: true },
   ],
 });
