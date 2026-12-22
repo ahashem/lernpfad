@@ -63,7 +63,12 @@
 .columns summary {
   min-block-size: var(--tap);
   cursor: pointer;
-  text-decoration: none;
+  /* The marker shows that the closed group opens. */
+  list-style: disclosure-closed inside;
+  line-height: var(--tap);
+}
+.columns details[open] summary {
+  list-style-type: disclosure-open;
 }
 .rows {
   display: flex;
