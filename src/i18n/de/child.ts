@@ -321,7 +321,7 @@ export const child = {
     add: 'Neues Ziel',
     routines: (c: number) => `Routinen (${c})`,
     later: (c: number) => `Später (${c})`,
-    finished: (c: number) => `Geschafft (${c})`,
+    over: (c: number) => `Vorbei (${c})`,
     empty: 'Hier gibt es noch kein Ziel.',
     emptyParent: 'Lege das erste Ziel an, zum Beispiel den nächsten Test.',
     emptyChild: 'Frag eine erwachsene Person, ob ihr zusammen eins anlegt.',

@@ -1,6 +1,6 @@
 import { useApp } from '../../app/context.ts';
 import { diffDays } from '../../domain/dates.ts';
-import { countGoal, isOver, isTest } from '../../domain/progress.ts';
+import { activeGoals, countGoal, isOver, isTest } from '../../domain/progress.ts';
 import type { ID } from '../../domain/types.ts';
 import { isGoalLocked } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
@@ -11,12 +11,12 @@ import s from './TodayCard.module.css';
 /** The way to the next tests, and the very next one. */
 export function NextTest({ onShow }: { onShow: (goalId: ID) => void }) {
   const {
-    data: { goals },
+    data,
     progress,
     ctx: { today },
     subject,
   } = useApp();
-  const tests = goals.filter(
+  const tests = activeGoals(data).filter(
     (g) => isTest(g) && g.date && !isOver(g, today) && !isGoalLocked(g, today),
   );
   const way = tests
