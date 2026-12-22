@@ -48,7 +48,7 @@ const privacy = (who: Owner): LegalSection[] => [
     blocks: [
       'Die App speichert im Browser, was sie zum Arbeiten braucht:',
       [
-        'Profil: Spitzname, Emoji, Klassenstufe, Bundesland (falls angegeben), Motto und Einstellungen',
+        'Profil: Spitzname, Emoji, Klassenstufe, Schuljahr, Bundesland (falls angegeben), Motto und Einstellungen',
         'Lernen: Fächer, Bücher, Ziele mit Terminen, Aufgaben und eigene Texte',
         'Fortschritt: erledigte Aufgaben und Selbsteinschätzungen (mit Zeitpunkt, auch wenn ihr sie zurücknehmt), Ergebnisse mit Notizen, Lerntage, freie Tage, Abzeichen und der Plan für den Tag',
         'Technik: welches Profil zuletzt offen war, das gewählte Aussehen, der Zeitpunkt der letzten Sicherung und die Dateien der App, damit sie ohne Internet funktioniert',

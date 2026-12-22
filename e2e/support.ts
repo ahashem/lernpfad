@@ -61,8 +61,8 @@ export async function open(page: Page, profiles: ProfileData[]): Promise<void> {
 }
 
 /** On a phone the step panel is a sheet that opens with a tap on the step. */
-export async function openFirstStep(page: Page): Promise<void> {
-  const stop = page.getByRole('button', { name: /^1\. Schritt 1/ });
+export async function openFirstStep(page: Page, title = 'Schritt 1'): Promise<void> {
+  const stop = page.getByRole('button', { name: new RegExp(`^1\\. ${title}`) });
   if ((page.viewportSize()?.width ?? 0) < 1000) await stop.click();
 }
 

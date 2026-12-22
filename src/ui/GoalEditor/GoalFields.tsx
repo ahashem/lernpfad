@@ -157,14 +157,16 @@ export function MoreFields({ draft, set }: Props) {
         />
         {t.editor.provisional}
       </label>
-      <label className={shared.check}>
-        <input
-          type="checkbox"
-          checked={draft.locked}
-          onChange={(e) => set({ locked: e.target.checked })}
-        />
-        {t.editor.locked}
-      </label>
+      {draft.type !== 'routine' && (
+        <label className={shared.check}>
+          <input
+            type="checkbox"
+            checked={draft.locked}
+            onChange={(e) => set({ locked: e.target.checked })}
+          />
+          {t.editor.locked}
+        </label>
+      )}
     </details>
   );
 }

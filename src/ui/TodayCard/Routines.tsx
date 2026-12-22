@@ -1,5 +1,5 @@
 import { useApp } from '../../app/context.ts';
-import { complete, countGoal, isOver } from '../../domain/progress.ts';
+import { activeGoals, complete, countGoal, isOver } from '../../domain/progress.ts';
 import type { ID } from '../../domain/types.ts';
 import { isGoalLocked } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
@@ -10,12 +10,12 @@ import s from './TodayCard.module.css';
 /** Daily routines as small chips, beside the tasks of the day. */
 export function Routines({ onShow }: { onShow: (goalId: ID) => void }) {
   const {
-    data: { goals },
+    data,
     progress,
     ctx: { today },
     subject,
   } = useApp();
-  const routines = goals.filter(
+  const routines = activeGoals(data).filter(
     (g) => g.repeat === 'daily' && !isOver(g, today) && !isGoalLocked(g, today),
   );
   if (!routines.length) return null;
