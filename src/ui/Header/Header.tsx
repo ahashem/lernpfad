@@ -11,7 +11,6 @@ import { useApp } from '../../app/context.ts';
 import { toast } from '../../app/feedback.ts';
 import { backupDue } from '../../domain/backupDue.ts';
 import { cupIndex, safeStepsBySubject } from '../../domain/badges.ts';
-import { daysThisWeek } from '../../domain/routine.ts';
 import { levelInfo, XP_PER_LEVEL, xpOf } from '../../domain/xp.ts';
 import { t } from '../../i18n/index.ts';
 import { WordArt } from '../WordArt/WordArt.tsx';
@@ -164,13 +163,11 @@ export function Header({
   page,
   onToday,
   onHomework,
-  onWeekGoal,
   onBadges,
   onSwitch,
   hint,
   onHintDone,
 }: TabsProps & {
-  onWeekGoal: () => void;
   onBadges: () => void;
   onSwitch: () => void;
   hint: boolean;
@@ -178,7 +175,6 @@ export function Header({
 }) {
   const { data, stage, ctx, canEdit, neutral } = useApp();
   const { profile } = data;
-  const days = daysThisWeek(data.learnDays, ctx.today);
   const due = backupDue(data, ctx.today);
   return (
     <>
@@ -192,19 +188,6 @@ export function Header({
         </div>
         <Tabs page={page} onToday={onToday} onHomework={onHomework} />
         <LevelButton onClick={onBadges} />
-        <button
-          type="button"
-          className={s.btn}
-          onClick={onWeekGoal}
-          aria-label={t.header.days(days, profile.weekGoal)}
-        >
-          <span className={s.dots}>
-            {Array.from({ length: Math.max(profile.weekGoal, days) }, (_, i) => (
-              <i key={i} data-on={i < days || undefined} />
-            ))}
-          </span>
-          <span className={s.label}>{t.header.daysShort}</span>
-        </button>
         <button
           type="button"
           className={s.btn}

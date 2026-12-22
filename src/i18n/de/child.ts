@@ -10,7 +10,7 @@ import type {
   SwatchId,
 } from '../../domain/types.ts';
 
-import { count, longDate, shortDate } from './format.ts';
+import { count, longDate, shortDate, weekdayShort } from './format.ts';
 
 /** Everything the child sees, plus words that both share. Stays in the school language. */
 export const child = {
@@ -45,6 +45,7 @@ export const child = {
     of: (a: number, b: number) => `${a} von ${b}`,
     date: (d: Date) => longDate(d),
     dateShort: (d: Date) => shortDate(d),
+    weekday: (d: Date) => weekdayShort(d),
   },
   gradeName: (g: number) => `Klasse ${g}`,
   stage: {
@@ -260,8 +261,6 @@ export const child = {
     level: (l: number) => `Level ${l}`,
     levelWord: 'Level',
     badgesDone: 'Abzeichen geschafft',
-    days: (a: number, b: number) => `Lerntage diese Woche: ${a} von ${b}. Wochenziel ändern`,
-    daysShort: 'Lerntage',
     profile: (name: string) => `Profil wechseln, jetzt ${name}`,
     areas: 'Bereiche',
     parents: 'Eltern',
@@ -272,6 +271,13 @@ export const child = {
     parentHint: 'Hier geht es später wieder zum Bearbeiten. Zum Öffnen kurz gedrückt halten.',
     gotIt: 'Verstanden',
     editHint: 'Hier kannst du deine Ziele jederzeit bearbeiten.',
+  },
+  week: {
+    title: 'Diese Woche',
+    learnt: (a: number, b: number) => `${a} von ${b} Lerntagen`,
+    learntDay: 'gelernt',
+    change: 'Wochenziel ändern',
+    after: 'Danach',
   },
   time: {
     left: (days: number) => (days <= 0 ? 'heute!' : days === 1 ? 'morgen!' : `in ${days} Tagen`),

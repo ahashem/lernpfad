@@ -9,10 +9,13 @@ import { subjectVar } from '../Icon/SubjectIcon.tsx';
 import shared from '../shared.module.css';
 import s from './Goals.module.css';
 
+export const typeName = (g: Goal, examWord: string): string =>
+  g.typeLabel || (g.type === 'exam' ? examWord : t.goalType[g.type]);
+
 function BannerText({ goal }: { goal: Goal }) {
   const { stage, subject, progress, canEdit } = useApp();
   const safe = hasFaces(goal) ? safeSteps(progress, goal) : null;
-  const type = goal.typeLabel || (goal.type === 'exam' ? stage.examWord : t.goalType[goal.type]);
+  const type = typeName(goal, stage.examWord);
   const when = goal.date
     ? t.common.date(fromDay(goal.date))
     : goal.type !== 'routine' && (goal.windowText || t.time.open);

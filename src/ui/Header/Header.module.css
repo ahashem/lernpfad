@@ -73,19 +73,6 @@
   background: var(--c-sun);
   transition: inline-size var(--t-slow) var(--ease);
 }
-.dots {
-  display: flex;
-  gap: 5px;
-}
-.dots i {
-  inline-size: 12px;
-  block-size: 12px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-}
-.dots i[data-on] {
-  background: var(--c-sun);
-}
 .emoji {
   font-size: 22px;
   line-height: 1;
@@ -271,13 +258,6 @@
   :global(body):has(.tabs) {
     padding-block-end: calc(var(--tabs) + env(safe-area-inset-bottom));
   }
-  .dots {
-    gap: 3px;
-  }
-  .dots i {
-    inline-size: 9px;
-    block-size: 9px;
-  }
 }
 /* Parent mode adds a fifth button, which must still fit beside the others. */
 @media (max-width: 359px) {
@@ -291,16 +271,6 @@
   }
   .btn:not(.level) {
     padding-inline: var(--sp-1);
-  }
-  .dots {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 2px;
-    max-inline-size: 40px;
-  }
-  .dots i {
-    inline-size: 7px;
-    block-size: 7px;
   }
 }
 /* A narrow phone or parent mode: level and medals only, so no word of the rank breaks. */
