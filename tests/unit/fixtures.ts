@@ -49,7 +49,7 @@ export const goal = (gid: string, sections: Section[], over: Partial<Goal> = {})
 });
 export const at = (day: Day, h = 12) => {
   const [y, m, d] = day.split('-').map(Number);
-  return new Date(y!, m! - 1, d!, h).getTime();
+  return new Date(y!, m! - 1, d, h).getTime();
 };
 export const tick = (
   goalId: string,

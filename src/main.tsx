@@ -5,7 +5,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './app/App.tsx';
+import { App } from './screens/App/App.tsx';
 import { openStore } from './db/index.ts';
 
 await openStore();

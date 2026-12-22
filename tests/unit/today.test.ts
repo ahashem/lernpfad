@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { buildProgress } from '../../src/domain/progress.ts';
+import {
+  buildPlan,
+  candidates,
+  resolvePlan,
+  swapItem,
+  taskMinutes,
+} from '../../src/domain/today.ts';
+import { data, goal, rate, section, step, tick } from './fixtures.ts';
+
+const T = '2026-12-22';
+
+describe('today plan', () => {
+  const steps = (p: string, k: number) => Array.from({ length: k }, (_, i) => step(`${p}${i + 1}`));
+  it('sorts by section day, days to the test, then lowest rating', () => {
+    const d = data({
+      goals: [
+        goal('far', [section('F', steps('f', 1))], { date: '2027-01-20' }),
+        goal('near', [section('N', steps('n', 3))], { date: '2026-12-28' }),
+        goal('planned', [section('P', steps('p', 1), { day: T })], { date: '2027-02-20' }),
+        goal('missed', [section('M', steps('m', 1), { day: '2026-12-20' })]),
+      ],
+      ratings: [rate('near', 'n1', 3), rate('near', 'n3', 1)],
+    });
+    expect(candidates(d, T).map((c) => c.stepId)).toEqual(['p1', 'm1', 'n3', 'n2', 'n1', 'f1']);
+  });
+  it('puts sections planned for a later day last', () => {
+    const d = data({
+      goals: [
+        goal('g', [
+          section('A', steps('a', 1)),
+          section('B', steps('b', 1), { day: '2026-12-30' }),
+        ]),
+      ],
+      opened: [{ id: 'o', profileId: 'p', goalId: 'g', sectionId: 'B' }],
+    });
+    expect(candidates(d, T).map((c) => c.stepId)).toEqual(['a1', 'b1']);
+  });
+  it('takes two per test and one per routine first, then fills up', () => {
+    const near = goal('near', [section('N', steps('n', 4))], { date: '2026-12-28' });
+    const far = goal('far', [section('F', steps('f', 2))], { date: '2027-01-20' });
+    const weekly = goal('w', [section('W', steps('w', 3))], { type: 'routine' });
+    expect(buildPlan(data({ goals: [near, far] }), T, 3).map((i) => i.stepId)).toEqual([
+      'n1',
+      'n2',
+      'f1',
+    ]);
+    expect(buildPlan(data({ goals: [near] }), T, 3).map((i) => i.stepId)).toEqual([
+      'n1',
+      'n2',
+      'n3',
+    ]);
+    expect(buildPlan(data({ goals: [near, weekly] }), T, 3).map((i) => i.stepId)).toEqual([
+      'n1',
+      'n2',
+      'w1',
+    ]);
+    expect(buildPlan(data({ goals: [weekly] }), T, 3)).toHaveLength(3);
+    expect(buildPlan(data({ goals: [near] }), T, 1)).toHaveLength(1);
+  });
+  it('leaves out daily routines, past, finished and locked goals', () => {
+    const s = [section('A', steps('a', 1))];
+    expect(
+      candidates(
+        data({
+          goals: [
+            goal('d', s, { type: 'routine', repeat: 'daily' as const }),
+            goal('p', s, { date: '2026-12-21' }),
+            goal('f', s, { doneAt: 1 }),
+            goal('l', s, { locked: true }),
+          ],
+        }),
+        T,
+      ),
+    ).toEqual([]);
+    expect(candidates(data({ goals: [goal('t', s, { date: T })] }), T)).toHaveLength(1);
+  });
+  it('swaps for something that was not shown yet', () => {
+    const d = data({ goals: [goal('g', [section('A', steps('a', 3))])] });
+    const plan = buildPlan(d, T, 1);
+    const one = swapItem(d, T, { items: plan, item: plan[0]!, shown: [] })!;
+    expect(one[0]!.stepId).toBe('a2');
+    expect(swapItem(d, T, { items: one, item: one[0]!, shown: plan })![0]!.stepId).toBe('a3');
+    expect(
+      swapItem(data({ goals: [goal('g', [section('A', steps('a', 1))])] }), T, {
+        items: plan,
+        item: plan[0]!,
+        shown: [],
+      }),
+    ).toBeNull();
+  });
+  it('keeps done items and drops deleted ones', () => {
+    const d = data({
+      goals: [goal('g', [section('A', steps('a', 2))])],
+      ticks: [tick('g', 'a1', 'a1t1')],
+    });
+    const items = [
+      { goalId: 'g', stepId: 'a1', taskId: 'a1t1' },
+      { goalId: 'x', stepId: 'a1', taskId: 'a1t1' },
+    ];
+    expect(resolvePlan(d, items, T, buildProgress(d)).map((r) => r.done)).toEqual([true]);
+  });
+  it('reads minutes from the task, the text, or the stage', () => {
+    expect(taskMinutes({ id: 't', text: 'x', minutes: 7 }, 10)).toBe(7);
+    expect(taskMinutes({ id: 't', text: 'Lesen (12 Min.)' }, 10)).toBe(12);
+    expect(taskMinutes({ id: 't', text: 'Lesen' }, 10)).toBe(10);
+  });
+});

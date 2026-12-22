@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../../app/context.ts';
-import { makeHomework, saveGoal } from '../../db/actions.ts';
+import { makeHomework, saveGoal } from '../../db/goals.ts';
 import { addDays } from '../../domain/dates.ts';
 import type { ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -8,7 +8,7 @@ import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
 
 /** Homework in a few seconds. Children may use it without parent mode: it is their own note. */
-export default function HomeworkDialog({
+export function HomeworkDialog({
   subjectId,
   onClose,
 }: {

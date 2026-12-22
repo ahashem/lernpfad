@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
-import { saveGoal } from '../../db/actions.ts';
+import { saveGoal } from '../../db/goals.ts';
 import { goalFromPath, readPath } from '../../db/pathfile.ts';
 import type { PathGoal } from '../../db/schema.ts';
 import type { ID } from '../../domain/types.ts';
@@ -9,12 +9,13 @@ import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
 import { FilePick } from './FilePick.tsx';
 
-export default function ImportPathDialog({ onClose }: { onClose: () => void }) {
+export function ImportPathDialog({ onClose }: { onClose: () => void }) {
   const { data, attempt, toast } = useApp();
   const subjects = data.subjects.filter((x) => !x.archived);
   const [path, setPath] = useState<PathGoal | null>(null),
     [subject, setSubject] = useState<ID>(subjects[0]?.id ?? ''),
     [date, setDate] = useState('');
+  const { grade: forGrade = 0 } = path ?? {};
   const steps = path?.sections.flatMap((x) => x.steps) ?? [];
   const pick = (p: PathGoal) => {
     setPath(p);
@@ -39,14 +40,14 @@ export default function ImportPathDialog({ onClose }: { onClose: () => void }) {
               {path.subjectName ? `, ${path.subjectName}` : ''}
             </p>
             <p className={shared.help}>
-              {path.grade ? `${t.importPath.forGrade(path.grade)}. ` : ''}
+              {forGrade ? `${t.importPath.forGrade(forGrade)}. ` : ''}
               {t.importPath.steps(
                 steps.length,
                 steps.reduce((a, x) => a + x.tasks.length, 0),
               )}
               {path.source ? `. ${t.goals.source(path.source)}` : ''}
             </p>
-            <ol style={{ listStyle: 'decimal inside' }}>
+            <ol className={shared.numbered}>
               {steps.map((x, i) => (
                 <li key={i}>{x.title}</li>
               ))}

@@ -10,9 +10,10 @@ import {
   countStep,
   flatSteps,
   levelOf,
+  type Progress,
 } from './progress.ts';
 import { daysThisWeek } from './routine.ts';
-import type { Ctx, ID, ProfileData } from './types.ts';
+import type { Ctx, Day, Goal, ID, ProfileData } from './types.ts';
 import { stepAccess } from './unlock.ts';
 
 export type Celebration =
@@ -49,33 +50,43 @@ interface Snapshot {
   open: Set<string>;
 }
 
+/** What has been reached in one goal, with its place in the priority list. */
+function goalEvents(g: Goal, p: Progress, today: Day): [rank: number, event: Celebration][] {
+  const out: [number, Celebration][] = [],
+    steps = flatSteps(g),
+    goalId = g.id;
+  // A routine is done every day, that is no event of its own.
+  if (g.repeat === 'daily') return out;
+  if (steps.length && steps.every((s) => levelOf(p, goalId, s.step.id) === 4))
+    out.push([0, { kind: 'goal-super', goalId }]);
+  for (const { step } of steps)
+    if (step.kind === 'mock' && complete(countStep(p, g, step, today)))
+      out.push([2, { kind: 'mock', goalId, stepId: step.id }]);
+  for (const s of activeSections(g))
+    if (activeSteps(s).every((x) => (levelOf(p, goalId, x.id) ?? 0) >= 3))
+      out.push([4, { kind: 'section-safe', goalId, sectionId: s.id }]);
+  // Finished homework is simply finished.
+  if (g.type === 'homework') return out;
+  if (complete(countGoal(p, g, today))) out.push([1, { kind: 'goal-done', goalId }]);
+  for (const s of activeSections(g))
+    if (complete(countSection(p, g, s, today)))
+      out.push([3, { kind: 'section-done', goalId, sectionId: s.id }]);
+  return out;
+}
+
 function snapshot(d: ProfileData, ctx: Ctx): Snapshot {
   const p = buildProgress(d);
   const cups = new Map([...safeStepsBySubject(d, p)].map(([s, n]) => [s, cupIndex(n)]));
-  const lists: Celebration[][] = [[], [], [], [], [], [], []];
+  const ranked = d.goals.flatMap((g) => goalEvents(g, p, ctx.today));
+  if (daysThisWeek(d.learnDays, ctx.today) >= d.profile.weekGoal)
+    ranked.push([5, { kind: 'week' }]);
+  for (const e of d.earned) ranked.push([6, { kind: 'badge', badgeId: e.badgeId as BadgeId }]);
+  ranked.sort((a, b) => a[0] - b[0]);
   const open = new Set<string>();
-  for (const g of d.goals) {
+  for (const g of d.goals)
     for (const [stepId, a] of stepAccess(g, p, d.opened, ctx.today))
       if (a === 'open') open.add(`${g.id}/${stepId}`);
-    if (g.repeat === 'daily') continue; // a routine is done every day, that is no event of its own
-    const steps = flatSteps(g);
-    if (steps.length && steps.every((s) => levelOf(p, g.id, s.step.id) === 4))
-      lists[0]!.push({ kind: 'goal-super', goalId: g.id });
-    if (g.type !== 'homework' && complete(countGoal(p, g, ctx.today)))
-      lists[1]!.push({ kind: 'goal-done', goalId: g.id });
-    for (const s of steps)
-      if (s.step.kind === 'mock' && complete(countStep(p, g, s.step, ctx.today)))
-        lists[2]!.push({ kind: 'mock', goalId: g.id, stepId: s.step.id });
-    for (const s of activeSections(g)) {
-      if (g.type !== 'homework' && complete(countSection(p, g, s, ctx.today)))
-        lists[3]!.push({ kind: 'section-done', goalId: g.id, sectionId: s.id });
-      if (activeSteps(s).every((x) => (levelOf(p, g.id, x.id) ?? 0) >= 3))
-        lists[4]!.push({ kind: 'section-safe', goalId: g.id, sectionId: s.id });
-    }
-  }
-  if (daysThisWeek(d.learnDays, ctx.today) >= d.profile.weekGoal) lists[5]!.push({ kind: 'week' });
-  for (const e of d.earned) lists[6]!.push({ kind: 'badge', badgeId: e.badgeId as BadgeId });
-  return { cups, open, events: new Map(lists.flat().map((c) => [JSON.stringify(c), c])) };
+  return { cups, open, events: new Map(ranked.map(([, c]) => [JSON.stringify(c), c])) };
 }
 
 /** Exactly one celebration per action: the most important thing that is new. */

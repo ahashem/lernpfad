@@ -8,18 +8,20 @@ import {
   useRef,
   useState,
 } from 'react';
-import { stageOf } from '../config/stages.ts';
-import type { Celebration } from '../domain/celebrate.ts';
-import { makeIsFree, weekday } from '../domain/dates.ts';
-import { buildProgress } from '../domain/progress.ts';
-import type { Ctx, ID, ProfileData } from '../domain/types.ts';
-import { t } from '../i18n/index.ts';
-import { Journey } from '../screens/Journey/Journey.tsx';
-import { CelebrationDialog, partyFor, partyText } from '../ui/Celebration/Celebration.tsx';
-import { AppContext, type AppState } from './context.ts';
-import { remember, useCalendar, useToday } from './hooks.ts';
+import { stageOf } from '../../config/stages.ts';
+import type { Celebration } from '../../domain/celebrate.ts';
+import { makeIsFree, weekday } from '../../domain/dates.ts';
+import { buildProgress } from '../../domain/progress.ts';
+import type { Ctx, ID, ProfileData } from '../../domain/types.ts';
+import { t } from '../../i18n/index.ts';
+import { Journey } from '../Journey/Journey.tsx';
+import { CelebrationDialog, partyFor, partyText } from '../../ui/Celebration/Celebration.tsx';
+import { AppContext, type AppState } from '../../app/context.ts';
+import { remember, useCalendar, useToday } from '../../app/hooks.ts';
 
-const Settings = lazy(() => import('../screens/Settings/Settings.tsx'));
+const Settings = lazy(() =>
+  import('../Settings/Settings.tsx').then((m) => ({ default: m.Settings })),
+);
 
 interface Props {
   data: ProfileData;

@@ -112,7 +112,7 @@ export function Header({
     (a, n) => a + cupIndex(n),
     0,
   );
-  const due = backupDue(data, Date.now());
+  const due = backupDue(data, ctx.today);
   return (
     <header className={s.header} data-on-header>
       <div className={s.level}>

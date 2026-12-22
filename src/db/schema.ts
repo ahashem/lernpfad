@@ -254,8 +254,7 @@ export function parse<T>(schema: z.ZodType<T>, raw: unknown): T {
   throw new FileError(r.error.issues.every((i) => i.code === 'too_big') ? 'limits' : 'broken');
 }
 // The schema and the types must describe the same data; this fails to compile if they drift apart.
-export const checkData = (raw: unknown): ProfileData =>
-  parse<ProfileData>(profileDataSchema as unknown as z.ZodType<ProfileData>, raw);
+export const checkData = (raw: unknown): ProfileData => parse<ProfileData>(profileDataSchema, raw);
 type Same =
   z.infer<typeof goalSchema> extends Goal
     ? Goal extends z.infer<typeof goalSchema>

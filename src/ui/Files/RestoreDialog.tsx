@@ -14,7 +14,7 @@ const EXISTING: { choice: RestoreChoice; label: string }[] = [
   { choice: 'skip', label: t.restore.skip },
 ];
 
-export default function RestoreDialog({
+export function RestoreDialog({
   onClose,
   onDone,
 }: {
@@ -49,6 +49,7 @@ export default function RestoreDialog({
       {list?.length === 0 && <p>{t.restore.none}</p>}
       <ul className={shared.stack}>
         {list?.map(({ profile, goals, learnDays }) => {
+          const { grade } = profile;
           const last = learnDays
             .map((l) => l.day)
             .sort()
@@ -59,7 +60,7 @@ export default function RestoreDialog({
                 <b>
                   {profile.emoji} {profile.nickname}
                 </b>
-                , {t.grade(profile.grade)}, {t.restore.goals(goals.length)},{' '}
+                , {t.grade(grade)}, {t.restore.goals(goals.length)},{' '}
                 {last ? t.restore.lastDay(t.common.dateShort(fromDay(last))) : t.restore.noDay}
               </p>
               {known.has(profile.id) && (

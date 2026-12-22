@@ -26,7 +26,7 @@ export function SubjectRail({
       n: 0,
     },
     ...list.map((x) => ({
-      id: x.id as ID | null,
+      id: x.id,
       name: x.name,
       short: x.short,
       color: x.color,

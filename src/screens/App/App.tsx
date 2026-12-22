@@ -1,18 +1,22 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { useProfileData, useProfiles, useStoreKind } from '../db/index.ts';
-import type { ID } from '../domain/types.ts';
-import { t } from '../i18n/index.ts';
-import { Legal } from '../screens/Legal/Legal.tsx';
-import { Onboarding } from '../screens/Onboarding/Onboarding.tsx';
-import { Toast } from '../ui/Toast/Toast.tsx';
+import { useProfileData, useProfiles, useStoreKind } from '../../db/index.ts';
+import type { ID } from '../../domain/types.ts';
+import { t } from '../../i18n/index.ts';
+import { Legal } from '../Legal/Legal.tsx';
+import { Onboarding } from '../Onboarding/Onboarding.tsx';
+import { Toast } from '../../ui/Toast/Toast.tsx';
 import s from './App.module.css';
-import { go, recall, remember, useHash } from './hooks.ts';
+import { go, recall, remember, useHash } from '../../app/hooks.ts';
 import { ProfileApp } from './ProfileApp.tsx';
 
 const TOAST_MS = 1800;
+const LEGAL: Record<string, 'imprint' | 'privacy'> = {
+  '/impressum': 'imprint',
+  '/datenschutz': 'privacy',
+};
 const DevTokens = import.meta.env.DEV
-  ? lazy(() => import('../screens/DevTokens/DevTokens.tsx'))
+  ? lazy(() => import('../DevTokens/DevTokens.tsx').then((m) => ({ default: m.DevTokens })))
   : null;
 
 function Screen({ toast }: { toast: (text: string) => void }) {
@@ -39,8 +43,8 @@ function Screen({ toast }: { toast: (text: string) => void }) {
         <DevTokens />
       </Suspense>
     );
-  if (path === '/impressum') return <Legal page="imprint" />;
-  if (path === '/datenschutz') return <Legal page="privacy" />;
+  const legal = LEGAL[path];
+  if (legal) return <Legal page={legal} />;
   if (!profiles) return <p className={s.loading}>{t.app.loading}</p>;
   if (adding || profiles.length === 0) {
     return (

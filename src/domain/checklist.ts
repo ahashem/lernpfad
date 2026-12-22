@@ -170,25 +170,23 @@ export function keepProgress(
   next: readonly Section[],
   used: { steps: Set<ID>; tasks: Set<ID> },
 ): Section[] {
-  const out = next.map((s) => ({
-    ...s,
-    steps: s.steps.map((x) => ({ ...x, tasks: [...x.tasks] })),
-  }));
-  const nextSteps = new Map(out.flatMap((s) => s.steps.map((x) => [x.id, x] as const)));
-  old.forEach((s, si) => {
-    for (const o of s.steps) {
-      const n = nextSteps.get(o.id);
-      if (n) {
-        for (const t of o.tasks)
-          if (used.tasks.has(t.id) && !n.tasks.some((x) => x.id === t.id))
-            n.tasks.push({ ...t, archived: true });
-      } else if (used.steps.has(o.id)) {
-        const home = out.find((x) => x.id === s.id) ?? out[Math.min(si, out.length - 1)];
-        const kept = { ...o, archived: true };
-        if (home) home.steps.push(kept);
-        else out.push({ ...s, steps: [kept] });
-      }
-    }
+  const oldSteps = new Map(old.flatMap((s) => s.steps.map((x) => [x.id, x] as const)));
+  const nextIds = new Set(next.flatMap((s) => s.steps.map((x) => x.id)));
+  const withOldTasks = (step: Step): Step => {
+    const lost = (oldSteps.get(step.id)?.tasks ?? []).filter(
+      (t) => used.tasks.has(t.id) && !step.tasks.some((x) => x.id === t.id),
+    );
+    return { ...step, tasks: [...step.tasks, ...lost.map((t) => ({ ...t, archived: true }))] };
+  };
+  const out = next.map((s) => ({ ...s, steps: s.steps.map(withOldTasks) }));
+  old.forEach((s, i) => {
+    const lost = s.steps
+      .filter((x) => used.steps.has(x.id) && !nextIds.has(x.id))
+      .map((x) => ({ ...x, archived: true }));
+    if (!lost.length) return;
+    const home = out.find((x) => x.id === s.id) ?? out[Math.min(i, out.length - 1)];
+    if (home) home.steps.push(...lost);
+    else out.push({ ...s, steps: lost });
   });
   return out;
 }

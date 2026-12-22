@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { newId } from '../../db/actions.ts';
+import { newId } from '../../db/newId.ts';
 import { mergeChecklist, parseChecklist, sectionsToText } from '../../domain/checklist.ts';
 import type { Book, Section } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';

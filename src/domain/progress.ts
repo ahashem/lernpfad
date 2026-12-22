@@ -13,7 +13,7 @@ import type {
 } from './types.ts';
 
 const stepKey = (goalId: ID, stepId: ID) => `${goalId}/${stepId}`;
-const taskKey = (goalId: ID, stepId: ID, taskId: ID) => `${goalId}/${stepId}/${taskId}`;
+export const taskKey = (goalId: ID, stepId: ID, taskId: ID) => `${goalId}/${stepId}/${taskId}`;
 
 export interface StepRating {
   first: Rating;
@@ -82,8 +82,8 @@ export const liveOnly = (d: ProfileData): ProfileData => ({
 export const samePeriod = (repeat: Repeat, tickDay: Day, day: Day): boolean =>
   repeat === 'once' || (repeat === 'daily' ? tickDay === day : mondayOf(tickDay) === mondayOf(day));
 
-export function isTicked(p: Progress, g: Goal, stepId: ID, taskId: ID, day: Day): boolean {
-  const days = p.tickDays.get(taskKey(g.id, stepId, taskId));
+export function isTicked(p: Progress, g: Goal, key: string, day: Day): boolean {
+  const days = p.tickDays.get(key);
   return !!days && [...days].some((d) => samePeriod(g.repeat, d, day));
 }
 
@@ -93,7 +93,10 @@ export interface Count {
 }
 export function countStep(p: Progress, g: Goal, s: Step, day: Day): Count {
   const tasks = activeTasks(s);
-  return { done: tasks.filter((t) => isTicked(p, g, s.id, t.id, day)).length, total: tasks.length };
+  return {
+    done: tasks.filter((t) => isTicked(p, g, taskKey(g.id, s.id, t.id), day)).length,
+    total: tasks.length,
+  };
 }
 const sum = (cs: Count[]): Count =>
   cs.reduce((a, c) => ({ done: a.done + c.done, total: a.total + c.total }), { done: 0, total: 0 });

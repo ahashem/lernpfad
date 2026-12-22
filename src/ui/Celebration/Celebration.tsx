@@ -7,7 +7,7 @@ import type { Subject } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
-import { confetti } from './confetti.ts';
+import { confetti } from '../Confetti/confetti.ts';
 
 const PIECES: Record<Exclude<CelebrationSize, 'toast'>, number> = {
   small: 80,
@@ -36,34 +36,20 @@ export function partyText(
   c: Celebration,
   subjects: readonly Subject[],
 ): { title: string; text: string } {
-  const x = t.party.text;
-  switch (c.kind) {
-    case 'cup':
-      return {
-        title: t.party.cup(
-          t.cup.names[c.cup - 1] ?? '',
-          subjects.find((s) => s.id === c.subjectId)?.name ?? '',
-        ),
-        text: x.cup,
-      };
-    case 'goal-super':
-    case 'goal-done':
-      return { title: t.party[c.kind], text: x.goal };
-    case 'mock':
-      return { title: t.party.mock, text: x.mock };
-    case 'section-done':
-    case 'section-safe':
-      return { title: t.party[c.kind], text: x.section };
-    case 'week':
-      return { title: t.party.week, text: x.week };
-    case 'badge':
-      return {
-        title: t.party.badge(t.badge[c.badgeId]?.[0] ?? ''),
-        text: t.badge[c.badgeId]?.[1] ?? '',
-      };
-    case 'opened':
-      return { title: t.party.opened(c.count), text: '' };
+  if (c.kind === 'cup')
+    return {
+      title: t.party.cup(
+        t.cup.names[c.cup - 1] ?? '',
+        subjects.find((s) => s.id === c.subjectId)?.name ?? '',
+      ),
+      text: t.party.text.cup,
+    };
+  if (c.kind === 'badge') {
+    const [name = '', how = ''] = t.badge[c.badgeId] ?? [];
+    return { title: t.party.badge(name), text: how };
   }
+  if (c.kind === 'opened') return { title: t.party.opened(c.count), text: '' };
+  return { title: t.party[c.kind], text: t.party.text[c.kind] };
 }
 
 export function CelebrationDialog({

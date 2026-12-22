@@ -8,7 +8,7 @@ import { CUP_COLORS } from '../Celebration/Celebration.tsx';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import s from './BadgesDialog.module.css';
 
-export default function BadgesDialog({ onClose }: { onClose: () => void }) {
+export function BadgesDialog({ onClose }: { onClose: () => void }) {
   const { data, progress } = useApp();
   const steps = safeStepsBySubject(data, progress),
     earned = new Set(data.earned.map((e) => e.badgeId));

@@ -4,11 +4,13 @@ import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } 
 import { fromDay } from '../../domain/dates.ts';
 import { layoutPath } from '../../domain/pathmap.ts';
 import {
+  activeSteps,
   complete,
   countStep,
   flatSteps,
   hasFaces,
   levelOf,
+  type FlatStep,
   type Progress,
 } from '../../domain/progress.ts';
 import type { Day, Goal, ID, Level, SwatchId } from '../../domain/types.ts';
@@ -18,11 +20,10 @@ import { Face } from '../Face/Face.tsx';
 import { subjectVar } from '../Icon/SubjectIcon.tsx';
 import s from './PathMap.module.css';
 
-export type StopLook = 'open' | 'notyet' | 'locked';
 interface StopProps {
   index: number;
   title: string;
-  look: StopLook;
+  look: StepAccess;
   level: Level | null;
   next: boolean;
   selected: boolean;
@@ -35,56 +36,43 @@ interface StopProps {
   onSelect?: () => void;
   focusKey?: string;
 }
+
+function StopIcon({ look, level, ticked, secret, index }: StopProps) {
+  if (secret) return '?';
+  if (look !== 'open') return <IconLock size={26} aria-hidden />;
+  if (level) return <Face level={level} size="100%" />;
+  return ticked ? <IconCheck size={30} stroke={3} aria-hidden /> : index;
+}
+/** What a screen reader hears after the title. */
+function stateText({ look, level, next, mock, done, total }: StopProps): string[] {
+  const bits: string[] = [];
+  if (level) bits.push(t.level[level]);
+  if (look === 'open' && total) bits.push(t.map.done(done, total));
+  if (next) bits.push(t.map.next);
+  if (look !== 'open') bits.push(t.map[look]);
+  if (mock) bits.push(t.stepKind.mock);
+  return bits;
+}
+
 /** One stop. Also shown on the token page with every state. */
-export function Stop({
-  index,
-  title,
-  look,
-  level,
-  next,
-  selected,
-  secret,
-  mock,
-  done,
-  total,
-  ticked,
-  style,
-  onSelect,
-  focusKey,
-}: StopProps) {
-  const label = secret ? t.map.secret : title;
-  const bits = [
-    ...(level ? [t.level[level]] : []),
-    ...(look === 'open' && total ? [t.map.done(done, total)] : []),
-    ...(next ? [t.map.next] : []),
-    ...(look === 'notyet' ? [t.map.notyet] : look === 'locked' ? [t.map.locked] : []),
-    ...(mock ? [t.stepKind.mock] : []),
-  ];
+export function Stop(stop: StopProps) {
+  const { index, look, next, selected, mock, done, total } = stop,
+    label = stop.secret ? t.map.secret : stop.title;
   return (
     <button
       type="button"
       className={s.stop}
-      style={style}
+      style={stop.style}
       data-look={look}
       data-next={next || undefined}
       data-mock={mock || undefined}
       aria-current={selected ? 'step' : undefined}
-      aria-label={t.map.stop(index, label, bits)}
-      onClick={onSelect}
-      data-focus-key={focusKey}
+      aria-label={t.map.stop(index, label, stateText(stop))}
+      onClick={stop.onSelect}
+      data-focus-key={stop.focusKey}
     >
       <span className={s.circle}>
-        {secret ? (
-          '?'
-        ) : look !== 'open' ? (
-          <IconLock size={26} aria-hidden />
-        ) : level ? (
-          <Face level={level} size="100%" />
-        ) : ticked ? (
-          <IconCheck size={30} stroke={3} aria-hidden />
-        ) : (
-          index
-        )}
+        <StopIcon {...stop} />
         {look === 'open' && total > 0 && (
           <span className={s.pill} data-full={done === total || undefined}>
             {done}/{total}
@@ -94,6 +82,21 @@ export function Stop({
       <span className={s.label}>{label}</span>
     </button>
   );
+}
+
+/** Signs at the first stop of a section: its title and, where it changes, its day. */
+function signs(steps: readonly FlatStep[]): Map<ID, string> {
+  const out = new Map<ID, string>();
+  let lastDay: Day | undefined;
+  for (const { section, step, firstInSection } of steps) {
+    if (!firstInSection) continue;
+    const title = activeSteps(section).length === 1 ? '' : section.title,
+      day = section.day && section.day !== lastDay ? t.common.date(fromDay(section.day)) : '';
+    lastDay = section.day ?? lastDay;
+    const text = [title, day].filter(Boolean).join(' · ');
+    if (text) out.set(step.id, text);
+  }
+  return out;
 }
 
 interface Props {
@@ -147,7 +150,7 @@ export const PathMap = memo(function PathMap({
         : levelOf(progress, goal.id, step.id) === 4,
     );
   const summit = pos[steps.length]!;
-  let lastDay: Day | undefined;
+  const flags = signs(steps);
   return (
     <div
       ref={ref}
@@ -178,17 +181,11 @@ export const PathMap = memo(function PathMap({
             />
           </svg>
           <ol>
-            {steps.map(({ step, section, index, firstInSection }) => {
+            {steps.map(({ step, index }) => {
               const p = pos[index]!,
                 c = countStep(progress, goal, step, today),
                 look = access.get(step.id) ?? 'open';
-              const single = section.steps.filter((x) => !x.archived).length === 1;
-              const day =
-                section.day && section.day !== lastDay ? t.common.date(fromDay(section.day)) : '';
-              if (firstInSection && section.day) lastDay = section.day;
-              const flag = firstInSection
-                ? [single ? '' : section.title, day].filter(Boolean).join(' · ')
-                : '';
+              const flag = flags.get(step.id);
               return (
                 <li key={step.id}>
                   {flag && (

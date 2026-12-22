@@ -11,7 +11,7 @@ export function InstallCard() {
     <aside className={`${shared.panel} ${shared.stack}`} aria-label={t.install.title}>
       <h2>{t.install.title}</h2>
       <p>{t.install.why}</p>
-      <ol className={shared.stack} style={{ listStyle: 'decimal inside' }}>
+      <ol className={`${shared.stack} ${shared.numbered}`}>
         {(isIos() ? t.install.steps : t.install.macSteps).map((x) => (
           <li key={x}>{x}</li>
         ))}

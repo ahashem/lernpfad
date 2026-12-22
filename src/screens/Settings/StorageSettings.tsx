@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { fileSafe, saveFile } from '../../app/hooks.ts';
-import { updateProfile } from '../../db/actions.ts';
+import { updateProfile } from '../../db/profiles.ts';
 import { exportBackup } from '../../db/backup.ts';
 import { isPersisted, persist, useProfiles, useStoreKind } from '../../db/index.ts';
 import { backupDue } from '../../domain/backupDue.ts';
 import { toDay } from '../../domain/dates.ts';
 import type { Profile } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
-import ImportLegacyDialog from '../../ui/Files/ImportLegacyDialog.tsx';
-import ImportPathDialog from '../../ui/Files/ImportPathDialog.tsx';
-import RestoreDialog from '../../ui/Files/RestoreDialog.tsx';
+import { ImportLegacyDialog } from '../../ui/Files/ImportLegacyDialog.tsx';
+import { ImportPathDialog } from '../../ui/Files/ImportPathDialog.tsx';
+import { RestoreDialog } from '../../ui/Files/RestoreDialog.tsx';
 import shared from '../../ui/shared.module.css';
 
 export function StorageSettings() {
-  const { data, attempt, toast, switchTo } = useApp();
+  const { data, ctx, attempt, toast, switchTo } = useApp();
   const kind = useStoreKind(),
     profiles = useProfiles() ?? [];
   const [persisted, setPersisted] = useState<boolean | null>(null),
@@ -46,7 +46,7 @@ export function StorageSettings() {
           ? t.settings.lastBackup(t.common.dateShort(new Date(profile.lastBackupAt)))
           : t.settings.noBackup}
       </p>
-      {backupDue(data, Date.now()) && (
+      {backupDue(data, ctx.today) && (
         <p>
           <b>{t.settings.backupDue}</b>
         </p>

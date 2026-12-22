@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { SCALES } from '../../config/scales.ts';
 import { STAGE_IDS } from '../../config/stages.ts';
-import { updateProfile } from '../../db/actions.ts';
+import { updateProfile } from '../../db/profiles.ts';
 import type { DayLoad, Profile, StageOverrides } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
@@ -231,7 +231,7 @@ export function ProfileSettings() {
               tasksByWeekday: e.target.checked
                 ? Array<DayLoad>(7).fill(profile.tasksPerDay)
                 : undefined,
-            } as Partial<Profile>)
+            })
           }
         />
         {t.settings.byWeekday}
@@ -253,7 +253,7 @@ export function ProfileSettings() {
         <button
           type="button"
           className={shared.ghost}
-          onClick={() => save({ overrides: undefined } as Partial<Profile>)}
+          onClick={() => save({ overrides: undefined })}
         >
           {t.settings.applyStage(t.stage[profile.stage].name)}
         </button>

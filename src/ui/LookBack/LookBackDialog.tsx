@@ -13,7 +13,7 @@ import s from './LookBackDialog.module.css';
 const OUTCOMES: readonly Outcome[] = [1, 2, 3];
 
 /** After a test: how each section went, beside the child's own earlier average. */
-export default function LookBackDialog({ goal, onClose }: { goal: Goal; onClose: () => void }) {
+export function LookBackDialog({ goal, onClose }: { goal: Goal; onClose: () => void }) {
   const { data, progress, ctx, canEdit, run } = useApp();
   const [values, setValues] = useState(() => latestResults(data.results, goal.id));
   const [note, setNote] = useState(goal.resultNote ?? '');
@@ -21,7 +21,7 @@ export default function LookBackDialog({ goal, onClose }: { goal: Goal; onClose:
   const save = () => {
     const changed = new Map([...values].filter(([k, v]) => before.get(k) !== v));
     onClose();
-    void run(saveLookBack(data.profile.id, ctx, goal.id, changed, note));
+    void run(saveLookBack(data.profile.id, ctx, goal.id, { outcomes: changed, note }));
   };
   return (
     <Dialog title={t.lookBack.title} onClose={onClose}>

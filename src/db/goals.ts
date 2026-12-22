@@ -1,0 +1,87 @@
+import { templateSections } from '../config/templates.ts';
+import { keepProgress } from '../domain/checklist.ts';
+import type { Day, Goal, GoalType, ID, Subject } from '../domain/types.ts';
+import { t } from '../i18n/index.ts';
+import { write } from './index.ts';
+import { newId } from './newId.ts';
+
+export function makeGoal(
+  core: Pick<Goal, 'profileId' | 'subjectId' | 'type' | 'title' | 'date'>,
+  routine: 'habit' | 'routine' = 'routine',
+): Goal {
+  const now = Date.now();
+  return {
+    ...core,
+    id: newId(),
+    target: '',
+    locked: false,
+    provisional: false,
+    placeholder: true,
+    repeat: core.type === 'routine' ? 'daily' : 'once',
+    source: '',
+    sections: templateSections(core.type, newId, routine),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+export const defaultTitle = (type: GoalType, subject: string, examWord: string): string =>
+  t.goalTitle[type](subject, examWord);
+
+/** Homework in a few seconds: subject, text, day. */
+export function makeHomework(profileId: ID, subject: Subject, text: string, date: Day): Goal {
+  const goal = makeGoal({ profileId, subjectId: subject.id, type: 'homework', title: text, date }),
+    step = goal.sections[0]!.steps[0]!;
+  return {
+    ...goal,
+    placeholder: false,
+    sections: [
+      { ...goal.sections[0]!, steps: [{ ...step, title: text, tasks: [{ id: newId(), text }] }] },
+    ],
+  };
+}
+
+/** Editing keeps every ID. Steps and tasks with progress that were removed stay behind as archived. */
+export const saveGoal = (goal: Goal): Promise<void> =>
+  write(async (tx) => {
+    const old = await tx.get('goals', goal.id);
+    const now = Date.now();
+    if (!old) {
+      await tx.add('goals', [{ ...goal, createdAt: now, updatedAt: now }]);
+      return;
+    }
+    const ticks = await tx.where('ticks', 'goalId', goal.id),
+      ratings = await tx.where('ratings', 'goalId', goal.id);
+    const used = {
+      steps: new Set([...ticks, ...ratings].map((r) => r.stepId)),
+      tasks: new Set(ticks.map((x) => x.taskId)),
+    };
+    await tx.put('goals', {
+      ...goal,
+      sections: keepProgress(old.sections, goal.sections, used),
+      updatedAt: now,
+    });
+  });
+
+export const setGoalDone = (id: ID, done: boolean): Promise<void> =>
+  write(async (tx) => {
+    const g = await tx.get('goals', id);
+    if (!g) return;
+    const { doneAt: _old, ...rest } = g;
+    await tx.put('goals', {
+      ...rest,
+      ...(done ? { doneAt: Date.now() } : {}),
+      updatedAt: Date.now(),
+    });
+  });
+
+export const deleteGoal = (id: ID): Promise<void> =>
+  write(async (tx) => {
+    const g = await tx.get('goals', id);
+    if (!g) return;
+    await tx.del('goals', g);
+    for (const name of ['ticks', 'ratings', 'opened', 'results'] as const)
+      await tx.delWhere(name, 'goalId', id);
+    for (const p of await tx.where('plans', 'profileId', g.profileId))
+      if (p.items.some((i) => i.goalId === id))
+        await tx.put('plans', { ...p, items: p.items.filter((i) => i.goalId !== id) });
+  });

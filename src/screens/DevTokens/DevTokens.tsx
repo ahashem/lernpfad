@@ -34,9 +34,8 @@ const STOPS = [
 ];
 
 /** Only in development: every token, stop state and face in both skins. */
-export default function DevTokens() {
+export function DevTokens() {
   const [skin, setSkin] = useState<'wald' | 'heft'>('wald');
-  document.documentElement.dataset.skin = skin;
   return (
     <main className={s.page}>
       <h1>

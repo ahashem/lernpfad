@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { MAX_GRADE } from '../../config/stages.ts';
-import { deleteProfile, openGoals, startSchoolYear } from '../../db/actions.ts';
+import { deleteProfile, openGoals, startSchoolYear } from '../../db/profiles.ts';
 import { stageValues, type StageValues } from '../../domain/newProfile.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
@@ -12,7 +12,8 @@ export function SchoolYear() {
   const [open, setOpen] = useState(false),
     [useStage, setUseStage] = useState(true);
   const { profile } = data,
-    grade = profile.grade + 1;
+    { grade: now } = profile,
+    grade = now + 1;
   if (grade > MAX_GRADE) return <p>{t.settings.yearNone}</p>;
   const next = stageValues(grade),
     c = t.settings.change;
@@ -27,7 +28,7 @@ export function SchoolYear() {
   };
   const row = <K extends keyof StageValues>(key: K, label: string) =>
     next[key] === profile[key] ? null : (
-      <li key={key}>{c(label, show[key](profile[key] as StageValues[K]), show[key](next[key]))}</li>
+      <li key={key}>{c(label, show[key](profile[key]), show[key](next[key]))}</li>
     );
   const start = async () => {
     await attempt(startSchoolYear(profile.id, grade, useStage));
@@ -46,7 +47,7 @@ export function SchoolYear() {
           <h3>{t.settings.yearPreview}</h3>
           <ul>
             <li>
-              {t.grade(profile.grade)} → {t.grade(grade)}
+              {t.grade(now)} → {t.grade(grade)}
             </li>
             <li>{t.settings.yearGoals(openGoals(data, ctx.today).length)}</li>
             {useStage && [

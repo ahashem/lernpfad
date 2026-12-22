@@ -1,30 +1,15 @@
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { useApp } from '../../app/context.ts';
-import { read, useProfiles, useStoreVersion } from '../../db/index.ts';
-import { loadProfile } from '../../db/store.ts';
-import { levelInfo, xpOf } from '../../domain/xp.ts';
+import { useLevels, useProfiles } from '../../db/index.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
 import s from './SwitcherDialog.module.css';
 
-export default function SwitcherDialog({ onClose }: { onClose: () => void }) {
+export function SwitcherDialog({ onClose }: { onClose: () => void }) {
   const { data, switchTo } = useApp();
-  const profiles = useProfiles() ?? [],
-    version = useStoreVersion();
-  const levels = useLiveQuery(
-    () =>
-      read(async (tx) => {
-        const out: Record<string, number> = {};
-        for (const p of await tx.all('profiles')) {
-          const d = await loadProfile(tx, p.id);
-          if (d) out[p.id] = levelInfo(xpOf(d)).level;
-        }
-        return out;
-      }),
-    [version],
-  );
+  const profiles = useProfiles() ?? [];
+  const levels = useLevels();
   return (
     <Dialog title={t.switcher.title} onClose={onClose}>
       <ul className={s.cards}>

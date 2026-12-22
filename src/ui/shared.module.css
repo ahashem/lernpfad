@@ -136,7 +136,8 @@
   display: block;
   block-size: 100%;
   border-radius: var(--r-pill);
-  background: var(--subject, var(--c-success));
+  inline-size: calc(var(--part) * 100%);
+  background: var(--c-success);
   transition: inline-size var(--t-slow) var(--ease);
 }
 .badge {
@@ -148,4 +149,7 @@
   border-radius: 9px;
   background: var(--subject, var(--c-ink));
   color: var(--c-on-color);
+}
+.numbered {
+  list-style: decimal inside;
 }

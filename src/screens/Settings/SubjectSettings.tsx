@@ -4,7 +4,7 @@ import IconTrash from '@tabler/icons-react/icons/IconTrash';
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { SUGGESTIONS, type SubjectKey } from '../../config/subjects.ts';
-import { makeSubject, moveSubject, saveSubject } from '../../db/actions.ts';
+import { makeSubject, moveSubject, saveSubject } from '../../db/subjects.ts';
 import { SWATCHES, type Subject } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { SubjectGlyph, SubjectIcon, subjectVar } from '../../ui/Icon/SubjectIcon.tsx';
@@ -137,16 +137,7 @@ export function SubjectSettings() {
     active = subjects.filter((x) => !x.archived),
     archived = subjects.filter((x) => x.archived);
   const add = (source: SubjectKey | { name: string }) =>
-    void attempt(
-      saveSubject(
-        makeSubject(
-          profile.id,
-          source,
-          subjects.reduce((a, x) => Math.max(a, x.order + 1), 0),
-          subjects,
-        ),
-      ),
-    );
+    void attempt(saveSubject(makeSubject(profile.id, source, subjects)));
   return (
     <>
       {active.map((x, i) => (

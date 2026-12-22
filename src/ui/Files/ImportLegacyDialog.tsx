@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
-import { convertLegacy, importLegacy, readLegacy, type LegacyFile } from '../../db/legacy.ts';
+import { convertLegacy, importLegacy } from '../../db/legacy.ts';
+import { readLegacy, type LegacyFile } from '../../db/legacyFile.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
 import { FilePick } from './FilePick.tsx';
 
-export default function ImportLegacyDialog({ onClose }: { onClose: () => void }) {
+export function ImportLegacyDialog({ onClose }: { onClose: () => void }) {
   const { data, ctx, toast } = useApp();
   const [file, setFile] = useState<LegacyFile | null>(null),
     [error, setError] = useState('');

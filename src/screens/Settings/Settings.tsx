@@ -20,7 +20,7 @@ export function Block({ title, children }: { title: string; children: ReactNode 
   );
 }
 
-export default function Settings() {
+export function Settings() {
   const { canEdit } = useApp();
   return (
     <main className={s.page}>

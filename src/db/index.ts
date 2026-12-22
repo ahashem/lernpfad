@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useSyncExternalStore } from 'react';
 import type { ID, Profile, ProfileData } from '../domain/types.ts';
+import { levelInfo, xpOf } from '../domain/xp.ts';
 import { DexieStore, LernpfadDb, loadProfile, MemoryStore, type Store, type Tx } from './store.ts';
 
 let store: Store = new MemoryStore();
@@ -77,7 +78,7 @@ export async function isPersisted(): Promise<boolean> {
 
 /* ---------- hooks: every read goes through useLiveQuery ---------- */
 
-export const useStoreVersion = (): number => useSyncExternalStore(subscribe, () => version);
+const useStoreVersion = (): number => useSyncExternalStore(subscribe, () => version);
 export const useStoreKind = (): Store['kind'] => useSyncExternalStore(subscribe, () => store.kind);
 
 export function useProfiles(): Profile[] | undefined {
@@ -98,4 +99,20 @@ export function useProfileData(id: ID | null): ProfileData | null | undefined {
     [id, v],
   );
   return data && data.profile.id !== id ? undefined : data;
+}
+/** The level of every profile, for the profile switcher. */
+export function useLevels(): Record<ID, number> | undefined {
+  const v = useStoreVersion();
+  return useLiveQuery(
+    () =>
+      store.read(async (tx) => {
+        const out: Record<ID, number> = {};
+        for (const p of await tx.all('profiles')) {
+          const d = await loadProfile(tx, p.id);
+          if (d) out[p.id] = levelInfo(xpOf(d)).level;
+        }
+        return out;
+      }),
+    [v],
+  );
 }

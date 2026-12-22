@@ -27,8 +27,6 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null),
     id = useId(),
     drag = useRef<number | null>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
   useEffect(() => {
     const el = ref.current!,
       back = document.activeElement as HTMLElement | null;
@@ -54,12 +52,12 @@ export function Dialog({
       aria-labelledby={id}
       onCancel={(e) => {
         e.preventDefault();
-        close.current();
+        onClose();
       }}
       onPointerDown={(e) => {
         if (dismissable && e.target === ref.current) {
           e.preventDefault();
-          close.current();
+          onClose();
         }
       }}
     >
@@ -80,7 +78,7 @@ export function Dialog({
               const d = drag.current === null ? 0 : e.clientY - drag.current;
               drag.current = null;
               ref.current!.style.translate = '';
-              if (d > 80) close.current();
+              if (d > 80) onClose();
             }}
             onPointerCancel={() => {
               drag.current = null;

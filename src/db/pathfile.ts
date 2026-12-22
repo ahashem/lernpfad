@@ -1,5 +1,5 @@
-import type { Day, Goal, ID, Subject } from '../domain/types.ts';
-import { newId } from './actions.ts';
+import type { Day, Goal, ID, Profile, Subject } from '../domain/types.ts';
+import { newId } from './newId.ts';
 import {
   envelope,
   FileError,
@@ -18,7 +18,7 @@ export const PATH_VERSION = 1;
 export function exportPath(
   goal: Goal,
   subject: Subject,
-  grade: number,
+  { grade }: Pick<Profile, 'grade'>,
 ): { format: string; version: number; goal: PathGoal } {
   const opt = <K extends string, V>(key: K, value: V | undefined | '') =>
     value ? ({ [key]: value } as Record<K, V>) : {};

@@ -6,6 +6,7 @@ import {
   isOver,
   isTicked,
   levelOf,
+  taskKey,
   type Progress,
 } from './progress.ts';
 import type { Day, FreeDay, Goal, PlanItem, Profile, ProfileData, Task } from './types.ts';
@@ -50,7 +51,9 @@ const fromGoals: Source = (d, today, progress) => {
     const access = stepAccess(g, progress, d.opened, today);
     for (const { section, step } of flatSteps(g)) {
       if (access.get(step.id) !== 'open') continue;
-      const task = activeTasks(step).find((t) => !isTicked(progress, g, step.id, t.id, today));
+      const task = activeTasks(step).find(
+        (t) => !isTicked(progress, g, taskKey(g.id, step.id, t.id), today),
+      );
       if (!task) continue;
       out.push({
         goalId: g.id,
@@ -106,19 +109,18 @@ export function buildPlan(d: PlanData, today: Day, tasksPerDay: number): PlanIte
   return picked.map(strip);
 }
 
+export interface Swap {
+  items: readonly PlanItem[];
+  item: PlanItem;
+  shown: readonly PlanItem[];
+}
 /** Replaces one item with the best candidate that was not shown yet. Null if there is none. */
-export function swapItem(
-  d: PlanData,
-  today: Day,
-  items: PlanItem[],
-  index: number,
-  shown: readonly PlanItem[],
-): PlanItem[] | null {
+export function swapItem(d: PlanData, today: Day, { items, item, shown }: Swap): PlanItem[] | null {
   const all = candidates(d, today);
   const fresh = (seen: readonly PlanItem[]) => all.find((c) => !seen.some((s) => sameItem(s, c)));
   const next = fresh([...items, ...shown]) ?? fresh(items);
   if (!next) return null;
-  return items.map((it, i) => (i === index ? strip(next) : it));
+  return items.map((it) => (sameItem(it, item) ? strip(next) : it));
 }
 
 export interface ResolvedItem {
@@ -142,7 +144,7 @@ export function resolvePlan(
     const step = flatSteps(goal).find((f) => f.step.id === item.stepId)?.step;
     const task = step && activeTasks(step).find((t) => t.id === item.taskId);
     if (!step || !task) continue;
-    const done = isTicked(progress, goal, step.id, task.id, today);
+    const done = isTicked(progress, goal, taskKey(goal.id, step.id, task.id), today);
     if (!done && isOver(goal, today)) continue;
     out.push({ item, goal, stepTitle: step.title, task, done });
   }
