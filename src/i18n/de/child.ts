@@ -293,6 +293,8 @@ export const child = {
     doneText: 'Mehr ist heute nicht nötig.',
     offTitle: 'Heute frei',
     offText: 'Heute ist Pause.',
+    routineTitle: 'Heute',
+    routineText: 'Tippe auf deine Routine und hake ab.',
     emptyTitle: 'Heute frei',
     emptyText: 'Gerade ist nichts offen.',
     way: 'Weg zum nächsten Test',
