@@ -94,3 +94,15 @@ test('data that cannot be read never looks deleted', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('alert')).toHaveText(UNREADABLE);
 });
+
+test('a browser that never opens a database starts again on the next visit', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => {
+      throw new DOMException('blocked', 'InvalidStateError');
+    };
+  });
+  await open(page, [child(9)]);
+  await expect(page.getByRole('alert')).toHaveText(NOT_SAVED);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Ich habe eine Sicherung' })).toBeVisible();
+});

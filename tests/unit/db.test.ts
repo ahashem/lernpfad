@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { addHomework, ensurePlan } from '../../src/db/actions.ts';
 import { exportBackup, readBackup, restoreBackup } from '../../src/db/backup.ts';
 import { makeHomework, saveGoal } from '../../src/db/goals.ts';
 import { createProfile } from '../../src/db/profiles.ts';
@@ -38,4 +39,14 @@ it('restores and edits a goal whose archived steps go beyond the limits', async 
   expect(goalIssue(saved!)).toBeNull();
   expect(goalIssue(goal('g', list('big', 201, 1)))).toBe('size');
   expect(goalIssue(goal('g', list('big', 1, 1001)))).toBe('size');
+});
+it('restores a backup in which twelve homeworks are due tomorrow', async () => {
+  await restoreBackup(
+    [data({ goals: [goal('g', [section('A', [step('s', 1)])])] })],
+    () => 'replace',
+  );
+  await ensurePlan('p', '2026-12-22');
+  for (let i = 0; i < 12; i++)
+    await addHomework(makeHomework('p', data().subjects[0]!, `H${i}`, '2026-12-23'), '2026-12-22');
+  expect(await restored()).toHaveLength(13);
 });
