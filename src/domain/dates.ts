@@ -3,7 +3,8 @@ import type { Day, DayRange } from './types.ts';
 const pad = (n: number, w = 2) => String(n).padStart(w, '0');
 
 /** Local calendar day. Never uses toISOString(), which would shift the day around midnight. */
-export const toDay = (d: Date): Day => `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const toDay = (d: Date): Day =>
+  `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 const parts = (day: Day): [number, number, number] => {
   const [y, m, d] = day.split('-').map(Number);
@@ -45,5 +46,7 @@ export const schoolYearOf = (day: Day): string => {
   return `${start}-${pad((start + 1) % 100)}`;
 };
 
-export const makeIsFree = (ranges: readonly DayRange[]) => (day: Day): boolean =>
-  isSunday(day) || ranges.some((r) => inRange(day, r));
+export const makeIsFree =
+  (ranges: readonly DayRange[]) =>
+  (day: Day): boolean =>
+    isSunday(day) || ranges.some((r) => inRange(day, r));

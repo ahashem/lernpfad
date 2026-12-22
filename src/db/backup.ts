@@ -6,12 +6,20 @@ import { insertProfile, loadAll, removeProfile } from './store.ts';
 
 export const BACKUP_FORMAT = 'lernpfad-backup';
 export const BACKUP_VERSION = 1;
-export interface Backup { format: typeof BACKUP_FORMAT; version: number; exportedAt: number; profiles: ProfileData[] }
+export interface Backup {
+  format: typeof BACKUP_FORMAT;
+  version: number;
+  exportedAt: number;
+  profiles: ProfileData[];
+}
 
 export async function exportBackup(ids: readonly ID[]): Promise<Backup> {
   const profiles = await read(async (tx) => {
     const out: ProfileData[] = [];
-    for (const id of ids) { const d = await loadAll(tx, id); if (d) out.push(d); }
+    for (const id of ids) {
+      const d = await loadAll(tx, id);
+      if (d) out.push(d);
+    }
     return out;
   });
   return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: Date.now(), profiles };
@@ -28,22 +36,43 @@ export async function readBackup(file: Blob): Promise<ProfileData[]> {
 /** A copy gets new IDs for everything that is stored under its own key. */
 export function copyWithNewIds(d: ProfileData): ProfileData {
   const pid = newId();
-  const subjects = new Map(d.subjects.map((s) => [s.id, newId()])), goals = new Map(d.goals.map((g) => [g.id, newId()]));
-  const own = <T extends { goalId: ID }>(rows: T[]) => rows.map((r) => ({ ...r, id: newId(), profileId: pid, goalId: goals.get(r.goalId)! }));
+  const subjects = new Map(d.subjects.map((s) => [s.id, newId()])),
+    goals = new Map(d.goals.map((g) => [g.id, newId()]));
+  const own = <T extends { goalId: ID }>(rows: T[]) =>
+    rows.map((r) => ({ ...r, id: newId(), profileId: pid, goalId: goals.get(r.goalId)! }));
   return {
     profile: { ...d.profile, id: pid },
     subjects: d.subjects.map((s) => ({ ...s, id: subjects.get(s.id)!, profileId: pid })),
-    goals: d.goals.map((g) => ({ ...g, id: goals.get(g.id)!, subjectId: subjects.get(g.subjectId)!, profileId: pid })),
-    ticks: own(d.ticks), ratings: own(d.ratings), opened: own(d.opened), results: own(d.results),
+    goals: d.goals.map((g) => ({
+      ...g,
+      id: goals.get(g.id)!,
+      subjectId: subjects.get(g.subjectId)!,
+      profileId: pid,
+    })),
+    ticks: own(d.ticks),
+    ratings: own(d.ratings),
+    opened: own(d.opened),
+    results: own(d.results),
     freeDays: d.freeDays.map((f) => ({ ...f, id: newId(), profileId: pid })),
-    learnDays: d.learnDays.map((l) => ({ ...l, profileId: pid })), earned: d.earned.map((e) => ({ ...e, profileId: pid })),
-    plans: d.plans.map((p) => ({ ...p, profileId: pid, items: p.items.flatMap((i) => { const goalId = goals.get(i.goalId); return goalId ? [{ ...i, goalId }] : []; }) })),
+    learnDays: d.learnDays.map((l) => ({ ...l, profileId: pid })),
+    earned: d.earned.map((e) => ({ ...e, profileId: pid })),
+    plans: d.plans.map((p) => ({
+      ...p,
+      profileId: pid,
+      items: p.items.flatMap((i) => {
+        const goalId = goals.get(i.goalId);
+        return goalId ? [{ ...i, goalId }] : [];
+      }),
+    })),
   };
 }
 
 export type RestoreChoice = 'add' | 'replace' | 'copy' | 'skip';
 /** One transaction: either everything is restored or nothing changes. Returns the restored profile IDs. */
-export async function restoreBackup(list: readonly ProfileData[], choice: (id: ID) => RestoreChoice): Promise<ID[]> {
+export async function restoreBackup(
+  list: readonly ProfileData[],
+  choice: (id: ID) => RestoreChoice,
+): Promise<ID[]> {
   const rows = list.flatMap((d) => {
     const c = choice(d.profile.id);
     return c === 'skip' ? [] : [{ c, d: c === 'copy' ? copyWithNewIds(d) : d }];

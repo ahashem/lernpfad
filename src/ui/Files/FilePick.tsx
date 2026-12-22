@@ -4,17 +4,41 @@ import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
 
 /** File input with the message for a file that cannot be used. */
-export function FilePick<T>({ read, onRead }: { read: (file: File) => Promise<T>; onRead: (value: T) => void }) {
+export function FilePick<T>({
+  read,
+  onRead,
+}: {
+  read: (file: File) => Promise<T>;
+  onRead: (value: T) => void;
+}) {
   const [error, setError] = useState('');
   const pick = async (file: File | undefined) => {
     setError('');
     if (!file) return;
-    try { onRead(await read(file)); } catch (e) { setError(t.fileError[e instanceof FileError ? e.code : 'broken']); }
+    try {
+      onRead(await read(file));
+    } catch (e) {
+      setError(t.fileError[e instanceof FileError ? e.code : 'broken']);
+    }
   };
   return (
     <>
-      <label className={shared.field}>{t.restore.choose}<input type="file" accept=".json,application/json" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
-      {error && <p className={shared.error} role="alert">{error}</p>}
+      <label className={shared.field}>
+        {t.restore.choose}
+        <input
+          type="file"
+          accept=".json,application/json"
+          onChange={(e) => {
+            void pick(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+      </label>
+      {error && (
+        <p className={shared.error} role="alert">
+          {error}
+        </p>
+      )}
     </>
   );
 }

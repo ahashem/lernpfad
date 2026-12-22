@@ -12,8 +12,12 @@ export function Toast({ text }: { text: string }) {
   }, [text]);
   return (
     <>
-      <div role="status" className="sr-only">{text}</div>
-      <div ref={ref} popover="manual" className={s.toast} aria-hidden="true"><span>{text}</span></div>
+      <div role="status" className="sr-only">
+        {text}
+      </div>
+      <div ref={ref} popover="manual" className={s.toast} aria-hidden="true">
+        <span>{text}</span>
+      </div>
     </>
   );
 }

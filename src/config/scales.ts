@@ -1,4 +1,8 @@
-export interface Scale { id: string; values: readonly string[]; best: string | null }
+export interface Scale {
+  id: string;
+  values: readonly string[];
+  best: string | null;
+}
 
 /** Used only for a goal's target and an optional result note. Never to compute or predict a grade. */
 export const SCALES: readonly Scale[] = [

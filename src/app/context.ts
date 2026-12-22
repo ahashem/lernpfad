@@ -23,7 +23,10 @@ export interface AppState {
   /** Runs any other change; failures become a toast. */
   attempt: <T>(action: Promise<T>) => Promise<T | undefined>;
   switchTo: (id: ID | null) => void;
-  calendar: { missing: boolean; info: { schoolYear: string; source: string; retrieved: string } | null };
+  calendar: {
+    missing: boolean;
+    info: { schoolYear: string; source: string; retrieved: string } | null;
+  };
 }
 export const AppContext = createContext<AppState | null>(null);
 export function useApp(): AppState {

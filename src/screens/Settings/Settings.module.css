@@ -1,11 +1,60 @@
-.page { display: flex; flex-direction: column; gap: var(--sp-4); inline-size: min(100%, 960px); margin-inline: auto; padding: var(--sp-4) var(--sp-3); }
-.page h1 { font-size: var(--fs-2xl); }
-.page h2 { font-size: var(--fs-xl); }
-.week { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--sp-2); }
-.subject { border: var(--bw-line) solid var(--c-line); border-inline-start: 8px solid var(--subject); border-radius: var(--r-control); padding: var(--sp-2) var(--sp-3); }
-.subject > summary { display: flex; align-items: center; gap: var(--sp-2); min-block-size: var(--tap); cursor: pointer; font-weight: var(--fw-label); }
-.body { display: flex; flex-direction: column; gap: var(--sp-3); padding-block: var(--sp-2); }
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr)); gap: var(--sp-1); }
-.swatches button { display: grid; place-items: center; min-block-size: var(--tap); border: var(--bw-select) solid transparent; border-radius: var(--r-control); }
-.swatches button[aria-pressed="true"] { border-color: var(--c-ink); }
-.dot { inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--subject); }
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  inline-size: min(100%, 960px);
+  margin-inline: auto;
+  padding: var(--sp-4) var(--sp-3);
+}
+.page h1 {
+  font-size: var(--fs-2xl);
+}
+.page h2 {
+  font-size: var(--fs-xl);
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--sp-2);
+}
+.subject {
+  border: var(--bw-line) solid var(--c-line);
+  border-inline-start: 8px solid var(--subject);
+  border-radius: var(--r-control);
+  padding: var(--sp-2) var(--sp-3);
+}
+.subject > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--tap);
+  cursor: pointer;
+  font-weight: var(--fw-label);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-block: var(--sp-2);
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr));
+  gap: var(--sp-1);
+}
+.swatches button {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--tap);
+  border: var(--bw-select) solid transparent;
+  border-radius: var(--r-control);
+}
+.swatches button[aria-pressed='true'] {
+  border-color: var(--c-ink);
+}
+.dot {
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--subject);
+}

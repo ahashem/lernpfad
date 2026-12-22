@@ -1,7 +1,11 @@
 import { SWATCHES, type StageId, type SwatchId } from '../domain/types.ts';
 
 /** Names are in i18n (t.subject), keyed by the same key. `core` ones are preselected. */
-export interface SubjectPreset { key: string; color: SwatchId; icon: string }
+export interface SubjectPreset {
+  key: string;
+  color: SwatchId;
+  icon: string;
+}
 
 export const SUBJECTS = [
   { key: 'de', color: 'red', icon: 'writing' },
@@ -31,10 +35,27 @@ export const SUBJECTS = [
 ] as const satisfies readonly SubjectPreset[];
 export type SubjectKey = (typeof SUBJECTS)[number]['key'];
 
-export const subjectPreset = (key: string): SubjectPreset | undefined => SUBJECTS.find((s) => s.key === key);
+export const subjectPreset = (key: string): SubjectPreset | undefined =>
+  SUBJECTS.find((s) => s.key === key);
 
 const S12: SubjectKey[] = ['de', 'ma', 'su', 'en', 'mu', 'ku', 'sp', 're', 'et'];
-const S3: SubjectKey[] = ['de', 'ma', 'en', 'la', 'fr', 'nawi', 'gewi', 'bio', 'ek', 'ge', 'mu', 'ku', 'sp', 're', 'et'];
+const S3: SubjectKey[] = [
+  'de',
+  'ma',
+  'en',
+  'la',
+  'fr',
+  'nawi',
+  'gewi',
+  'bio',
+  'ek',
+  'ge',
+  'mu',
+  'ku',
+  'sp',
+  're',
+  'et',
+];
 const S4: SubjectKey[] = [...S3, 'es', 'ph', 'ch', 'po', 'inf', 'wi'];
 export const SUGGESTIONS: Record<StageId, { all: SubjectKey[]; core: SubjectKey[] }> = {
   S1: { all: S12, core: ['de', 'ma', 'su'] },

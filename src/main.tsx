@@ -9,4 +9,8 @@ import { App } from './app/App.tsx';
 import { openStore } from './db/index.ts';
 
 await openStore();
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

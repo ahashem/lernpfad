@@ -6,8 +6,16 @@ import { DexieStore, LernpfadDb, loadProfile, MemoryStore, type Store, type Tx }
 let store: Store = new MemoryStore();
 let version = 0;
 const listeners = new Set<() => void>();
-const bump = () => { version++; for (const l of listeners) l(); };
-const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+const bump = () => {
+  version++;
+  for (const l of listeners) l();
+};
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
 
 export async function openStore(): Promise<void> {
   try {
@@ -22,7 +30,9 @@ export async function openStore(): Promise<void> {
 
 const STORAGE_FAILURES = /Quota|DatabaseClosed|InvalidState|UnknownError|MissingAPI|OpenFailed/;
 const isStorageFailure = (e: unknown): boolean => {
-  const names = [e, (e as { inner?: unknown })?.inner].map((x) => (x as { name?: string })?.name ?? '');
+  const names = [e, (e as { inner?: unknown })?.inner].map(
+    (x) => (x as { name?: string })?.name ?? '',
+  );
   return names.some((x) => STORAGE_FAILURES.test(x));
 };
 
@@ -51,10 +61,18 @@ async function requestPersistence(): Promise<void> {
   await persist();
 }
 export async function persist(): Promise<boolean> {
-  try { return (await navigator.storage?.persist?.()) ?? false; } catch { return false; }
+  try {
+    return (await navigator.storage?.persist?.()) ?? false;
+  } catch {
+    return false;
+  }
 }
 export async function isPersisted(): Promise<boolean> {
-  try { return (await navigator.storage?.persisted?.()) ?? false; } catch { return false; }
+  try {
+    return (await navigator.storage?.persisted?.()) ?? false;
+  } catch {
+    return false;
+  }
 }
 
 /* ---------- hooks: every read goes through useLiveQuery ---------- */
@@ -64,11 +82,20 @@ export const useStoreKind = (): Store['kind'] => useSyncExternalStore(subscribe,
 
 export function useProfiles(): Profile[] | undefined {
   const v = useStoreVersion();
-  return useLiveQuery(() => store.read(async (tx) => (await tx.all('profiles')).sort((a, b) => a.createdAt - b.createdAt)), [v]);
+  return useLiveQuery(
+    () =>
+      store.read(async (tx) =>
+        (await tx.all('profiles')).sort((a, b) => a.createdAt - b.createdAt),
+      ),
+    [v],
+  );
 }
 /** undefined while loading, null if there is no such profile */
 export function useProfileData(id: ID | null): ProfileData | null | undefined {
   const v = useStoreVersion();
-  const data = useLiveQuery(async () => (id ? store.read((tx) => loadProfile(tx, id)) : null), [id, v]);
+  const data = useLiveQuery(
+    async () => (id ? store.read((tx) => loadProfile(tx, id)) : null),
+    [id, v],
+  );
   return data && data.profile.id !== id ? undefined : data;
 }

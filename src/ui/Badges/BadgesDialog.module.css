@@ -1,5 +1,24 @@
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--sp-3); }
-.grid li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-3) var(--sp-2); border-radius: var(--r-control); background: var(--c-sunken); text-align: center; line-height: var(--lh-snug); }
-.grid small { font-size: var(--fs-xs); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--sp-3);
+}
+.grid li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-2);
+  border-radius: var(--r-control);
+  background: var(--c-sunken);
+  text-align: center;
+  line-height: var(--lh-snug);
+}
+.grid small {
+  font-size: var(--fs-xs);
+}
 /* Only the picture fades, so the condition stays readable */
-.grid li[data-open] svg { opacity: .45; filter: grayscale(1); }
+.grid li[data-open] svg {
+  opacity: 0.45;
+  filter: grayscale(1);
+}

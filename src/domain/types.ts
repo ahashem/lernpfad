@@ -12,12 +12,29 @@ export type DayLoad = 0 | 1 | 2 | 3;
 export type StepKind = 'learn' | 'mock' | 'review';
 
 export const SWATCHES = [
-  'red', 'orange', 'amber', 'olive', 'leaf', 'green', 'emerald', 'teal',
-  'cyan', 'blue', 'indigo', 'violet', 'magenta', 'rose', 'slate', 'brown',
+  'red',
+  'orange',
+  'amber',
+  'olive',
+  'leaf',
+  'green',
+  'emerald',
+  'teal',
+  'cyan',
+  'blue',
+  'indigo',
+  'violet',
+  'magenta',
+  'rose',
+  'slate',
+  'brown',
 ] as const;
 export type SwatchId = (typeof SWATCHES)[number];
 
-export interface DayRange { from: Day; to: Day }
+export interface DayRange {
+  from: Day;
+  to: Day;
+}
 
 /** Single stage values that a parent changed (section 5). Missing ones follow the stage. */
 export interface StageOverrides {
@@ -35,7 +52,9 @@ export interface StageOverrides {
 }
 
 export interface Profile {
-  id: ID; nickname: string; emoji: string;
+  id: ID;
+  nickname: string;
+  emoji: string;
   grade: number;
   stage: StageId;
   region: string | null;
@@ -50,47 +69,131 @@ export interface Profile {
   tasksByWeekday?: DayLoad[];
   /** When the last backup file was written, for the 14-day reminder. */
   lastBackupAt?: number;
-  createdAt: number; updatedAt: number;
+  createdAt: number;
+  updatedAt: number;
 }
-export interface Book { title: string; kind: string }
+export interface Book {
+  title: string;
+  kind: string;
+}
 export interface Subject {
-  id: ID; profileId: ID; key: string; name: string; short: string;
-  color: SwatchId; icon: string; core: boolean; order: number; archived: boolean;
+  id: ID;
+  profileId: ID;
+  key: string;
+  name: string;
+  short: string;
+  color: SwatchId;
+  icon: string;
+  core: boolean;
+  order: number;
+  archived: boolean;
   books: Book[];
 }
-export interface Task { id: ID; text: string; book?: string; minutes?: number; archived?: boolean }
+export interface Task {
+  id: ID;
+  text: string;
+  book?: string;
+  minutes?: number;
+  archived?: boolean;
+}
 export interface Step {
   archived?: boolean;
-  id: ID; title: string; kind: StepKind;
-  example?: string; hint?: string; hidden?: boolean; tasks: Task[];
+  id: ID;
+  title: string;
+  kind: StepKind;
+  example?: string;
+  hint?: string;
+  hidden?: boolean;
+  tasks: Task[];
 }
-export interface Section { id: ID; title: string; day?: Day; steps: Step[] }
+export interface Section {
+  id: ID;
+  title: string;
+  day?: Day;
+  steps: Step[];
+}
 export interface Goal {
-  id: ID; profileId: ID; subjectId: ID;
+  id: ID;
+  profileId: ID;
+  subjectId: ID;
   type: GoalType;
   typeLabel?: string;
-  title: string; target: string;
-  date: Day | null; windowText?: string;
-  locked: boolean; provisional: boolean;
+  title: string;
+  target: string;
+  date: Day | null;
+  windowText?: string;
+  locked: boolean;
+  provisional: boolean;
   placeholder: boolean;
-  repeat: Repeat; startsOn?: Day;
+  repeat: Repeat;
+  startsOn?: Day;
   source: string;
   sections: Section[];
   /** Optional note about the result, free text (section 8). */
   resultNote?: string;
-  doneAt?: number; createdAt: number; updatedAt: number;
+  doneAt?: number;
+  createdAt: number;
+  updatedAt: number;
 }
 // Records are never deleted one by one. Taking one back marks it, so two copies can be combined later.
-export interface Tick { id: ID; profileId: ID; goalId: ID; stepId: ID; taskId: ID; day: Day; at: number; undoneAt?: number }
-export interface Rating { id: ID; profileId: ID; goalId: ID; stepId: ID; level: Level; proof: boolean; at: number; undoneAt?: number }
-export interface Opened { id: ID; profileId: ID; goalId: ID; sectionId: ID }
-export interface Result { id: ID; profileId: ID; goalId: ID; sectionId: ID; outcome: Outcome; at: number }
-export interface LearnDay { profileId: ID; day: Day }
+export interface Tick {
+  id: ID;
+  profileId: ID;
+  goalId: ID;
+  stepId: ID;
+  taskId: ID;
+  day: Day;
+  at: number;
+  undoneAt?: number;
+}
+export interface Rating {
+  id: ID;
+  profileId: ID;
+  goalId: ID;
+  stepId: ID;
+  level: Level;
+  proof: boolean;
+  at: number;
+  undoneAt?: number;
+}
+export interface Opened {
+  id: ID;
+  profileId: ID;
+  goalId: ID;
+  sectionId: ID;
+}
+export interface Result {
+  id: ID;
+  profileId: ID;
+  goalId: ID;
+  sectionId: ID;
+  outcome: Outcome;
+  at: number;
+}
+export interface LearnDay {
+  profileId: ID;
+  day: Day;
+}
 /** Days off that a parent entered, for a trip or an illness. */
-export interface FreeDay extends DayRange { id: ID; profileId: ID }
-export interface Earned { profileId: ID; badgeId: string; at: number }
-export interface PlanItem { goalId: ID; stepId: ID; taskId: ID }
-export interface TodayPlan { profileId: ID; day: Day; items: PlanItem[] }
+export interface FreeDay extends DayRange {
+  id: ID;
+  profileId: ID;
+}
+export interface Earned {
+  profileId: ID;
+  badgeId: string;
+  at: number;
+}
+export interface PlanItem {
+  goalId: ID;
+  stepId: ID;
+  taskId: ID;
+}
+export interface TodayPlan {
+  profileId: ID;
+  day: Day;
+  items: PlanItem[];
+}
 
 export interface ProfileData {
   profile: Profile;

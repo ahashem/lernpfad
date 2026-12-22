@@ -11,7 +11,12 @@ export function xpOf(d: Pick<ProfileData, 'ticks' | 'ratings'>): number {
   return d.ticks.length * XP_PER_TICK + rated.size * XP_PER_RATED_STEP;
 }
 
-export interface LevelInfo { level: number; rank: number; into: number; toNext: number }
+export interface LevelInfo {
+  level: number;
+  rank: number;
+  into: number;
+  toNext: number;
+}
 export function levelInfo(xp: number): LevelInfo {
   const level = Math.floor(xp / XP_PER_LEVEL) + 1;
   const into = xp % XP_PER_LEVEL;

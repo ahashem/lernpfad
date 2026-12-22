@@ -28,26 +28,53 @@ export default function LookBackDialog({ goal, onClose }: { goal: Goal; onClose:
       <p>{canEdit ? t.lookBack.ask : t.lookBack.child}</p>
       <ul className={shared.stack}>
         {activeSections(goal).map((x) => {
-          const avg = sectionAverage(progress, goal, x), face = avg === null ? null : (Math.round(avg) as Level), result = values.get(x.id);
+          const avg = sectionAverage(progress, goal, x),
+            face = avg === null ? null : (Math.round(avg) as Level),
+            result = values.get(x.id);
           return (
             <li key={x.id} className={s.row}>
               <b>{x.title || goal.title}</b>
-              <span className={s.own}>{face && <Face level={face} size={32} />}{face ? t.lookBack.own(t.level[face]) : t.lookBack.noOwn}</span>
+              <span className={s.own}>
+                {face && <Face level={face} size={32} />}
+                {face ? t.lookBack.own(t.level[face]) : t.lookBack.noOwn}
+              </span>
               {canEdit ? (
                 <span className={shared.row} role="radiogroup" aria-label={x.title || goal.title}>
-                  {OUTCOMES.map((o) => <button key={o} type="button" role="radio" aria-checked={result === o} className={shared.chip} onClick={() => setValues(new Map(values).set(x.id, o))}>{t.outcome[o]}</button>)}
+                  {OUTCOMES.map((o) => (
+                    <button
+                      key={o}
+                      type="button"
+                      role="radio"
+                      aria-checked={result === o}
+                      className={shared.chip}
+                      onClick={() => setValues(new Map(values).set(x.id, o))}
+                    >
+                      {t.outcome[o]}
+                    </button>
+                  ))}
                 </span>
-              ) : result && <span>{t.lookBack.result(t.outcome[result])}</span>}
+              ) : (
+                result && <span>{t.lookBack.result(t.outcome[result])}</span>
+              )}
             </li>
           );
         })}
       </ul>
       {canEdit ? (
         <>
-          <label className={shared.field}>{t.lookBack.note}<input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} /></label>
-          <div className={shared.end}><button type="button" className={shared.primary} onClick={save}>{t.common.save}</button></div>
+          <label className={shared.field}>
+            {t.lookBack.note}
+            <input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
+          </label>
+          <div className={shared.end}>
+            <button type="button" className={shared.primary} onClick={save}>
+              {t.common.save}
+            </button>
+          </div>
         </>
-      ) : goal.resultNote && <p>{goal.resultNote}</p>}
+      ) : (
+        goal.resultNote && <p>{goal.resultNote}</p>
+      )}
     </Dialog>
   );
 }

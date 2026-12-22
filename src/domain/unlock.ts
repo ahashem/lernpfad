@@ -1,5 +1,15 @@
 import { diffDays } from './dates.ts';
-import { activeSections, activeSteps, activeTasks, complete, countSection, countStep, flatSteps, levelOf, type Progress } from './progress.ts';
+import {
+  activeSections,
+  activeSteps,
+  activeTasks,
+  complete,
+  countSection,
+  countStep,
+  flatSteps,
+  levelOf,
+  type Progress,
+} from './progress.ts';
 import type { Day, Goal, ID, Opened } from './types.ts';
 
 export const UNLOCK_DAYS = 21;
@@ -12,9 +22,17 @@ export function isGoalLocked(g: Goal, today: Day): boolean {
 }
 
 /** Access per step. 'notyet' is only a suggestion: the child may open it anyway. */
-export function stepAccess(g: Goal, p: Progress, opened: readonly Opened[], today: Day): Map<ID, StepAccess> {
+export function stepAccess(
+  g: Goal,
+  p: Progress,
+  opened: readonly Opened[],
+  today: Day,
+): Map<ID, StepAccess> {
   const out = new Map<ID, StepAccess>();
-  const all = (a: StepAccess) => { for (const f of flatSteps(g)) out.set(f.step.id, a); return out; };
+  const all = (a: StepAccess) => {
+    for (const f of flatSteps(g)) out.set(f.step.id, a);
+    return out;
+  };
   if (isGoalLocked(g, today)) return all('locked');
   if (g.repeat === 'daily') return all('open');
 
@@ -39,7 +57,12 @@ export function stepAccess(g: Goal, p: Progress, opened: readonly Opened[], toda
 }
 
 /** The stop with the pulsing ring: first open step with something left to do. */
-export function nextStepId(g: Goal, p: Progress, access: Map<ID, StepAccess>, today: Day): ID | null {
+export function nextStepId(
+  g: Goal,
+  p: Progress,
+  access: Map<ID, StepAccess>,
+  today: Day,
+): ID | null {
   for (const f of flatSteps(g)) {
     if (access.get(f.step.id) !== 'open') continue;
     if (activeTasks(f.step).length > 0) {

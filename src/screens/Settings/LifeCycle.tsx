@@ -9,28 +9,72 @@ import shared from '../../ui/shared.module.css';
 /** Shows what a new school year would change. Nothing happens until it is confirmed. */
 export function SchoolYear() {
   const { data, ctx, attempt, toast } = useApp();
-  const [open, setOpen] = useState(false), [useStage, setUseStage] = useState(true);
-  const { profile } = data, grade = profile.grade + 1;
+  const [open, setOpen] = useState(false),
+    [useStage, setUseStage] = useState(true);
+  const { profile } = data,
+    grade = profile.grade + 1;
   if (grade > MAX_GRADE) return <p>{t.settings.yearNone}</p>;
-  const next = stageValues(grade), c = t.settings.change;
+  const next = stageValues(grade),
+    c = t.settings.change;
   const show: { [K in keyof StageValues]: (v: StageValues[K]) => string } = {
-    stage: (v) => t.stage[v].name, scaleId: (v) => t.scale[v] ?? v, motto: (v) => v, skin: (v) => t.settings.skins[v], weekGoal: String, tasksPerDay: String, editGate: (v) => t.settings.gates[v],
+    stage: (v) => t.stage[v].name,
+    scaleId: (v) => t.scale[v] ?? v,
+    motto: (v) => v,
+    skin: (v) => t.settings.skins[v],
+    weekGoal: String,
+    tasksPerDay: String,
+    editGate: (v) => t.settings.gates[v],
   };
-  const row = <K extends keyof StageValues>(key: K, label: string) => (next[key] === profile[key] ? null : <li key={key}>{c(label, show[key](profile[key] as StageValues[K]), show[key](next[key]))}</li>);
-  const start = async () => { await attempt(startSchoolYear(profile.id, grade, useStage)); setOpen(false); toast(t.settings.yearDone); };
+  const row = <K extends keyof StageValues>(key: K, label: string) =>
+    next[key] === profile[key] ? null : (
+      <li key={key}>{c(label, show[key](profile[key] as StageValues[K]), show[key](next[key]))}</li>
+    );
+  const start = async () => {
+    await attempt(startSchoolYear(profile.id, grade, useStage));
+    setOpen(false);
+    toast(t.settings.yearDone);
+  };
   return (
     <>
       <p>{t.settings.yearText}</p>
-      {!open ? <button type="button" className={shared.btn} onClick={() => setOpen(true)}>{t.settings.yearStart}</button> : (
+      {!open ? (
+        <button type="button" className={shared.btn} onClick={() => setOpen(true)}>
+          {t.settings.yearStart}
+        </button>
+      ) : (
         <>
           <h3>{t.settings.yearPreview}</h3>
           <ul>
-            <li>{t.grade(profile.grade)} → {t.grade(grade)}</li>
+            <li>
+              {t.grade(profile.grade)} → {t.grade(grade)}
+            </li>
             <li>{t.settings.yearGoals(openGoals(data, ctx.today).length)}</li>
-            {useStage && [row('stage', t.settings.stage), row('scaleId', t.start.scale), row('motto', t.settings.motto), row('skin', t.settings.skin), row('weekGoal', t.settings.weekGoal), row('tasksPerDay', t.settings.tasksPerDay), row('editGate', t.settings.gate)]}
+            {useStage && [
+              row('stage', t.settings.stage),
+              row('scaleId', t.start.scale),
+              row('motto', t.settings.motto),
+              row('skin', t.settings.skin),
+              row('weekGoal', t.settings.weekGoal),
+              row('tasksPerDay', t.settings.tasksPerDay),
+              row('editGate', t.settings.gate),
+            ]}
           </ul>
-          <label className={shared.check}><input type="checkbox" checked={!useStage} onChange={(e) => setUseStage(!e.target.checked)} />{t.settings.yearKeep}</label>
-          <div className={shared.row}><button type="button" className={shared.btn} onClick={() => setOpen(false)}>{t.common.cancel}</button><button type="button" className={shared.primary} onClick={() => void start()}>{t.settings.yearConfirm}</button></div>
+          <label className={shared.check}>
+            <input
+              type="checkbox"
+              checked={!useStage}
+              onChange={(e) => setUseStage(!e.target.checked)}
+            />
+            {t.settings.yearKeep}
+          </label>
+          <div className={shared.row}>
+            <button type="button" className={shared.btn} onClick={() => setOpen(false)}>
+              {t.common.cancel}
+            </button>
+            <button type="button" className={shared.primary} onClick={() => void start()}>
+              {t.settings.yearConfirm}
+            </button>
+          </div>
         </>
       )}
     </>
@@ -42,10 +86,23 @@ export function DeleteProfile() {
   const [typed, setTyped] = useState('');
   const { nickname, id } = data.profile;
   return (
-    <form className={shared.stack} onSubmit={(e) => { e.preventDefault(); if (typed.trim() === nickname) void attempt(deleteProfile(id)).then(() => switchTo(null)); }}>
+    <form
+      className={shared.stack}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (typed.trim() === nickname) void attempt(deleteProfile(id)).then(() => switchTo(null));
+      }}
+    >
       <p>{t.settings.deleteText(nickname)}</p>
-      <label className={shared.field}>{t.settings.deleteType(nickname)}<input value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} /></label>
-      <div><button type="submit" className={shared.danger} disabled={typed.trim() !== nickname}>{t.settings.deleteProfile}</button></div>
+      <label className={shared.field}>
+        {t.settings.deleteType(nickname)}
+        <input value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
+      </label>
+      <div>
+        <button type="submit" className={shared.danger} disabled={typed.trim() !== nickname}>
+          {t.settings.deleteProfile}
+        </button>
+      </div>
     </form>
   );
 }

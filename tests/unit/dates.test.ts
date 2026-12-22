@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, diffDays, isDay, makeIsFree, mondayOf, schoolYearOf, toDay, weekday } from '../../src/domain/dates.ts';
+import {
+  addDays,
+  diffDays,
+  isDay,
+  makeIsFree,
+  mondayOf,
+  schoolYearOf,
+  toDay,
+  weekday,
+} from '../../src/domain/dates.ts';
 
 describe('dates in local time', () => {
   it('keeps the local day around midnight', () => {
@@ -28,7 +37,16 @@ describe('dates in local time', () => {
     expect(schoolYearOf('2027-08-01')).toBe('2027-28');
     expect(schoolYearOf('2099-09-01')).toBe('2099-00');
     const free = makeIsFree([{ from: '2026-12-23', to: '2026-12-24' }]);
-    expect(['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-27'].map(free)).toEqual([false, true, true, false, true]);
+    expect(
+      ['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-27'].map(free),
+    ).toEqual([false, true, true, false, true]);
   });
-  it('rejects impossible days', () => expect(['2026-02-30', '2026-2-3', 'x', 5, '2026-12-22'].map(isDay)).toEqual([false, false, false, false, true]));
+  it('rejects impossible days', () =>
+    expect(['2026-02-30', '2026-2-3', 'x', 5, '2026-12-22'].map(isDay)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+    ]));
 });

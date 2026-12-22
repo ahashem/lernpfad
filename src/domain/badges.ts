@@ -1,7 +1,17 @@
 import { CUPS, type BadgeId } from '../config/badges.ts';
 import { wellCalibrated } from './calibration.ts';
 import { addDays, toDay } from './dates.ts';
-import { activeSections, activeSteps, complete, countStep, flatSteps, hasFaces, isTest, levelOf, type Progress } from './progress.ts';
+import {
+  activeSections,
+  activeSteps,
+  complete,
+  countStep,
+  flatSteps,
+  hasFaces,
+  isTest,
+  levelOf,
+  type Progress,
+} from './progress.ts';
 import { daysThisWeek, routineRun } from './routine.ts';
 import type { Ctx, ID, ProfileData } from './types.ts';
 
@@ -20,7 +30,9 @@ export const cupIndex = (steps: number): number => CUPS.filter((c) => steps >= c
 
 export function badgesNow(d: ProfileData, p: Progress, ctx: Ctx): Set<BadgeId> {
   const out = new Set<BadgeId>();
-  const add = (id: BadgeId, ok: boolean) => { if (ok) out.add(id); };
+  const add = (id: BadgeId, ok: boolean) => {
+    if (ok) out.add(id);
+  };
 
   add('first-rating', d.ratings.length > 0);
   for (const r of p.ratings.values()) {
@@ -37,15 +49,31 @@ export function badgesNow(d: ProfileData, p: Progress, ctx: Ctx): Set<BadgeId> {
     if (ticks.length || ratings.length) subjects.add(g.subjectId);
 
     if (hasFaces(g) && steps.length > 0) {
-      add('all-rated', levels.every((l) => l !== null));
-      add('goal-super', levels.every((l) => l === 4));
-      add('section-safe', activeSections(g).some((s) => activeSteps(s).every((x) => (levelOf(p, g.id, x.id) ?? 0) >= 3)));
+      add(
+        'all-rated',
+        levels.every((l) => l !== null),
+      );
+      add(
+        'goal-super',
+        levels.every((l) => l === 4),
+      );
+      add(
+        'section-safe',
+        activeSections(g).some((s) =>
+          activeSteps(s).every((x) => (levelOf(p, g.id, x.id) ?? 0) >= 3),
+        ),
+      );
     }
     if (isTest(g) && g.date) {
       const latest = addDays(g.date, -7);
-      add('early-start', ticks.some((t) => t.day <= latest) || ratings.some((r) => toDay(new Date(r.at)) <= latest));
+      add(
+        'early-start',
+        ticks.some((t) => t.day <= latest) || ratings.some((r) => toDay(new Date(r.at)) <= latest),
+      );
     }
-    const mocks = steps.filter((s) => s.step.kind === 'mock' && complete(countStep(p, g, s.step, ctx.today))).length;
+    const mocks = steps.filter(
+      (s) => s.step.kind === 'mock' && complete(countStep(p, g, s.step, ctx.today)),
+    ).length;
     add('mock-1', mocks >= 1);
     add('mock-2', mocks >= 2);
     add('calibrated', wellCalibrated(p, g, d.results));

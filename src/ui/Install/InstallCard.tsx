@@ -11,7 +11,11 @@ export function InstallCard() {
     <aside className={`${shared.panel} ${shared.stack}`} aria-label={t.install.title}>
       <h2>{t.install.title}</h2>
       <p>{t.install.why}</p>
-      <ol className={shared.stack} style={{ listStyle: 'decimal inside' }}>{(isIos() ? t.install.steps : t.install.macSteps).map((x) => <li key={x}>{x}</li>)}</ol>
+      <ol className={shared.stack} style={{ listStyle: 'decimal inside' }}>
+        {(isIos() ? t.install.steps : t.install.macSteps).map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ol>
       <p className={shared.help}>{t.install.move}</p>
     </aside>
   );

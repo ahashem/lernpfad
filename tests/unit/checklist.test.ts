@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { keepProgress, mergeChecklist, parseChecklist, sectionsToText } from '../../src/domain/checklist.ts';
+import {
+  keepProgress,
+  mergeChecklist,
+  parseChecklist,
+  sectionsToText,
+} from '../../src/domain/checklist.ts';
 import { id, section, step } from './fixtures.ts';
 
 const parse = (t: string, books = [{ title: 'Buch', kind: '' }]) => parseChecklist(t, books, id);
@@ -8,7 +13,11 @@ describe('paste', () => {
   it('reads sections, tasks and examples', () => {
     const [a, b] = parse('# Eins\nSchritt | Buch: S. 12; Zweite: x | Bsp\n\n# Zwei\nNur Titel');
     expect(a!.title).toBe('Eins');
-    expect(a!.steps[0]).toMatchObject({ title: 'Schritt', example: 'Bsp', tasks: [{ book: 'Buch', text: 'S. 12' }, { text: 'Zweite: x' }] });
+    expect(a!.steps[0]).toMatchObject({
+      title: 'Schritt',
+      example: 'Bsp',
+      tasks: [{ book: 'Buch', text: 'S. 12' }, { text: 'Zweite: x' }],
+    });
     expect(b!.steps[0]!.tasks).toEqual([]);
     expect(parse('ohne Abschnitt')[0]!.title).toBe('');
     expect(parse('')).toEqual([]);
@@ -24,7 +33,8 @@ describe('paste', () => {
 describe('merge', () => {
   const old = [section('A', [step('a'), step('b'), step('c')]), section('B', [step('d')])];
   const text = sectionsToText(old);
-  const ids = (m: ReturnType<typeof mergeChecklist>) => m.sections.map((s) => s.steps.map((x) => x.id));
+  const ids = (m: ReturnType<typeof mergeChecklist>) =>
+    m.sections.map((s) => s.steps.map((x) => x.id));
   it('treats a single changed title as renamed', () => {
     const m = mergeChecklist(old, parse(text.replace('Title b', 'Fixed')));
     expect(ids(m)).toEqual([['a', 'b', 'c'], ['d']]);
@@ -32,8 +42,14 @@ describe('merge', () => {
     expect(m.sections[0]!.steps[1]!.title).toBe('Fixed');
   });
   it('follows a title that moved, also to another section', () => {
-    const m = mergeChecklist(old, parse('# Section A\nTitle c\nTitle a\n# Section B\nTitle d\nTitle b'));
-    expect(ids(m)).toEqual([['c', 'a'], ['d', 'b']]);
+    const m = mergeChecklist(
+      old,
+      parse('# Section A\nTitle c\nTitle a\n# Section B\nTitle d\nTitle b'),
+    );
+    expect(ids(m)).toEqual([
+      ['c', 'a'],
+      ['d', 'b'],
+    ]);
   });
   it('counts new and removed steps', () => {
     const m = mergeChecklist(old, parse('# Section A\nTitle a\nTitle b\nTitle c\nNeu'));
@@ -46,7 +62,11 @@ describe('merge', () => {
   it('archives removed steps and tasks that carry progress', () => {
     const next = [section('A', [step('a', 1), step('c')])];
     const out = keepProgress(old, next, { steps: new Set(['b']), tasks: new Set(['at2']) });
-    expect(out[0]!.steps.map((s) => [s.id, !!s.archived])).toEqual([['a', false], ['c', false], ['b', true]]);
+    expect(out[0]!.steps.map((s) => [s.id, !!s.archived])).toEqual([
+      ['a', false],
+      ['c', false],
+      ['b', true],
+    ]);
     expect(out[0]!.steps[0]!.tasks[1]).toMatchObject({ id: 'at2', archived: true });
     expect(keepProgress(old, [], { steps: new Set(['d']), tasks: new Set() })).toHaveLength(1);
   });

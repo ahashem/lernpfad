@@ -10,7 +10,9 @@ export function Legal({ page }: { page: 'imprint' | 'privacy' }) {
     <main className={`${shared.panel} ${shared.stack} ${s.page}`}>
       <h1>{t.legal[page]}</h1>
       {text.length ? text.map((x, i) => <p key={i}>{x}</p>) : <p>{t.legal.missing}</p>}
-      <a className={shared.btn} href="#/">{t.legal.back}</a>
+      <a className={shared.btn} href="#/">
+        {t.legal.back}
+      </a>
     </main>
   );
 }
