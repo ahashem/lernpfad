@@ -92,10 +92,7 @@ describe('calibration', () => {
       'g',
       ['A', 'B', 'C', 'D'].map((s) => section(s, [step(s.toLowerCase())])),
     );
-    const p = buildProgress({
-      ticks: [],
-      ratings: [rate('g', 'a', 4), rate('g', 'b', 2), rate('g', 'c', 1), rate('g', 'd', 3)],
-    });
+    const p = [rate('g', 'a', 4), rate('g', 'b', 2), rate('g', 'c', 1), rate('g', 'd', 3)];
     const r = (sectionId: string, outcome: 1 | 2 | 3) => ({
       id: sectionId,
       profileId: 'p',
@@ -109,6 +106,9 @@ describe('calibration', () => {
     expect(wellCalibrated(p, g, [r('A', 1), r('B', 2), r('C', 3), r('D', 3)])).toBe(true);
     expect(wellCalibrated(p, g, [r('A', 1), r('B', 2), r('C', 1), r('D', 3)])).toBe(false);
     expect(wellCalibrated(p, g, [r('A', 1), r('B', 1), { ...r('B', 2), at: 2 }])).toBe(true);
+    const late = [rate('g', 'a', 4, at(T, 23)), rate('g', 'b', 4), rate('g', 'b', 2, at(T, 24))];
+    expect(wellCalibrated(late, { ...g, date: T }, [r('A', 1), r('B', 1)])).toBe(true);
+    expect(wellCalibrated(late, { ...g, date: T }, [r('A', 1), r('B', 2)])).toBe(false);
   });
 });
 

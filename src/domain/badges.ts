@@ -76,7 +76,7 @@ export function badgesNow(d: ProfileData, p: Progress, ctx: Ctx): Set<BadgeId> {
     ).length;
     add('mock-1', mocks >= 1);
     add('mock-2', mocks >= 2);
-    add('calibrated', wellCalibrated(p, g, d.results));
+    add('calibrated', wellCalibrated(ratings, g, d.results));
     if (g.repeat === 'daily') {
       const days = new Set(ticks.map((t) => t.day)).size;
       add('routine-3', days >= 3);

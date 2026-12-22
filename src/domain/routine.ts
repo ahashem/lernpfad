@@ -1,19 +1,29 @@
-import { addDays, mondayOf } from './dates.ts';
-import { complete, countGoal, type Progress } from './progress.ts';
+import { addDays, mondayOf, toDay } from './dates.ts';
+import { activeTasks, complete, countGoal, flatSteps, taskKey, type Progress } from './progress.ts';
 import type { Ctx, Day, Goal, LearnDay, Tick } from './types.ts';
 
-const allDone = (g: Goal, p: Progress, day: Day) => complete(countGoal(p, g, day));
+/**
+ * Whether no task was left open on a past day. Nothing records when a task was added, so up to the
+ * last edit of the goal, a task that was not ticked before that day is taken as added later.
+ */
+function nothingLeft(g: Goal, p: Progress, day: Day): boolean {
+  const mayBeNew = g.updatedAt > g.createdAt && day <= toDay(new Date(g.updatedAt));
+  return flatSteps(g).every(({ step }) =>
+    activeTasks(step).every((t) => {
+      const days = p.tickDays.get(taskKey(g.id, step.id, t.id)) ?? new Set<Day>();
+      return days.has(day) || (mayBeNew && ![...days].some((d) => d < day));
+    }),
+  );
+}
 
 /** Days in a row with everything ticked. Free days are skipped; today may still be open. */
 export function routineRun(g: Goal, p: Progress, ticks: readonly Tick[], ctx: Ctx): number {
-  const first = ticks.reduce<Day | null>(
-    (a, t) => (t.goalId === g.id && (a === null || t.day < a) ? t.day : a),
-    null,
-  );
-  if (first === null) return 0;
-  let run = allDone(g, p, ctx.today) ? 1 : 0;
+  const days = new Set(ticks.filter((t) => t.goalId === g.id).map((t) => t.day)),
+    first = [...days].sort()[0];
+  if (first === undefined) return 0;
+  let run = complete(countGoal(p, g, ctx.today)) ? 1 : 0;
   for (let day = addDays(ctx.today, -1); day >= first; day = addDays(day, -1)) {
-    if (allDone(g, p, day)) run++;
+    if (days.has(day) && nothingLeft(g, p, day)) run++;
     else if (!ctx.isFree(day)) break;
   }
   return run;
