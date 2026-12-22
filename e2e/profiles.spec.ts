@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { APP, child, open } from './support.ts';
+import { APP, child, open, openSettings } from './support.ts';
 
 test('a new child is set up in four steps, grade 1 with a habit first', async ({ page }) => {
   await page.goto(APP);
@@ -44,6 +44,13 @@ test('onboarding keeps a typed subject and the chosen one, and the grade can be 
   await expect(page.getByRole('heading', { name: /Astronomie/ }).first()).toBeVisible();
 
   await page.getByRole('button', { name: /^Einstellungen/ }).click();
+  await page.getByRole('combobox', { name: 'Klasse' }).selectOption('2');
+  await expect(page.getByRole('combobox', { name: 'Stufe' })).toHaveValue('S1');
+});
+
+test('a lower grade does not lock out the person who corrects it', async ({ page }) => {
+  await open(page, [child(9)]);
+  await openSettings(page);
   await page.getByRole('combobox', { name: 'Klasse' }).selectOption('2');
   await expect(page.getByRole('combobox', { name: 'Stufe' })).toHaveValue('S1');
 });
