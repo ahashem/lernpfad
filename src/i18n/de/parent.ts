@@ -22,7 +22,7 @@ export const parent = {
     startsOn: 'Beginnt am',
     checklist: 'Checkliste',
     list: 'Liste',
-    paste: 'Einfügen',
+    paste: 'Text einfügen',
     section: 'Abschnitt',
     sectionDay: 'Tag für diesen Abschnitt',
     step: 'Schritt',
@@ -37,12 +37,17 @@ export const parent = {
     addStep: 'Schritt hinzufügen',
     addTask: 'Aufgabe hinzufügen',
     details: 'Mehr Angaben',
-    emptyList: 'Ohne Eintrag gilt die allgemeine Vorlage.',
+    emptyList:
+      'Du hast eine Nachricht oder eine Themenliste? Wähle „Text einfügen“. Ohne Eintrag gilt die allgemeine Vorlage.',
     pasteHelp:
-      'Eine Zeile pro Schritt. Mit # beginnt ein Abschnitt. So trennst du: Schritt | Aufgabe; Aufgabe | Beispiel. Ohne Aufgabe zählt der Schritt selbst als Aufgabe.',
+      'Füge ein, was du schon hast: eine Nachricht aus dem Klassenchat, die Liste der Lehrkraft oder Text, den dein Handy aus einem Foto kopiert hat. Jedes Thema in eine eigene Zeile.',
+    pasteFormat: 'Genauer eintragen',
+    pasteFormatHelp:
+      'Mit # beginnt ein Abschnitt. So trennst du: Schritt | Aufgabe; Aufgabe | Beispiel. Eine Zeile mit | wird genau so übernommen. Ohne Aufgabe zählt der Schritt selbst als Aufgabe.',
+    asides: 'Nicht als Schritt erkannt',
+    takeLine: 'Als Schritt übernehmen',
     pasteLabel: 'Checkliste als Text',
     preview: 'Vorschau',
-    apply: 'Übernehmen',
     merge: (k: number, m: number, r: number) =>
       `${count(k, 'Schritt behält', 'Schritte behalten')} ${k === 1 ? 'seinen' : 'ihren'} Fortschritt, ${m} neu, ${r} entfallen`,
     delete: 'Ziel löschen',
