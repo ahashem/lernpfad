@@ -13,6 +13,10 @@
   gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
 }
+/* The text beside it wraps instead: the button's one word must not break. */
+.head button {
+  flex: none;
+}
 .head h2 {
   font-size: var(--fs-lg);
 }
