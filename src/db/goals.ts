@@ -4,6 +4,7 @@ import type { Day, Goal, GoalType, ID, Subject } from '../domain/types.ts';
 import { t } from '../i18n/index.ts';
 import { write } from './index.ts';
 import { newId } from './newId.ts';
+import { checkGoal } from './schema.ts';
 
 export function makeGoal(
   core: Pick<Goal, 'profileId' | 'subjectId' | 'type' | 'title' | 'date'>,
@@ -46,6 +47,7 @@ export const saveGoal = (goal: Goal): Promise<void> =>
     const old = await tx.get('goals', goal.id);
     const now = Date.now();
     if (!old) {
+      checkGoal(goal);
       await tx.add('goals', [{ ...goal, createdAt: now, updatedAt: now }]);
       return;
     }
@@ -55,11 +57,13 @@ export const saveGoal = (goal: Goal): Promise<void> =>
       steps: new Set([...ticks, ...ratings].map((r) => r.stepId)),
       tasks: new Set(ticks.map((x) => x.taskId)),
     };
-    await tx.put('goals', {
+    const next = {
       ...goal,
       sections: keepProgress(old.sections, goal.sections, used),
       updatedAt: now,
-    });
+    };
+    checkGoal(next);
+    await tx.put('goals', next);
   });
 
 export const setGoalDone = (id: ID, done: boolean): Promise<void> =>
