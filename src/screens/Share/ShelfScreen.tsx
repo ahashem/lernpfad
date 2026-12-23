@@ -28,7 +28,13 @@ function summary({ grade, subjects }: Pack): string {
   return grade ? `${t.shelf.klasse(grade)}. ${rest}` : rest;
 }
 
-function Entry({ kept: { row, pack, title }, profiles }: { kept: Kept; profiles: Profile[] }) {
+interface EntryProps {
+  kept: Kept;
+  profiles: Profile[];
+  /** Fits the headings of the page around it. */
+  Heading: 'h2' | 'h3';
+}
+function Entry({ kept: { row, pack, title }, profiles, Heading }: EntryProps) {
   const name = title || t.shelf.unnamed;
   const [removing, setRemoving] = useState(false);
   const taken = (row.adopted ?? []).flatMap(({ profileId, at }) => {
@@ -38,7 +44,7 @@ function Entry({ kept: { row, pack, title }, profiles }: { kept: Kept; profiles:
   const remove = () => void attempt(removePack(row));
   return (
     <li className={`${shared.panel} ${shared.stack} ${s.entry}`}>
-      <h2>{name}</h2>
+      <Heading>{name}</Heading>
       {pack && <p className={shared.help}>{summary(pack)}</p>}
       {taken.length === 0 && <p className={shared.help}>{t.shelf.seen(row.seenAt)}</p>}
       {taken.map((x) => (
@@ -77,22 +83,31 @@ function Entry({ kept: { row, pack, title }, profiles }: { kept: Kept; profiles:
   );
 }
 
-/** Every pack that was opened on this device. */
-export function ShelfScreen() {
+/** The opened packs and the ways to open one. The list is the same for every child. */
+export function Shelf({ heading }: { heading: 'h2' | 'h3' }) {
   const kept = useKeptPacks();
   const profiles = useProfiles() ?? [];
   return (
-    <main className={`${shared.stack} ${s.page}`}>
-      <h1>{t.shelf.title}</h1>
+    <>
       <p>{t.shelf.intro}</p>
       <OpenPack />
       {kept?.length === 0 && <p>{t.shelf.empty}</p>}
       <ul className={shared.stack}>
         {kept?.map((k) => (
-          <Entry key={k.row.id} kept={k} profiles={profiles} />
+          <Entry key={k.row.id} kept={k} profiles={profiles} Heading={heading} />
         ))}
       </ul>
       <p className={shared.help}>{t.shelf.note}</p>
+    </>
+  );
+}
+
+/** Every pack that was opened on this device. */
+export function ShelfScreen() {
+  return (
+    <main className={`${shared.stack} ${s.page}`}>
+      <h1>{t.shelf.title}</h1>
+      <Shelf heading="h2" />
       <a className={shared.btn} href="#/">
         {t.packView.back}
       </a>

@@ -1,7 +1,8 @@
 import IconArrowLeft from '@tabler/icons-react/icons/IconArrowLeft';
 import type { ReactNode } from 'react';
 import { useApp } from '../../app/context.ts';
-import { shareOn } from '../../config/flags.ts';
+import { packsPageOn, shareOn } from '../../config/flags.ts';
+import { PACKS_PATH } from '../../config/paths.ts';
 import { t } from '../../i18n/index.ts';
 import { InstallCard } from '../../ui/Install/InstallCard.tsx';
 import shared from '../../ui/shared.module.css';
@@ -41,6 +42,15 @@ export function Settings() {
           <Block title={t.settings.subjects}>
             <SubjectSettings />
           </Block>
+          {packsPageOn() && (
+            <Block title={t.packsPage.title}>
+              <div>
+                <a className={shared.btn} href={`#${PACKS_PATH}`}>
+                  {t.packsPage.open}
+                </a>
+              </div>
+            </Block>
+          )}
           <Block title={t.settings.holidays}>
             <DaysSettings />
           </Block>
