@@ -7,6 +7,7 @@ import { diffDays, fromDay } from '../../domain/dates.ts';
 import {
   complete,
   countGoal,
+  dueDay,
   isOver,
   openableGoals,
   type Progress,
@@ -17,6 +18,7 @@ import { isGoalLocked } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
 import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
 import shared from '../shared.module.css';
+import { expectedWhen } from './expectedWhen.ts';
 import s from './Goals.module.css';
 
 const LATER_DAYS = 30;
@@ -46,7 +48,8 @@ function goalWhen(g: Goal, p: Progress, today: Day): string {
     return g.weekdays?.map((i) => t.common.weekdaysShort[i]).join(', ') ?? t.time[g.repeat];
   }
   if (g.date && g.date < today) return t.time.stillOpen;
-  return g.date ? t.time.left(diffDays(today, g.date)) : g.windowText || t.time.open;
+  if (g.date) return t.time.left(diffDays(today, g.date));
+  return expectedWhen(g, today) ?? (g.windowText || t.time.open);
 }
 
 function GoalRow({ goal, onOpen, onEdit }: { goal: Goal; onOpen: () => void; onEdit: () => void }) {
@@ -129,7 +132,7 @@ export function GoalList({
   const { data, ctx, progress, canEdit, stage } = useApp();
   const groups: Record<Group, Goal[]> = { soon: [], routine: [], later: [], over: [], shelved: [] };
   const goals = openableGoals(data).filter((g) => !subjectId || g.subjectId === subjectId);
-  for (const g of goals.sort((a, b) => (a.date ?? '9').localeCompare(b.date ?? '9')))
+  for (const g of goals.sort((a, b) => (dueDay(a) ?? '9').localeCompare(dueDay(b) ?? '9')))
     groups[groupOf(g, progress, ctx.today)].push(g);
   const rows = (group: Group) => (
     <ol className={s.rows}>

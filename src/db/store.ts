@@ -114,6 +114,8 @@ export class LernpfadDb extends Dexie {
     this.version(4).upgrade(() => {});
     // Adds Goal.offerDismissed, which is optional.
     this.version(5).upgrade(() => {});
+    // Adds Goal.expectedWeek, which is optional.
+    this.version(7).upgrade(() => {});
   }
 }
 

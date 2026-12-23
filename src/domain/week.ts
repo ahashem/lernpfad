@@ -2,11 +2,14 @@ import { addDays, mondayOf } from './dates.ts';
 import { activeGoals, activeTasks, flatSteps, isOver, isTest, taskKey } from './progress.ts';
 import type { Progress } from './progress.ts';
 import { isPlanEntry, routinesOn } from './today.ts';
+import { isGoalLocked } from './unlock.ts';
 import type { Day, DayRange, Goal, LearnDay, ProfileData } from './types.ts';
 
 /** Without a test or project that is still open, the week takes the place of the path. */
 export const weekLeads = (goals: readonly Goal[], today: Day): boolean =>
-  !goals.some((g) => (isTest(g) || g.type === 'project') && !isOver(g, today));
+  !goals.some(
+    (g) => (isTest(g) || g.type === 'project') && !isOver(g, today) && !isGoalLocked(g, today),
+  );
 
 /**
  * The seven days of this week with what was learnt and what is due, and the first test after them.

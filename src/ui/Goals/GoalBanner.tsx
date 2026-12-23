@@ -6,18 +6,20 @@ import { offersTopics } from '../../domain/suggestions.ts';
 import type { Goal } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { subjectVar } from '../Icon/SubjectIcon.tsx';
+import { expectedWhen } from './expectedWhen.ts';
 import s from './Goals.module.css';
 
 export const typeName = (g: Goal, examWord: string): string =>
   g.typeLabel || (g.type === 'exam' ? examWord : t.goalType[g.type]);
 
 function BannerText({ goal }: { goal: Goal }) {
-  const { stage, subject, progress, canEdit } = useApp();
+  const { stage, subject, progress, canEdit, ctx } = useApp();
   const safe = hasFaces(goal) ? safeSteps(progress, goal) : null;
   const type = typeName(goal, stage.examWord);
   const when = goal.date
     ? t.common.date(fromDay(goal.date))
-    : goal.type !== 'routine' && (goal.windowText || t.time.open);
+    : goal.type !== 'routine' &&
+      (expectedWhen(goal, ctx.today) ?? (goal.windowText || t.time.open));
   return (
     <div className={s.text}>
       <h2>{goal.title}</h2>

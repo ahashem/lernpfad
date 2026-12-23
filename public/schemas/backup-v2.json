@@ -514,6 +514,10 @@
                   "type": "string",
                   "maxLength": 500
                 },
+                "expectedWeek": {
+                  "type": "string",
+                  "format": "date"
+                },
                 "locked": {
                   "type": "boolean"
                 },
