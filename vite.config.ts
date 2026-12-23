@@ -65,9 +65,9 @@ export default defineConfig({
   base: process.env.LERNPFAD_BASE ?? './',
   // One file for all: the budget is 200 KB gzipped, `npm run size` checks it.
   build: { assetsInlineLimit: 0, target: 'es2022', chunkSizeWarningLimit: 700 },
-  // site.config.ts reads these. The browser has no process.env, so the build writes the values in.
+  // site.config.ts and src/config/flags.ts read these. The browser has no process.env, so the build writes the values in.
   define: Object.fromEntries(
-    ['LERNPFAD_OWNER', 'LERNPFAD_EMAIL'].map((name) => [
+    ['LERNPFAD_OWNER', 'LERNPFAD_EMAIL', 'LERNPFAD_PACKS'].map((name) => [
       `process.env.${name}`,
       JSON.stringify(process.env[name] ?? ''),
     ]),

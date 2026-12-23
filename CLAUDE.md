@@ -6,7 +6,7 @@ What the app does is defined in the [roadmap](https://github.com/ahashem/lernpfa
 
 ## 1. Product rules that beat everything else
 
-1. Never invent learning material: no exercises, vocabulary, topics, book pages, exam dates or holiday dates. The only learning content the app may ship is subject lists and topic titles in year packs, each copied word for word from an official curriculum or timetable and stored with its source, page and retrieval date.
+1. Never invent learning material: no exercises, vocabulary, topics, book pages, exam dates or holiday dates. The only learning content the app may ship is subject lists and topic titles in year packs. A title is either copied word for word from an official curriculum or timetable and stored with its source, page and retrieval date, or it is a suggested topic in our own words, stored with its retrieval date and always clearly labelled as a suggestion. A suggestion never says which test a topic belongs to.
 2. A rating gives the same XP whichever face is chosen.
 3. No shame: no lost streaks, overdue labels or guilt copy.
 4. Nothing leaves the device: no analytics, CDN, remote font, remote image or error reporter.
