@@ -2,7 +2,15 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useSyncExternalStore } from 'react';
 import type { ID, Profile, ProfileData } from '../domain/types.ts';
 import { levelInfo, xpOf } from '../domain/xp.ts';
-import { DexieStore, LernpfadDb, loadProfile, MemoryStore, type Store, type Tx } from './store.ts';
+import {
+  DexieStore,
+  LernpfadDb,
+  loadProfile,
+  MemoryStore,
+  type ShelfRow,
+  type Store,
+  type Tx,
+} from './store.ts';
 
 let store: Store = new MemoryStore();
 /** There is data, but it cannot be read. The page must say so instead of looking empty. */
@@ -92,8 +100,11 @@ async function onStore<T>(run: (s: Store) => Promise<T>): Promise<T> {
   }
 }
 export const read = <T>(fn: (tx: Tx) => Promise<T>): Promise<T> => onStore((s) => s.read(fn));
+/** For what the app keeps on its own: it must not make the browser ask for lasting storage. */
+export const writeQuietly = <T>(fn: (tx: Tx) => Promise<T>): Promise<T> =>
+  onStore((s) => s.write(fn));
 export async function write<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
-  const result = await onStore((s) => s.write(fn));
+  const result = await writeQuietly(fn);
   // eslint-disable-next-line no-restricted-syntax -- nothing is lost: without it the browser may only clear old data sooner
   void requestPersistence();
   return result;
@@ -142,6 +153,14 @@ export function useProfiles(): Profile[] | undefined {
   const v = useStoreVersion();
   return useLiveQuery(
     () => live(async (tx) => (await tx.all('profiles')).sort((a, b) => a.createdAt - b.createdAt)),
+    [v],
+  );
+}
+/** The opened packs, newest first. */
+export function useShelf(): ShelfRow[] | undefined {
+  const v = useStoreVersion();
+  return useLiveQuery(
+    () => live(async (tx) => (await tx.all('shelf')).sort((a, b) => b.seenAt - a.seenAt)),
     [v],
   );
 }

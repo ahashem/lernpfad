@@ -65,7 +65,13 @@ function Goal({ goal, open, line }: { goal: PackGoal; open: boolean; line: Line 
 }
 
 /** Such as "2 Tests, 1 Routine". */
-function contents({ goals, topics }: PackSubject): string {
+export function contents({
+  goals,
+  topics,
+}: {
+  goals: PackGoal[];
+  topics?: { books: { topics: string[] }[] } | undefined;
+}): string {
   const of = (type: PackGoal['type']) => goals.filter((g) => g.type === type).length;
   const projects = of('project'),
     routines = of('routine');

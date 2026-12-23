@@ -12,6 +12,8 @@ import { Crash } from './Crash.tsx';
 import { go, recall, remember, useHash } from '../../app/hooks.ts';
 import { ProfileApp } from './ProfileApp.tsx';
 import { isPackPath, PackScreen } from '../Share/PackScreen.tsx';
+import { SHELF_PATH } from '../../config/paths.ts';
+import { ShelfScreen } from '../Share/ShelfScreen.tsx';
 import { shareOn } from '../../config/flags.ts';
 import shared from '../../ui/shared.module.css';
 
@@ -45,6 +47,7 @@ function Start({ path, first, adding, setAdding, onCreated, onRestored }: StartP
         )}
       </PackScreen>
     );
+  if (shareOn() && path === SHELF_PATH && !adding) return <ShelfScreen />;
   // Setting up leads to the start page. The link stays open.
   const stay = () => {
     if (linked) go(path);

@@ -16,6 +16,13 @@ import type {
   TodayPlan,
 } from '../domain/types.ts';
 
+/** A pack somebody opened. It belongs to the device, not to a child. */
+export interface ShelfRow {
+  id: ID;
+  /** Checked again when read: a later version of the app reads it too. */
+  pack: unknown;
+  seenAt: number;
+}
 export interface Rows {
   profiles: Profile;
   subjects: Subject;
@@ -28,6 +35,7 @@ export interface Rows {
   freeDays: FreeDay;
   earned: Earned;
   plans: TodayPlan;
+  shelf: ShelfRow;
 }
 export type TableName = keyof Rows;
 export const TABLES: readonly TableName[] = [
@@ -42,7 +50,10 @@ export const TABLES: readonly TableName[] = [
   'freeDays',
   'earned',
   'plans',
+  'shelf',
 ];
+/** The tables whose rows belong to one child. */
+const OF_CHILD = TABLES.filter((n) => n !== 'profiles' && n !== 'shelf');
 
 type Key = string | [string, string];
 type Row = Rows[TableName];
@@ -114,6 +125,10 @@ export class LernpfadDb extends Dexie {
     this.version(4).upgrade(() => {});
     // Adds Goal.offerDismissed, which is optional.
     this.version(5).upgrade(() => {});
+    // Adds the opened packs. The new table starts empty.
+    this.version(6)
+      .stores({ shelf: 'id' })
+      .upgrade(() => {});
     // Adds Goal.expectedWeek, which is optional.
     this.version(7).upgrade(() => {});
   }
@@ -278,12 +293,11 @@ export async function loadProfile(tx: Tx, profileId: ID): Promise<ProfileData | 
 
 export async function insertProfile(tx: Tx, d: ProfileData): Promise<void> {
   await tx.add('profiles', [d.profile]);
-  for (const name of TABLES) if (name !== 'profiles') await tx.add(name, d[name] as never);
+  for (const name of OF_CHILD) await tx.add(name, d[name] as never);
 }
 
 export async function removeProfile(tx: Tx, profileId: ID): Promise<void> {
   const p = await tx.get('profiles', profileId);
   if (p) await tx.del('profiles', p);
-  for (const name of TABLES)
-    if (name !== 'profiles') await tx.delWhere(name, 'profileId', profileId);
+  for (const name of OF_CHILD) await tx.delWhere(name, 'profileId', profileId);
 }

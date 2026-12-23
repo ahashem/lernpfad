@@ -3,6 +3,8 @@ import IconEdit from '@tabler/icons-react/icons/IconEdit';
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import type { CSSProperties } from 'react';
 import { useApp } from '../../app/context.ts';
+import { shareOn } from '../../config/flags.ts';
+import { SHELF_PATH } from '../../config/paths.ts';
 import { diffDays, fromDay } from '../../domain/dates.ts';
 import {
   complete,
@@ -160,6 +162,11 @@ export function GoalList({
           </button>
         )}
       </div>
+      {shareOn() && (
+        <a className={shared.btn} href={`#${SHELF_PATH}`}>
+          {t.shelf.title}
+        </a>
+      )}
       {goals.length === 0 && <p>{t.goals.empty}</p>}
       <div className={s.columns}>
         {part('soon')}
