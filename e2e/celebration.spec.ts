@@ -15,7 +15,10 @@ test('one action shows one celebration, and "super" asks first', async ({ page }
   await expect(next).toHaveCount(0);
 });
 
-test('a tick and a better rating are named, and the child sets the week goal', async ({ page }) => {
+test('a tick and a better rating are named, and the child sets the week goal', async ({
+  page,
+  isMobile,
+}) => {
   await open(page, [child(9)]);
   await openFirstStep(page);
   const status = page.getByRole('status');
@@ -28,6 +31,8 @@ test('a tick and a better rating are named, and the child sets the week goal', a
   await expect(status).toContainText('Von nicht so gut zu ganz gut');
   await page.keyboard.press('Escape'); // closes the sheet on a phone
   await page.getByRole('button', { name: /^Diese Woche/ }).click();
+  // On a phone that opens the week, which holds the button for the goal.
+  if (isMobile) await page.getByRole('button', { name: 'Wochenziel' }).click();
   await page.getByRole('button', { name: '6 Tage' }).click();
   await expect(page.getByRole('button', { name: /^Diese Woche 1 von 6 Lerntagen/ })).toBeVisible();
 });

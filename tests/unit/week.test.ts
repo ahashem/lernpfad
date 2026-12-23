@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
-import { weekLeads, weekOf } from '../../src/domain/week.ts';
+import { buildProgress } from '../../src/domain/progress.ts';
+import { weekEntries, weekLeads, weekOf } from '../../src/domain/week.ts';
 import type { Goal } from '../../src/domain/types.ts';
+import { data, goal as path, section, step, tick } from './fixtures.ts';
 
 const goal = (type: Goal['type'], date: string) => ({ id: date, type, date }) as Goal;
 
@@ -16,4 +18,23 @@ test('the week shows nothing due on a past day and names the first test after it
   expect(days.flatMap((d) => d.due.map((g) => g.date))).toEqual(['2026-12-23']);
   expect(next?.date).toBe('2026-12-30');
   expect(weekLeads(goals.slice(0, 3), '2026-12-22')).toBe(true); // homework has no path
+});
+
+test('the plan names what comes on which day, and a past day only what was done', () => {
+  const routine = (id: string, weekdays: number[]) =>
+    path(id, [section('A', [step(id, 1)])], { type: 'routine', repeat: 'daily', weekdays });
+  const d = data({
+    goals: [routine('done', [0]), routine('missed', [0]), routine('thu', [3])],
+    ticks: [tick('done', 'done', 'donet1', '2026-12-21')],
+  });
+  const week = weekEntries(d, buildProgress(d), [], '2026-12-22');
+  expect(week.map((day) => day.map((e) => [e.key.split('/')[0], e.done]))).toEqual([
+    [['done', true]],
+    [],
+    [],
+    [['thu', false]],
+    [],
+    [],
+    [],
+  ]);
 });

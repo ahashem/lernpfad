@@ -1,0 +1,19 @@
+.entries {
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.entries svg {
+  display: inline-block;
+  margin-inline-end: 2px;
+  vertical-align: middle;
+}
+.free {
+  font-size: var(--fs-xs);
+  color: var(--c-ink-soft);
+}

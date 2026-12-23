@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { goal, section, step } from '../tests/unit/fixtures.ts';
 import { child, open } from './support.ts';
 
 test('a ticked task is still ticked after a reload', async ({ page }) => {
@@ -63,4 +64,18 @@ test('tasks and path share the first screen of a laptop and of a phone', async (
   await expect(next).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('heading', { name: 'Test 1' })).toBeInViewport();
+});
+
+test('the week names what comes on which day, on a phone in a sheet', async ({ page }) => {
+  const profile = child(6);
+  const latin = section('Latein', [step('v', 1, { title: 'Vokabeln' })]);
+  profile.goals.push(goal('r', [latin], { type: 'routine', repeat: 'daily', weekdays: [3] }));
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, [profile]);
+  await page.getByRole('button', { name: /^Diese Woche/ }).click();
+  const thursday = page.getByRole('dialog').getByRole('listitem').filter({ hasText: /^Do/ });
+  await expect(thursday).toContainText(latin.steps[0]!.tasks[0]!.text);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('region', { name: 'Diese Woche' })).toContainText('frei');
 });

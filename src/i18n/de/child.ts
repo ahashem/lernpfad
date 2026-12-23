@@ -277,6 +277,8 @@ export const child = {
     title: 'Diese Woche',
     learnt: (a: number, b: number) => `${a} von ${b} Lerntagen`,
     learntDay: 'gelernt',
+    done: 'erledigt',
+    free: 'frei',
     change: 'Wochenziel ändern',
     after: 'Danach',
     own: 'Deine Woche',

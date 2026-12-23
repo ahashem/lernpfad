@@ -112,12 +112,20 @@ test('before anything is entered the day is never called free', async ({ page })
   await expect(page.getByLabel('Was ist zu tun?')).toBeVisible();
 });
 
-test('from Klasse 5 a child plans the week alone, up to two things a day', async ({ page }) => {
+test('from Klasse 5 a child plans the week alone, up to two things a day', async ({
+  page,
+  isMobile,
+}) => {
   await open(page, [child(6)]);
   const today = page.getByRole('region', { name: 'Aufgaben für heute' });
   const dialog = page.getByRole('dialog');
-  const add = async (what: string) => {
+  // On a phone the button sits in the week's sheet.
+  const openPlan = async () => {
+    if (isMobile) await page.getByRole('button', { name: /^Diese Woche/ }).click();
     await page.getByRole('button', { name: 'Etwas dazunehmen' }).click();
+  };
+  const add = async (what: string) => {
+    await openPlan();
     await dialog.getByLabel('Oder in deinen Worten').fill(what);
     await dialog.getByRole('button', { name: 'Dienstag', exact: true }).click();
     await dialog.getByRole('button', { name: 'In meine Woche' }).click();
@@ -125,7 +133,7 @@ test('from Klasse 5 a child plans the week alone, up to two things a day', async
   };
   await add('Flöte üben'); // the clock stands on a Tuesday
   await add('Vokabeln');
-  await page.getByRole('button', { name: 'Etwas dazunehmen' }).click();
+  await openPlan();
   await expect(dialog.getByRole('button', { name: 'Dienstag, schon voll' })).toBeDisabled();
   await page.keyboard.press('Escape');
 
