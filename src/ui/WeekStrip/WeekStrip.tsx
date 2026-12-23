@@ -6,6 +6,7 @@ import { fromDay } from '../../domain/dates.ts';
 import { t } from '../../i18n/index.ts';
 import { typeName } from '../Goals/GoalBanner.tsx';
 import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
+import { PlanButtonLabel } from '../Plan/PlanButtonLabel.tsx';
 import shared from '../shared.module.css';
 import { DayEntries } from './DayEntries.tsx';
 import { useWeek } from './useWeek.ts';
@@ -34,7 +35,7 @@ export function WeekStrip({ onWeekGoal, onPlan }: { onWeekGoal: () => void; onPl
       </button>
       <button type="button" className={`${shared.btn} ${s.plan}`} onClick={onPlan}>
         <IconPlus size={20} aria-hidden />
-        {t.plan.add}
+        <PlanButtonLabel />
       </button>
       <ol className={s.days}>
         {days.map((d) => (

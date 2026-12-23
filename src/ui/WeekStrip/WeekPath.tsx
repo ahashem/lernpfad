@@ -10,6 +10,7 @@ import map from '../PathMap/PathMap.module.css';
 import { Ground, Summit } from '../PathMap/PathMap.tsx';
 import { PlanOffer } from '../PlanOffer/PlanOffer.tsx';
 import { useWidth } from '../PathMap/useWidth.ts';
+import { PlanButtonLabel } from '../Plan/PlanButtonLabel.tsx';
 import shared from '../shared.module.css';
 import { DayEntries } from './DayEntries.tsx';
 import { useWeek } from './useWeek.ts';
@@ -44,7 +45,7 @@ export function WeekPath({ onWeekGoal, onPlan }: { onWeekGoal: () => void; onPla
           </button>
           <button type="button" className={shared.primary} onClick={onPlan}>
             <IconPlus size={20} aria-hidden />
-            {t.plan.add}
+            <PlanButtonLabel />
           </button>
         </div>
       </div>

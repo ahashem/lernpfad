@@ -129,6 +129,19 @@ export const isPlanEntry = (g: Goal): boolean =>
   g.weekdays !== undefined &&
   flatSteps(g).flatMap((f) => activeTasks(f.step)).length === 1;
 
+/**
+ * An entry made with the week plan, which may also be taken out there: every text in it is its title.
+ * A routine from the goal editor has section and step titles of its own, so it stays.
+ */
+export const isOwnEntry = (g: Goal): boolean =>
+  isPlanEntry(g) &&
+  flatSteps(g).every(
+    ({ section, step }) =>
+      section.title === g.title &&
+      step.title === g.title &&
+      activeTasks(step).every((task) => task.text === g.title),
+  );
+
 /** For each weekday, Monday first, why nothing more can be planned on it. Null if something can. */
 export const planDays = (
   d: Pick<ProfileData, 'goals' | 'subjects' | 'profile'>,

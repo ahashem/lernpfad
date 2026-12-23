@@ -8,6 +8,7 @@ import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
 import s from './PlanDialog.module.css';
+import { PlanEntries } from './PlanEntries.tsx';
 
 /** What the form already holds when it opens. */
 export interface PlanStart {
@@ -43,6 +44,7 @@ export function PlanDialog({ start, onClose }: { start?: PlanStart; onClose: () 
   };
   return (
     <Dialog title={t.plan.title} onClose={onClose} dismissable={false}>
+      <PlanEntries />
       <form
         className={shared.stack}
         onSubmit={(e) =>

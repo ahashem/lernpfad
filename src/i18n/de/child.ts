@@ -287,6 +287,11 @@ export const child = {
   },
   plan: {
     add: 'Etwas dazunehmen',
+    change: 'Plan ändern',
+    mine: 'Schon in deiner Woche',
+    remove: 'Herausnehmen',
+    removed: 'Herausgenommen',
+    restore: 'Zurückholen',
     title: 'Was machst du jede Woche?',
     own: 'Oder in deinen Worten',
     subject: 'Welches Fach? (wenn es passt)',
