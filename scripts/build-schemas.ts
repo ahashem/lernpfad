@@ -8,7 +8,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { BACKUP_FORMAT, BACKUP_VERSION, type Backup } from '../src/db/backup.ts';
 import { LIMITS, profileDataSchema } from '../src/db/schema.ts';
 
@@ -23,9 +23,9 @@ const formats = [
     schema: z.object({
       format: z.literal(BACKUP_FORMAT),
       version: z.literal(BACKUP_VERSION),
-      exportedAt: z.number().nonnegative(),
-      profiles: z.array(profileDataSchema).max(LIMITS.profiles),
-    }) satisfies z.ZodType<Backup>,
+      exportedAt: z.number().check(z.nonnegative()),
+      profiles: z.array(profileDataSchema).check(z.maxLength(LIMITS.profiles)),
+    }) satisfies z.ZodMiniType<Backup>,
   },
 ];
 
