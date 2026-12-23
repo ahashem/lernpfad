@@ -1,4 +1,4 @@
-import { addDays, mondayOf } from './dates.ts';
+import { addDays, diffDays, mondayOf } from './dates.ts';
 import type {
   Day,
   Goal,
@@ -127,6 +127,18 @@ export const isTest = (g: Goal): boolean =>
 /** The day of a test, or the last day of the week it is expected in. */
 export const dueDay = (g: Goal): Day | null =>
   g.date ?? (g.expectedWeek === undefined ? null : addDays(g.expectedWeek, 6));
+
+/** The tests of a subject that wait for their date. The one expected nearest to the day comes first. */
+export function restingTests(goals: readonly Goal[], subjectId: ID, day: Day): Goal[] {
+  const away = (g: Goal) =>
+    g.expectedWeek === undefined
+      ? Number.MAX_SAFE_INTEGER
+      : Math.abs(diffDays(g.expectedWeek, mondayOf(day)));
+  return goals
+    .filter((g) => g.subjectId === subjectId && isTest(g) && !g.date)
+    .filter((g) => !g.shelvedIn && g.doneAt === undefined)
+    .sort((a, b) => away(a) - away(b));
+}
 
 /** Holidays and teachers move tests. One without a date stays in view this long after its week. */
 const MOVED_DAYS = 14;
