@@ -151,6 +151,10 @@ test('from Klasse 5 a child plans the week alone, up to two things a day', async
   await page.keyboard.press('Escape');
   await expect(today.getByRole('checkbox', { name: 'Flöte üben' })).toBeChecked();
   await expect(today.getByRole('checkbox', { name: 'Vokabeln' })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await page.getByText('Vorbei (1)').click();
+  await expect(page.getByRole('button', { name: /^Vokabeln Herausgenommen/ })).toBeVisible();
 });
 
 test('a routine on chosen weekdays is listed only on those days', async ({ page }) => {

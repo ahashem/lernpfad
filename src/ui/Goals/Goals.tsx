@@ -11,6 +11,7 @@ import {
   openableGoals,
   type Progress,
 } from '../../domain/progress.ts';
+import { isOwnEntry } from '../../domain/today.ts';
 import type { Day, Goal, ID } from '../../domain/types.ts';
 import { isGoalLocked } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
@@ -35,7 +36,11 @@ export function groupOf(g: Goal, p: Progress, today: Day): Group {
 function goalWhen(g: Goal, p: Progress, today: Day): string {
   // An unfinished goal of an earlier year never reads as done.
   if (g.shelvedIn) return t.schoolYear.name(g.shelvedIn);
-  if (groupOf(g, p, today) === 'over') return isDone(g, p, today) ? t.time.done : t.time.over;
+  if (groupOf(g, p, today) === 'over') {
+    // Closing a plan entry takes it out of the week. Nothing was finished.
+    if (isOwnEntry(g)) return t.plan.removed;
+    return isDone(g, p, today) ? t.time.done : t.time.over;
+  }
   if (g.type === 'routine') {
     if (g.startsOn && g.startsOn > today) return t.time.from(t.common.date(fromDay(g.startsOn)));
     return g.weekdays?.map((i) => t.common.weekdaysShort[i]).join(', ') ?? t.time[g.repeat];
