@@ -10,7 +10,7 @@ import type { Goal, ID, Section } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
-import { ChecklistField } from './ChecklistField.tsx';
+import { ChecklistField, type Mode } from './ChecklistField.tsx';
 import { GoalActions } from './GoalActions.tsx';
 import s from './GoalEditor.module.css';
 import { GoalFields, MoreFields } from './GoalFields.tsx';
@@ -18,10 +18,13 @@ import { GoalFields, MoreFields } from './GoalFields.tsx';
 export function GoalEditor({
   goal,
   subjectId,
+  startOn = 'list',
   onClose,
 }: {
   goal: Goal | null;
   subjectId: ID | null;
+  /** The way of filling in the checklist that is open first. */
+  startOn?: Mode;
   onClose: (saved?: ID) => void;
 }) {
   const { data, stage, subject } = useApp();
@@ -92,6 +95,7 @@ export function GoalEditor({
           saved={goal?.sections ?? []}
           subject={sub}
           touched={touched}
+          startOn={startOn}
           onChange={setSections}
           onUntouched={(sections) => {
             setTouched(false);

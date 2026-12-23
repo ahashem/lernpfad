@@ -2,6 +2,7 @@ import IconEdit from '@tabler/icons-react/icons/IconEdit';
 import { useApp } from '../../app/context.ts';
 import { diffDays, fromDay } from '../../domain/dates.ts';
 import { hasFaces, isOver, isTest, safeSteps } from '../../domain/progress.ts';
+import { offersTopics } from '../../domain/suggestions.ts';
 import type { Goal } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { subjectVar } from '../Icon/SubjectIcon.tsx';
@@ -40,23 +41,32 @@ function BannerText({ goal }: { goal: Goal }) {
 export function GoalBanner({
   goal,
   onEdit,
+  onTopics,
   onLookBack,
 }: {
   goal: Goal;
   onEdit: () => void;
+  onTopics: () => void;
   onLookBack: () => void;
 }) {
   const { ctx, subject, canEdit, data } = useApp();
   const days = goal.date && goal.date >= ctx.today ? diffDays(ctx.today, goal.date) : null;
   const over = isOver(goal, ctx.today) && isTest(goal),
     hasResults = data.results.some((r) => r.goalId === goal.id);
+  const of = subject(goal.subjectId),
+    topics = canEdit && of && offersTopics(goal, data.profile, of, ctx.today);
   return (
-    <div className={s.banner} style={subjectVar(subject(goal.subjectId)?.color)} data-on-color>
+    <div className={s.banner} style={subjectVar(of?.color)} data-on-color>
       <BannerText goal={goal} />
       {days !== null && <p className={s.left}>{t.time.left(days)}</p>}
       {over && (canEdit || hasResults) && (
         <button type="button" className={s.btn} onClick={onLookBack}>
           {t.goals.lookBack}
+        </button>
+      )}
+      {topics && (
+        <button type="button" className={s.lead} onClick={onTopics}>
+          {t.goals.pickTopics}
         </button>
       )}
       {canEdit && (

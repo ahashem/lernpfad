@@ -29,7 +29,17 @@ import { WeekStrip } from '../../ui/WeekStrip/WeekStrip.tsx';
 import s from './Journey.module.css';
 import { useSelection, type JourneySelection } from './useSelection.ts';
 
-type Open = 'badges' | 'new' | 'plan' | 'edit' | 'homework' | 'lookback' | 'switch' | 'week' | null;
+type Open =
+  | 'badges'
+  | 'new'
+  | 'plan'
+  | 'edit'
+  | 'topics'
+  | 'homework'
+  | 'lookback'
+  | 'switch'
+  | 'week'
+  | null;
 
 interface DialogProps {
   open: Open;
@@ -53,8 +63,13 @@ function Dialogs({ open, goal, subjectId, onClose, onSaved }: DialogProps) {
           <TestDialog subjectId={subjectId} onClose={onSaved} />
         ))}
       {open === 'plan' && <PlanDialog onClose={onClose} />}
-      {open === 'edit' && goal && (
-        <GoalEditor goal={goal} subjectId={subjectId} onClose={onSaved} />
+      {(open === 'edit' || open === 'topics') && goal && (
+        <GoalEditor
+          goal={goal}
+          subjectId={subjectId}
+          startOn={open === 'topics' ? 'suggest' : 'list'}
+          onClose={onSaved}
+        />
       )}
       {open === 'lookback' && goal && <LookBackDialog goal={goal} onClose={onClose} />}
     </>
@@ -85,7 +100,14 @@ function PathView({
       select({ goalId: of.id });
       onOpen(dialog);
     };
-    return <GoalBanner goal={of} onEdit={() => open('edit')} onLookBack={() => open('lookback')} />;
+    return (
+      <GoalBanner
+        goal={of}
+        onEdit={() => open('edit')}
+        onTopics={() => open('topics')}
+        onLookBack={() => open('lookback')}
+      />
+    );
   };
   // Homework has no path. Its heading says what was just picked or entered.
   const homework = goal && !hasPath(goal) && heading(goal);

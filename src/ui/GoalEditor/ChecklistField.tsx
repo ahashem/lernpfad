@@ -8,20 +8,28 @@ import { ChecklistEditor } from './ChecklistEditor.tsx';
 import { PasteEditor } from './PasteEditor.tsx';
 import { SuggestionList } from './SuggestionList.tsx';
 
-type Mode = 'list' | 'paste' | 'suggest';
+export type Mode = 'list' | 'paste' | 'suggest';
+
+/** The dialog is not open yet when the row is drawn, so it scrolls a frame later. */
+const reveal = (el: HTMLElement | null) => {
+  if (el) requestAnimationFrame(() => el.scrollIntoView());
+};
 
 function Modes({
+  scroll,
   suggest,
   view,
   onChange,
 }: {
+  /** Brings the row into view, for a dialog opened at one of the ways. */
+  scroll: boolean;
   suggest: boolean;
   view: Mode;
   onChange: (m: Mode) => void;
 }) {
   const modes: Mode[] = suggest ? ['list', 'paste', 'suggest'] : ['list', 'paste'];
   return (
-    <div className={shared.row}>
+    <div className={shared.row} ref={scroll ? reveal : undefined}>
       <h3>{t.editor.checklist}</h3>
       {modes.map((x) => (
         <button
@@ -44,6 +52,7 @@ export function ChecklistField({
   saved,
   subject,
   touched,
+  startOn,
   onChange,
   onUntouched,
 }: {
@@ -51,11 +60,12 @@ export function ChecklistField({
   saved: Section[];
   subject: Subject | undefined;
   touched: boolean;
+  startOn: Mode;
   onChange: (s: Section[]) => void;
   onUntouched: (s: Section[]) => void;
 }) {
   const { data } = useApp();
-  const [mode, setMode] = useState<Mode>('list');
+  const [mode, setMode] = useState(startOn);
   const books = subject?.books ?? [];
   const suggestions = subject && tickList(data.profile, subject, draft.type);
   // The subject or type can change while the suggestions are open.
@@ -69,7 +79,7 @@ export function ChecklistField({
   };
   return (
     <>
-      <Modes suggest={!!suggestions} view={view} onChange={setMode} />
+      <Modes scroll={startOn !== 'list'} suggest={!!suggestions} view={view} onChange={setMode} />
       {draft.sections.length === 0 && view !== 'suggest' && (
         <p className={shared.help}>{t.editor.emptyList}</p>
       )}
