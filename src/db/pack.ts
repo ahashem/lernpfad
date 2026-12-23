@@ -3,9 +3,9 @@ import type { Goal, Profile, Subject } from '../domain/types.ts';
 import { checkPathGoal, exportPath } from './pathfile.ts';
 import { envelope, FileError, parse, type PathGoal } from './schema.ts';
 
-const PACK_FORMAT = 'tagesetappe-pack';
+export const PACK_FORMAT = 'tagesetappe-pack';
 /** Goes up whenever an older app would lose or misread something. */
-const PACK_VERSION = 1;
+export const PACK_VERSION = 1;
 /** How a pack is written into a link: zlib, then base64url. */
 const LINK_VERSION = 1;
 /** Messengers may cut long links, so less is sent than is opened. */

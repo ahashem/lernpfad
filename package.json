@@ -11,6 +11,7 @@
     "serve": "wrangler dev --port 4173",
     "test": "vitest run",
     "calendars": "node scripts/build-calendars.ts",
+    "schemas": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/build-schemas.ts",
     "size": "node scripts/check-size.ts",
     "e2e": "playwright test",
     "format": "prettier --write .",
@@ -18,7 +19,7 @@
     "lint": "eslint . --max-warnings 0",
     "standards": "node scripts/check-standards.js",
     "unused": "knip",
-    "check": "npm run format:check && npm run lint && npm run standards && npm run unused && npm run typecheck && npm test"
+    "check": "npm run format:check && npm run lint && npm run standards && npm run unused && npm run typecheck && npm run schemas -- --check && npm test"
   },
   "dependencies": {
     "@fontsource-variable/lexend": "^5.3.1",

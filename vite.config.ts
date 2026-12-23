@@ -32,6 +32,8 @@ const HEADERS = `/*
   Referrer-Policy: no-referrer
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
+/schemas/*
+  Access-Control-Allow-Origin: *
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 `;
@@ -111,6 +113,9 @@ export default defineConfig({
           '**/*-latin-{wght,400}-normal*.woff2',
           '**/*-latin-ext-{wght,400}-normal*.woff2',
         ],
+        // The format schemas are for outside tools: no family downloads them, and they open as files.
+        globIgnores: ['schemas/**'],
+        navigateFallbackDenylist: [/\/schemas\//],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         navigateFallback: 'index.html',

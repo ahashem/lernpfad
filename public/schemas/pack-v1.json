@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tagesetappe.de/schemas/pack-v1.json",
+  "title": "Tagesetappe pack",
+  "description": "The JSON inside a shared link. Not expressed here: a pack needs at least one step, and the link has its own size limit.",
+  "$comment": "Draft: this version may still change.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "tagesetappe-pack"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "goals": {
+      "minItems": 1,
+      "maxItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "subjectKey": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "subjectName": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "exam",
+              "vocab",
+              "test",
+              "homework",
+              "project",
+              "routine"
+            ]
+          },
+          "repeat": {
+            "type": "string",
+            "enum": [
+              "once",
+              "daily",
+              "weekly"
+            ]
+          },
+          "typeLabel": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "grade": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 13
+          },
+          "source": {
+            "default": "",
+            "type": "string",
+            "maxLength": 500
+          },
+          "sections": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "steps": {
+                  "maxItems": 200,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "kind": {
+                        "default": "learn",
+                        "type": "string",
+                        "enum": [
+                          "learn",
+                          "mock",
+                          "review"
+                        ]
+                      },
+                      "example": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "hint": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "tasks": {
+                        "default": [],
+                        "maxItems": 1000,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "maxLength": 500
+                            },
+                            "book": {
+                              "type": "string",
+                              "maxLength": 500
+                            },
+                            "minutes": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 600
+                            }
+                          },
+                          "required": [
+                            "text"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "steps"
+              ]
+            }
+          }
+        },
+        "required": [
+          "subjectKey",
+          "type",
+          "title",
+          "sections"
+        ]
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "title",
+    "goals"
+  ]
+}
