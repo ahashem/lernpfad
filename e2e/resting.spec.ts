@@ -26,6 +26,7 @@ test('a date entered by a child lands on the waiting test, and another test stay
   await page.getByLabel('Termin').fill('2027-02-02');
   await which.selectOption({ label: 'Ein anderer Test' });
   await save.click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await openParents(page);
   await expect(page.getByRole('button', { name: / bearbeiten$/ })).toHaveCount(3);
   await expect(page.getByText('etwa 1. März bis 5. März')).toBeVisible();
