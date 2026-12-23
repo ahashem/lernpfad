@@ -3,6 +3,8 @@ import IconArchive from '@tabler/icons-react/icons/IconArchive';
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import { useState } from 'react';
 import { attempt } from '../../app/feedback.ts';
+import { shareOn } from '../../config/flags.ts';
+import { SHELF_PATH } from '../../config/paths.ts';
 import { SUGGESTIONS } from '../../config/subjects.ts';
 import { createProfile } from '../../db/profiles.ts';
 import type { ID } from '../../domain/types.ts';
@@ -138,6 +140,12 @@ function Choices({
           <IconArchive size={24} aria-hidden />
           {t.start.haveBackup}
         </button>
+        {/* Only before the first child: with one, the page is reached from "Meine Ziele". */}
+        {shareOn() && !onCancel && (
+          <a className={shared.ghost} href={`#${SHELF_PATH}`}>
+            {t.shelf.fromStart}
+          </a>
+        )}
         {onCancel && (
           <button type="button" className={shared.ghost} onClick={onCancel}>
             {t.common.cancel}

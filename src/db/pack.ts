@@ -1,16 +1,49 @@
 import { templateSections } from '../config/templates.ts';
 import { newId } from './newId.ts';
 import { PACK_FORMAT, PACK_VERSION, packSchema, type Pack, type PackGoal } from './packSchema.ts';
-import { envelope, FileError, parse, type PathGoal } from './schema.ts';
+import { PATH_FORMAT, PATH_VERSION } from './pathfile.ts';
+import { envelope, FileError, parse, pathGoalSchema, readJson, type PathGoal } from './schema.ts';
 
 /** How a pack is written into a link: zlib, then base64url. */
 const LINK_VERSION = 1;
 /** Messengers may cut long links, so less is sent than is opened. */
 const LIMITS = { sendChars: 8000, codeChars: 32_000, bytes: 200_000 } as const;
 
+/** A Pfad-Datei of earlier versions, as a pack with one goal. */
+function fromPath(raw: unknown): unknown {
+  const file = envelope(raw, PATH_FORMAT, PATH_VERSION);
+  const { subjectKey, subjectName, grade, sections, ...goal } = parse(pathGoalSchema, file.goal);
+  const filled = sections.filter((s) => s.steps.length);
+  // A pack without sections would get the general steps instead.
+  if (!filled.length) throw new FileError('broken');
+  const key = subjectKey === 'x' ? undefined : subjectKey;
+  return {
+    format: PACK_FORMAT,
+    version: PACK_VERSION,
+    title: goal.title,
+    grade,
+    subjects: [
+      {
+        ...(subjectName ? { name: subjectName, key } : {}),
+        goals: [{ ...goal, sections: filled }],
+      },
+    ],
+  };
+}
+
+const isPath = (raw: unknown): boolean =>
+  (raw as { format?: unknown } | null)?.format === PATH_FORMAT;
+
 /** The only reader of a pack, wherever it comes from. */
 export const checkPack = (raw: unknown): Pack =>
-  parse(packSchema, envelope(raw, PACK_FORMAT, PACK_VERSION));
+  parse(packSchema, envelope(isPath(raw) ? fromPath(raw) : raw, PACK_FORMAT, PACK_VERSION));
+
+export const readPackFile = async (file: Blob): Promise<Pack> =>
+  checkPack(await readJson(file, LIMITS.bytes));
+
+/** The code of a pack link anywhere in a pasted text. The address in front of it is never used. */
+export const linkCode = (pasted: string): string | null =>
+  /#\/pack\/(\d{1,3}\.[\w-]+)/.exec(pasted)?.[1] ?? null;
 
 /** The steps of a goal. One without any gets the app's general ones. */
 export const sectionsOf = (goal: PackGoal): PathGoal['sections'] =>

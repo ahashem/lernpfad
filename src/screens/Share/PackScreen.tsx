@@ -7,6 +7,7 @@ import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 import { PackPreview } from '../../ui/Share/PackPreview.tsx';
 import s from './PackScreen.module.css';
+import { HomeScreenHint } from './HomeScreenHint.tsx';
 import { SHELF_PATH } from '../../config/paths.ts';
 
 const LINK = '/pack/';
@@ -29,11 +30,13 @@ async function open(path: string): Promise<Read> {
 }
 
 function Held({
+  path,
   pack,
   unsaved,
   replaces,
   children,
 }: {
+  path: string;
   pack: Pack;
   unsaved: boolean | undefined;
   replaces: ((pack: Pack) => boolean) | undefined;
@@ -42,6 +45,7 @@ function Held({
   return (
     <>
       <p>{t.pack.from}</p>
+      <HomeScreenHint path={path} />
       {unsaved && (
         <p className={shared.error} role="alert">
           {t.shelf.unsaved}
@@ -92,7 +96,7 @@ export function PackScreen({
         </p>
       )}
       {current?.pack && (
-        <Held pack={current.pack} unsaved={current.unsaved} replaces={replaces}>
+        <Held path={path} pack={current.pack} unsaved={current.unsaved} replaces={replaces}>
           {children(current.pack)}
         </Held>
       )}
