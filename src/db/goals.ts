@@ -9,7 +9,7 @@ import { closeHomework } from './actions.ts';
 import { write } from './index.ts';
 import { loadProfile } from './store.ts';
 import { newId } from './newId.ts';
-import { checkGoal } from './schema.ts';
+import { checkGoal } from './goalCheck.ts';
 
 export function makeGoal(
   core: Pick<Goal, 'profileId' | 'subjectId' | 'type' | 'title' | 'date'>,

@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { goalType, LIMITS, pathStep, withinLimits } from './schema.ts';
+import * as z from 'zod/mini';
+import { goalType, LIMITS, pathStep, range, withinLimits } from './schema.ts';
 import { isDay } from '../domain/dates.ts';
 
 export const PACK_FORMAT = 'tagesetappe-pack';
@@ -10,57 +10,65 @@ export const PACK_FORMAT = 'tagesetappe-pack';
 export const PACK_VERSION = 1;
 const MAX_GOALS = 200;
 
-const text = z.string().max(LIMITS.text);
-const title = text.min(1);
-const books = z.array(z.object({ title, kind: text.default('') })).max(50);
+const text = z.string().check(z.maxLength(LIMITS.text));
+const title = text.check(z.minLength(1));
+const books = z.array(z.object({ title, kind: z._default(text, '') })).check(z.maxLength(50));
 
 const goal = z.object({
   /** Homework belongs to one day of one child. */
-  type: goalType.exclude(['homework']),
-  typeLabel: text.optional(),
+  type: z.enum(Object.values(goalType.def.entries).filter((x) => x !== 'homework')),
+  typeLabel: z.optional(text),
   title,
   /** Weeks from the first week of the pack. A routine starts in it, everything else is expected in it. */
-  week: z.number().int().min(1).max(60).optional(),
-  repeat: z.enum(['once', 'daily', 'weekly']).optional(),
+  week: z.optional(range(1, 60)),
+  repeat: z.optional(z.enum(['once', 'daily', 'weekly'])),
   /** Days a week of a daily routine. The family picks which. Missing: every day. */
-  perWeek: z.number().int().min(1).max(6).optional(),
-  source: text.optional(),
+  perWeek: z.optional(range(1, 6)),
+  source: z.optional(text),
   /** Missing: the app's general steps. */
-  sections: z
-    .array(z.object({ title: text, steps: z.array(pathStep).min(1).max(LIMITS.steps) }))
-    .min(1)
-    .max(LIMITS.sections)
-    .refine(withinLimits)
-    .optional(),
+  sections: z.optional(
+    z
+      .array(
+        z.object({
+          title: text,
+          steps: z.array(pathStep).check(z.minLength(1), z.maxLength(LIMITS.steps)),
+        }),
+      )
+      .check(z.minLength(1), z.maxLength(LIMITS.sections), z.refine(withinLimits)),
+  ),
 });
 const subject = z
   .object({
     /** Missing for what belongs to no subject. */
-    name: z.string().min(1).max(60).optional(),
+    name: z.optional(z.string().check(z.minLength(1), z.maxLength(60))),
     /** Also there for one of the app's own subjects. An app that does not know it uses the name. */
-    key: z.string().max(40).optional(),
-    books: books.optional(),
+    key: z.optional(z.string().check(z.maxLength(40))),
+    books: z.optional(books),
     /** Topics to choose from, one list per textbook. */
-    topics: z
-      .object({
-        retrieved: z.string().refine(isDay),
+    topics: z.optional(
+      z.object({
+        retrieved: z.string().check(z.refine(isDay)),
         ordered: z.boolean(),
         books: z
-          .array(z.object({ textbook: text.nullable(), topics: z.array(title).min(1).max(60) }))
-          .min(1)
-          .max(20),
-      })
-      .optional(),
-    goals: z.array(goal).max(MAX_GOALS).default([]),
+          .array(
+            z.object({
+              textbook: z.nullable(text),
+              topics: z.array(title).check(z.minLength(1), z.maxLength(60)),
+            }),
+          )
+          .check(z.minLength(1), z.maxLength(20)),
+      }),
+    ),
+    goals: z._default(z.array(goal).check(z.maxLength(MAX_GOALS)), []),
   })
-  .refine((s) => s.key === undefined || s.name !== undefined);
+  .check(z.refine((s) => s.key === undefined || s.name !== undefined));
 export const packSchema = z
   .object({
     format: z.literal(PACK_FORMAT),
     version: z.literal(PACK_VERSION),
     title,
-    grade: z.number().int().min(1).max(13).optional(),
-    subjects: z.array(subject).min(1).max(40),
+    grade: z.optional(range(1, 13)),
+    subjects: z.array(subject).check(z.minLength(1), z.maxLength(40)),
   })
   .check((ctx) => {
     const goals = ctx.value.subjects.reduce((sum, s) => sum + s.goals.length, 0);
@@ -68,7 +76,7 @@ export const packSchema = z
     if (goals > MAX_GOALS)
       ctx.issues.push({ code: 'too_big', maximum: MAX_GOALS, origin: 'array', input: goals });
   })
-  .refine((p) => p.subjects.some((s) => s.goals.length || s.topics));
+  .check(z.refine((p) => p.subjects.some((s) => s.goals.length || s.topics)));
 export type Pack = z.infer<typeof packSchema>;
 export type PackSubject = Pack['subjects'][number];
 export type PackGoal = PackSubject['goals'][number];

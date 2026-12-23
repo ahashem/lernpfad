@@ -6,7 +6,7 @@ import { t } from '../i18n/index.ts';
 import { defaultTitle, makeGoal } from './goals.ts';
 import { write } from './index.ts';
 import { newId } from './newId.ts';
-import { checkGoal } from './schema.ts';
+import { checkGoal } from './goalCheck.ts';
 import { forgetChild } from './shelf.ts';
 import { insertProfile, removeProfile } from './store.ts';
 import { makeSubject } from './subjects.ts';
