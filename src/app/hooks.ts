@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { packsOn } from '../config/flags.ts';
 import { schoolYearOf, toDay, isDay } from '../domain/dates.ts';
-import type { Day, DayRange } from '../domain/types.ts';
+import type { Day, DayRange, OfficialPack } from '../domain/types.ts';
 
 /** The device asks for less motion, or calm mode is on for this child. */
 export const reducedMotion = () =>
@@ -53,7 +54,26 @@ export function recall(key: Key): string | null {
   }
 }
 
-/* ---------- holiday calendars: static files of this site ---------- */
+/* ---------- static files of this site ---------- */
+const json = async (path: string): Promise<unknown> => {
+  const r = await fetch(`${import.meta.env.BASE_URL}${path}`);
+  if (!r.ok) throw new Error(path);
+  return r.json();
+};
+/** The official topics. Empty while switched off, and when the file cannot be loaded. */
+export function useOfficialPacks(): OfficialPack[] {
+  const [packs, setPacks] = useState<OfficialPack[]>([]);
+  useEffect(() => {
+    if (!packsOn()) return;
+    // Without the file there are no suggestions and nothing is lost. A unit test checks its content.
+    json('packs/official.json')
+      .then((file) => setPacks(file as OfficialPack[]))
+      .catch(() => setPacks([]));
+  }, []);
+  return packs;
+}
+
+/* holiday calendars */
 interface CalendarFile {
   schoolYear: string;
   source: string;
@@ -67,11 +87,6 @@ export interface CalendarState {
 }
 const NONE: CalendarState = { ranges: [], missing: true, info: null };
 
-const json = async (path: string): Promise<unknown> => {
-  const r = await fetch(`${import.meta.env.BASE_URL}calendars/${path}`);
-  if (!r.ok) throw new Error(path);
-  return r.json();
-};
 export function useCalendar(region: string | null, today: Day): CalendarState {
   const [state, setState] = useState<{ region: string | null; value: CalendarState }>({
     region: null,
@@ -82,9 +97,9 @@ export function useCalendar(region: string | null, today: Day): CalendarState {
     let live = true;
     if (!region) return;
     (async () => {
-      const index = (await json('index.json')) as Record<string, string[]>;
+      const index = (await json('calendars/index.json')) as Record<string, string[]>;
       const files = (await Promise.all(
-        (index[region] ?? []).map((y) => json(`${region}/${y}.json`)),
+        (index[region] ?? []).map((y) => json(`calendars/${region}/${y}.json`)),
       )) as CalendarFile[];
       const info = files.find((f) => f.schoolYear === year) ?? null;
       const ranges = files.flatMap((f) => f.holidays).filter((h) => isDay(h.from) && isDay(h.to));
