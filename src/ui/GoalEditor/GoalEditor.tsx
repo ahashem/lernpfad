@@ -10,11 +10,10 @@ import type { Goal, ID, Section } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
-import { ChecklistEditor } from './ChecklistEditor.tsx';
+import { ChecklistField } from './ChecklistField.tsx';
 import { GoalActions } from './GoalActions.tsx';
 import s from './GoalEditor.module.css';
 import { GoalFields, MoreFields } from './GoalFields.tsx';
-import { PasteEditor } from './PasteEditor.tsx';
 
 export function GoalEditor({
   goal,
@@ -42,8 +41,7 @@ export function GoalEditor({
         sections: [],
       },
   );
-  const [mode, setMode] = useState<'list' | 'paste'>('list'),
-    [touched, setTouched] = useState(false),
+  const [touched, setTouched] = useState(false),
     [changed, setChanged] = useState(false),
     [asking, setAsking] = useState(false),
     [error, setError] = useState('');
@@ -55,8 +53,7 @@ export function GoalEditor({
     setTouched(true);
     set({ sections });
   };
-  const sub = subject(draft.subjectId),
-    books = sub?.books ?? [];
+  const sub = subject(draft.subjectId);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -90,36 +87,17 @@ export function GoalEditor({
         <GoalFields draft={draft} set={set} />
         <MoreFields draft={draft} set={set} />
 
-        <div className={shared.row}>
-          <h3>{t.editor.checklist}</h3>
-          <button
-            type="button"
-            className={shared.chip}
-            aria-pressed={mode === 'list'}
-            onClick={() => setMode('list')}
-          >
-            {t.editor.list}
-          </button>
-          <button
-            type="button"
-            className={shared.chip}
-            aria-pressed={mode === 'paste'}
-            onClick={() => setMode('paste')}
-          >
-            {t.editor.paste}
-          </button>
-        </div>
-        {draft.sections.length === 0 && <p className={shared.help}>{t.editor.emptyList}</p>}
-        {mode === 'list' ? (
-          <ChecklistEditor sections={draft.sections} books={books} onChange={setSections} />
-        ) : (
-          <PasteEditor
-            // Pasted topics replace the general template instead of renaming its steps.
-            sections={draft.placeholder && !touched ? [] : draft.sections}
-            books={books}
-            onChange={setSections}
-          />
-        )}
+        <ChecklistField
+          draft={draft}
+          saved={goal?.sections ?? []}
+          subject={sub}
+          touched={touched}
+          onChange={setSections}
+          onUntouched={(sections) => {
+            setTouched(false);
+            set({ sections });
+          }}
+        />
 
         {error && (
           <p className={shared.error} role="alert">

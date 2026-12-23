@@ -50,6 +50,12 @@ export const parent = {
     takeLine: 'Als Schritt übernehmen',
     pasteLabel: 'Checkliste als Text',
     preview: 'Vorschau',
+    suggest: 'Vorschläge',
+    suggestFrom: 'Vorschläge von Lernpfad, nicht von eurer Schule.',
+    suggestFor:
+      'Für Klasse 5 Gymnasium in Berlin und Brandenburg. Hakt nur an, was für diese Klassenarbeit angekündigt ist.',
+    suggestOrder: 'In der Reihenfolge, die viele Schulen nutzen',
+    suggestSection: 'Aus den Vorschlägen',
     merge: (k: number, m: number, r: number) =>
       `${count(k, 'Schritt behält', 'Schritte behalten')} ${k === 1 ? 'seinen' : 'ihren'} Fortschritt, ${m} neu, ${r} entfallen`,
     delete: 'Ziel löschen',
