@@ -1,6 +1,7 @@
 import IconArrowLeft from '@tabler/icons-react/icons/IconArrowLeft';
 import type { ReactNode } from 'react';
 import { useApp } from '../../app/context.ts';
+import { shareOn } from '../../config/flags.ts';
 import { t } from '../../i18n/index.ts';
 import { InstallCard } from '../../ui/Install/InstallCard.tsx';
 import shared from '../../ui/shared.module.css';
@@ -46,9 +47,12 @@ export function Settings() {
           <Block title={t.settings.storage}>
             <StorageSettings />
           </Block>
-          <Block title={t.settings.files}>
-            <FileSettings />
-          </Block>
+          {/* With sharing on, a Pfad-Datei is opened in the Fundstücke. */}
+          {!shareOn() && (
+            <Block title={t.settings.files}>
+              <FileSettings />
+            </Block>
+          )}
           <Block title={t.settings.year}>
             <SchoolYear />
           </Block>
