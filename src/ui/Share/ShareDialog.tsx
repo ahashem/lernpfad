@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { shareLink } from '../../app/hooks.ts';
-import { makePack, packLink } from '../../db/pack.ts';
+import { makePack, mentions, packLink } from '../../db/pack.ts';
 import { FileError } from '../../db/schema.ts';
 import type { Goal, Subject } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
-import { mentions, PackPreview } from './PackPreview.tsx';
+import { PackPreview } from './PackPreview.tsx';
 
 /** What will be sent, and then the link. */
 export function ShareDialog({
@@ -28,7 +28,7 @@ export function ShareDialog({
     [error, setError] = useState('');
   useEffect(() => {
     void attempt(
-      packLink(pack, location.href.split('#')[0]!).then(setLink, (e: unknown) => {
+      packLink(pack, location.href).then(setLink, (e: unknown) => {
         if (!(e instanceof FileError)) throw e;
         setError(e.code === 'size' ? t.share.tooBig : t.share.impossible);
       }),

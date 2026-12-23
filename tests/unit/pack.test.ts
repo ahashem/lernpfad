@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { expect, it } from 'vitest';
-import { makePack, packLink, readPack } from '../../src/db/pack.ts';
+import { makePack, mentions, packLink, readPack } from '../../src/db/pack.ts';
 import { data, goal, section, step } from './fixtures.ts';
 
 /** A link as version 1 of the app sent it. It has to open for good. */
@@ -43,6 +43,17 @@ it.each([
   ['size', 'too long a link', `1.${'a'.repeat(32_000)}`],
 ])('refuses with "%s": %s', async (error, _, link) => {
   await expect(readPack(link)).rejects.toThrow(error);
+});
+it('leaves the query of the page out of the link', async () => {
+  const link = await packLink(pack, 'https://example.org/app/?fbclid=abc#/ziele');
+  expect(link).toMatch(/^https:\/\/example\.org\/app\/#\/pack\/1\./);
+});
+it.each([
+  ['Title', true],
+  ['Ex', false],
+  ['Kind', false],
+])('finds the nickname %s in the texts only: %s', (word, found) => {
+  expect(mentions(pack.goals[0]!, word)).toBe(found);
 });
 it('does not send what would make too long a link', async () => {
   const hint = () => randomBytes(300).toString('base64');
