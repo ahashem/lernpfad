@@ -8,6 +8,7 @@ import { typeName } from '../Goals/GoalBanner.tsx';
 import { subjectVar } from '../Icon/SubjectIcon.tsx';
 import map from '../PathMap/PathMap.module.css';
 import { Ground, Summit } from '../PathMap/PathMap.tsx';
+import { PlanOffer } from '../PlanOffer/PlanOffer.tsx';
 import { useWidth } from '../PathMap/useWidth.ts';
 import { PlanButtonLabel } from '../Plan/PlanButtonLabel.tsx';
 import shared from '../shared.module.css';
@@ -48,6 +49,7 @@ export function WeekPath({ onWeekGoal, onPlan }: { onWeekGoal: () => void; onPla
           </button>
         </div>
       </div>
+      <PlanOffer />
       <div
         ref={ref}
         className={map.map}

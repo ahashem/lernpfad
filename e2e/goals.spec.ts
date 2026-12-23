@@ -173,3 +173,22 @@ test('a routine on chosen weekdays is listed only on those days', async ({ page 
   const { profiles } = JSON.parse(await download(page, 'Sicherung speichern')) as Backup;
   expect(profiles[0]!.goals.at(-1)!.weekdays).toEqual([2]);
 });
+
+test('after a test the child is offered to go on every week, and may say not now', async ({
+  page,
+}) => {
+  const d = child(6);
+  d.goals[0]!.date = '2026-12-21';
+  await open(page, [d]);
+  const offer = page.getByRole('region', { name: 'Was möchtest du jede Woche weitermachen?' });
+  await offer.getByRole('button', { name: /^10 Minuten wiederholen/ }).click();
+  await offer.getByRole('button', { name: 'Weiter: Tage wählen' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('Oder in deinen Worten')).toHaveValue('10 Minuten wiederholen');
+  await page.keyboard.press('Escape');
+  await offer.getByRole('button', { name: 'Jetzt nicht' }).click();
+  await expect(offer).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Deine Woche' })).toBeVisible();
+  await expect(offer).toBeHidden();
+});

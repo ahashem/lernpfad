@@ -155,6 +155,8 @@ export interface Goal {
   /** Optional note about the result, free text (section 8). */
   resultNote?: string;
   doneAt?: number;
+  /** After this test the child did not want the offer to plan the week. */
+  offerDismissed?: boolean;
   createdAt: number;
   updatedAt: number;
 }

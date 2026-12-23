@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { buildProgress } from '../../src/domain/progress.ts';
-import { weekEntries, weekLeads, weekOf } from '../../src/domain/week.ts';
+import { offerAfter, weekEntries, weekLeads, weekOf } from '../../src/domain/week.ts';
 import type { Goal } from '../../src/domain/types.ts';
 import { data, goal as path, section, step, tick } from './fixtures.ts';
 
@@ -37,4 +37,19 @@ test('the plan names what comes on which day, and a past day only what was done'
     [],
     [],
   ]);
+});
+
+test('the offer to plan follows the last written test until it is turned down or met', () => {
+  const written = (date: string, offerDismissed?: boolean) =>
+    ({ ...goal('vocab', date), offerDismissed }) as Goal;
+  const old = written('2026-12-01'),
+    today = '2026-12-22';
+  expect(offerAfter([old, written('2026-12-21'), written(today)], today)?.date).toBe('2026-12-21');
+  expect(offerAfter([old, written('2026-12-21', true)], today)).toBeNull();
+  const planned = path('p', [section('A', [step('s', 1)])], {
+    type: 'routine',
+    repeat: 'daily',
+    weekdays: [1],
+  });
+  expect(offerAfter([old, planned], today)).toBeNull();
 });
