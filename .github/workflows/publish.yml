@@ -20,6 +20,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # A repository variable, see the README.
+          LERNPFAD_PACKS: ${{ vars.LERNPFAD_PACKS }}
       - run: npm run size
       - uses: actions/upload-pages-artifact@v5
         with:

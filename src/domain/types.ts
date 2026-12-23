@@ -241,3 +241,11 @@ export interface Ctx {
   /** Sundays, holidays, days off and weekdays without tasks never break a routine run. */
   isFree: (day: Day) => boolean;
 }
+
+/** Topics in our own words. Always shown as suggestions, and never tied to a test. */
+export interface Suggestions {
+  retrieved: Day;
+  /** The topics of a book are in the order most schools teach them. */
+  ordered: boolean;
+  books: { textbook: string | null; topics: string[] }[];
+}
