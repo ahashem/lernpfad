@@ -5,6 +5,7 @@ import { LIMITS } from '../../db/schema.ts';
 import type { Goal, GoalType, Repeat } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
+import { WeekdayFields } from './WeekdayFields.tsx';
 
 const TYPES = Object.keys(t.goalType) as GoalType[],
   REPEATS = Object.keys(t.repeat) as Repeat[];
@@ -61,6 +62,9 @@ export function GoalFields({ draft, set }: Props) {
               ))}
             </select>
           </label>
+          {draft.repeat === 'daily' && (
+            <WeekdayFields days={draft.weekdays ?? []} onChange={(weekdays) => set({ weekdays })} />
+          )}
           <label className={shared.field}>
             {t.editor.startsOn}
             <input

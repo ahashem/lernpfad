@@ -1,37 +1,33 @@
 import { useApp } from '../../app/context.ts';
-import {
-  activeGoals,
-  complete,
-  countGoal,
-  isOver,
-  type Count,
-  type Progress,
-} from '../../domain/progress.ts';
-import type { Day, Goal, ID, ProfileData } from '../../domain/types.ts';
-import { isGoalLocked } from '../../domain/unlock.ts';
+import { complete, countGoal, type Count, type Progress } from '../../domain/progress.ts';
+import { routinesOn } from '../../domain/today.ts';
+import type { Day, DayRange, Goal, ID, ProfileData } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
 import shared from '../shared.module.css';
 import s from './TodayCard.module.css';
 
 export const dailyRoutines = (
-  data: Pick<ProfileData, 'goals' | 'subjects'>,
+  data: ProfileData,
   progress: Progress,
+  holidays: readonly DayRange[],
   today: Day,
 ): { goal: Goal; count: Count }[] =>
-  activeGoals(data)
-    .filter((g) => g.repeat === 'daily' && !isOver(g, today) && !isGoalLocked(g, today))
-    .map((goal) => ({ goal, count: countGoal(progress, goal, today) }));
+  routinesOn(data, holidays, today).map((goal) => ({
+    goal,
+    count: countGoal(progress, goal, today),
+  }));
 
-/** Daily routines as small chips, beside the tasks of the day. */
+/** The routines of today as small chips, beside the tasks of the day. */
 export function Routines({ onShow }: { onShow: (goalId: ID) => void }) {
   const {
     data,
     progress,
     ctx: { today },
+    calendar,
     subject,
   } = useApp();
-  const routines = dailyRoutines(data, progress, today);
+  const routines = dailyRoutines(data, progress, calendar.ranges, today);
   if (!routines.length) return null;
   return (
     <div className={s.routines}>

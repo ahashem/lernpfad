@@ -46,6 +46,7 @@ export const child = {
     date: (d: Date) => longDate(d),
     dateShort: (d: Date) => shortDate(d),
     weekday: (d: Date) => weekdayShort(d),
+    weekdaysShort: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
   },
   gradeName: (g: number) => `Klasse ${g}`,
   stage: {
@@ -322,7 +323,7 @@ export const child = {
     swap: 'Tauschen',
     swapLabel: (x: string) => `Aufgabe tauschen: ${x}`,
     noSwap: 'Gerade gibt es keine andere Aufgabe.',
-    routines: 'Tägliche Routinen',
+    routines: 'Routinen',
     replan: 'Heute neu planen',
     region: 'Aufgaben für heute',
   },

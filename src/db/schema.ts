@@ -153,6 +153,7 @@ export const goalSchema = z
     placeholder: z.boolean(),
     repeat,
     startsOn: day.optional(),
+    weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional(),
     source: text,
     sections: z.array(section).refine(withinLimits),
     shelvedIn: schoolYear.optional(),

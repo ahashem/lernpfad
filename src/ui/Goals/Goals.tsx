@@ -36,10 +36,10 @@ function goalWhen(g: Goal, p: Progress, today: Day): string {
   // An unfinished goal of an earlier year never reads as done.
   if (g.shelvedIn) return t.schoolYear.name(g.shelvedIn);
   if (groupOf(g, p, today) === 'over') return isDone(g, p, today) ? t.time.done : t.time.over;
-  if (g.type === 'routine')
-    return g.startsOn && g.startsOn > today
-      ? t.time.from(t.common.date(fromDay(g.startsOn)))
-      : t.time[g.repeat];
+  if (g.type === 'routine') {
+    if (g.startsOn && g.startsOn > today) return t.time.from(t.common.date(fromDay(g.startsOn)));
+    return g.weekdays?.map((i) => t.common.weekdaysShort[i]).join(', ') ?? t.time[g.repeat];
+  }
   if (g.date && g.date < today) return t.time.stillOpen;
   return g.date ? t.time.left(diffDays(today, g.date)) : g.windowText || t.time.open;
 }

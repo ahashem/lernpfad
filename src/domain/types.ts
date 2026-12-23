@@ -144,6 +144,8 @@ export interface Goal {
   provisional: boolean;
   placeholder: boolean;
   repeat: Repeat;
+  /** The days of a daily routine, 0 = Monday. Missing: every day. */
+  weekdays?: number[];
   startsOn?: Day;
   source: string;
   sections: Section[];

@@ -67,7 +67,7 @@ export async function openFirstStep(page: Page, title = 'Schritt 1'): Promise<vo
 }
 
 /** Grades with an edit gate open the parent mode by holding the button. */
-export async function openSettings(page: Page): Promise<void> {
+export async function openParents(page: Page): Promise<void> {
   const gate = page.getByRole('button', { name: /^Eltern/ });
   if (await gate.isVisible()) {
     await gate.focus();
@@ -75,6 +75,10 @@ export async function openSettings(page: Page): Promise<void> {
     await page.waitForTimeout(1600);
     await page.keyboard.up('Enter');
   }
+}
+
+export async function openSettings(page: Page): Promise<void> {
+  await openParents(page);
   await page.getByRole('button', { name: /^Einstellungen/ }).click();
 }
 

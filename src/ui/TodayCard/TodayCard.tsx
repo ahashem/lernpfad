@@ -80,7 +80,7 @@ export function TodayCard({
   onTest: () => void;
   onRoutine: () => void;
 }) {
-  const { data, progress, stage, ctx } = useApp();
+  const { data, progress, stage, ctx, calendar } = useApp();
   const { profile } = data,
     today = ctx.today;
   const free = loadOf(data, today) === 0;
@@ -103,7 +103,9 @@ export function TodayCard({
   };
   const open = items.filter((i) => !i.done),
     minutes = open.reduce((a, r) => a + minutesOf(r), 0);
-  const routines = dailyRoutines(data, progress, today).map((r) => complete(r.count));
+  const routines = dailyRoutines(data, progress, calendar.ranges, today).map((r) =>
+    complete(r.count),
+  );
   const mood = moodOf(
       items.map((r) => r.done),
       routines,

@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { EffectiveStage } from '../config/stages.ts';
 import type { Celebration } from '../domain/celebrate.ts';
 import type { Progress } from '../domain/progress.ts';
-import type { Ctx, ID, ProfileData, Subject } from '../domain/types.ts';
+import type { Ctx, DayRange, ID, ProfileData, Subject } from '../domain/types.ts';
 
 export interface AppState {
   data: ProfileData;
@@ -22,6 +22,8 @@ export interface AppState {
   switchTo: (id: ID | null) => void;
   calendar: {
     missing: boolean;
+    /** The school holidays and public holidays of the region. */
+    ranges: readonly DayRange[];
     info: { schoolYear: string; source: string; retrieved: string } | null;
   };
 }

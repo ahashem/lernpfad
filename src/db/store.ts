@@ -108,6 +108,8 @@ export class LernpfadDb extends Dexie {
     });
     // Adds Profile.year and Goal.shelvedIn. Both are optional, so the records of version 1 stay as they are.
     this.version(2).upgrade(() => {});
+    // Adds Goal.weekdays, which is optional too.
+    this.version(3).upgrade(() => {});
   }
 }
 

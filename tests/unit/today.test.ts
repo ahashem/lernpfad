@@ -5,9 +5,11 @@ import {
   candidates,
   loadOf,
   resolvePlan,
+  routinesOn,
   swapItem,
   taskMinutes,
 } from '../../src/domain/today.ts';
+import type { DayRange, FreeDay } from '../../src/domain/types.ts';
 import { data, goal, rate, section, step, tick } from './fixtures.ts';
 
 const T = '2026-12-22';
@@ -60,6 +62,28 @@ describe('today plan', () => {
     expect(buildPlan(data({ goals: [weekly] }), T, 3)).toHaveLength(3);
     expect(buildPlan(data({ goals: [near] }), T, 1)).toHaveLength(1);
   });
+  it.each([
+    ['a chosen day', '2026-12-22', {}, 1],
+    ['another day', '2026-12-23', {}, 0],
+    [
+      'a day off',
+      '2026-12-22',
+      { freeDays: [{ id: 'f', profileId: 'p', from: '2026-12-22', to: '2026-12-22' }] },
+      0,
+    ],
+    ['a holiday', '2026-12-29', { holidays: [{ from: '2026-12-23', to: '2027-01-02' }] }, 0],
+  ])(
+    'lists a routine on Tuesdays only when it is due: %s',
+    (
+      _,
+      day,
+      { freeDays = [], holidays = [] }: { freeDays?: FreeDay[]; holidays?: DayRange[] },
+      listed,
+    ) => {
+      const latin = goal('r', [], { type: 'routine', repeat: 'daily', weekdays: [1] });
+      expect(routinesOn(data({ goals: [latin], freeDays }), holidays, day)).toHaveLength(listed);
+    },
+  );
   it('leaves out daily routines, past, finished and locked goals', () => {
     const s = [section('A', steps('a', 1))];
     expect(
