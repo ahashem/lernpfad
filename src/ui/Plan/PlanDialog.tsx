@@ -8,6 +8,7 @@ import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
 import s from './PlanDialog.module.css';
+import { PlanEntries } from './PlanEntries.tsx';
 
 /** One small thing for every week: what, for which subject, and on which days. */
 export function PlanDialog({ onClose }: { onClose: () => void }) {
@@ -37,6 +38,7 @@ export function PlanDialog({ onClose }: { onClose: () => void }) {
   };
   return (
     <Dialog title={t.plan.title} onClose={onClose} dismissable={false}>
+      <PlanEntries />
       <form
         className={shared.stack}
         onSubmit={(e) =>

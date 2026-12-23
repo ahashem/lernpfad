@@ -122,7 +122,7 @@ test('from Klasse 5 a child plans the week alone, up to two things a day', async
   // On a phone the button sits in the week's sheet.
   const openPlan = async () => {
     if (isMobile) await page.getByRole('button', { name: /^Diese Woche/ }).click();
-    await page.getByRole('button', { name: 'Etwas dazunehmen' }).click();
+    await page.getByRole('button', { name: /^(Etwas dazunehmen|Plan ändern)$/ }).click();
   };
   const add = async (what: string) => {
     await openPlan();
@@ -141,6 +141,16 @@ test('from Klasse 5 a child plans the week alone, up to two things a day', async
   await expect(today.getByRole('checkbox', { name: 'Flöte üben' })).toBeChecked();
   await page.reload();
   await expect(today.getByRole('checkbox', { name: 'Flöte üben' })).toBeChecked();
+
+  // Taking one out frees its day, and taking that back keeps the tick.
+  await openPlan();
+  await dialog.getByRole('button', { name: 'Flöte üben: Herausnehmen' }).click();
+  await expect(dialog.getByRole('button', { name: 'Dienstag', exact: true })).toBeEnabled();
+  await dialog.getByRole('button', { name: 'Flöte üben: Zurückholen' }).click();
+  await dialog.getByRole('button', { name: 'Vokabeln: Herausnehmen' }).click();
+  await page.keyboard.press('Escape');
+  await expect(today.getByRole('checkbox', { name: 'Flöte üben' })).toBeChecked();
+  await expect(today.getByRole('checkbox', { name: 'Vokabeln' })).toHaveCount(0);
 });
 
 test('a routine on chosen weekdays is listed only on those days', async ({ page }) => {
