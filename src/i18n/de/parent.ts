@@ -51,13 +51,13 @@ export const parent = {
     pasteLabel: 'Checkliste als Text',
     preview: 'Vorschau',
     suggest: 'Vorschläge',
-    suggestFrom: 'Vorschläge von Lernpfad, nicht von eurer Schule.',
+    suggestFrom: `Vorschläge von ${APP_NAME}, nicht von eurer Schule.`,
     suggestFor:
       'Für Klasse 5 Gymnasium in Berlin und Brandenburg. Hakt nur an, was für diese Klassenarbeit angekündigt ist.',
     suggestOrder: 'In der Reihenfolge, die viele Schulen nutzen',
     suggestSection: 'Aus den Vorschlägen',
     bookAsk: (subject: string) => `Welches ${subject}buch habt ihr?`,
-    bookKept: 'Das Buch merkt sich Lernpfad beim Fach, unter Einstellungen bei den Büchern.',
+    bookKept: `Das Buch merkt sich ${APP_NAME} beim Fach, unter Einstellungen bei den Büchern.`,
     bookChange: 'Buch wechseln',
     bookOther: 'Anderes Buch? Selbst eintragen',
     merge: (k: number, m: number, r: number) =>
