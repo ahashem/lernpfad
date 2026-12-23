@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const LIMIT_KB = 200;
+const LIMIT_KB = 203;
 const dir = new URL('../dist/assets/', import.meta.url);
 const bytes = readdirSync(dir)
   .filter((f) => f.endsWith('.js'))

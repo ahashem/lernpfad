@@ -102,6 +102,8 @@ it('gives the same pack after it was taken over, half dated and shared again', a
       await saveGoal({ ...g, date: addDays(g.expectedWeek!, i % 5), resultNote: 'secret' });
   }
   const now = (await exportBackup(['p'])).profiles[0]!;
-  const again = checkPack(makePack(now, now.goals, { title: pack.title, start: '2026-08-24' }));
+  const again = checkPack(
+    makePack(now, now.goals, { title: pack.title, start: '2026-08-24', steps: true }),
+  );
   expect(sorted(again)).toEqual(sorted(pack));
 });

@@ -33,7 +33,13 @@ interface Several {
   title: string;
   /** Any day of week 1, or null for a pack without weeks. */
   start: Day | null;
+  /** Whether tests take their learning steps along. Routines always do: they are their steps. */
+  steps: boolean;
 }
+
+/** Whether a goal is sent with its own steps. Without, the reader gets the app's general ones. */
+export const carriesSteps = (g: Goal, steps: boolean): boolean =>
+  !g.placeholder && (steps || g.type === 'routine');
 
 const opt = <K extends string, V>(key: K, value: V | undefined | '' | false) =>
   value ? ({ [key]: value } as Record<K, V>) : {};
@@ -57,7 +63,7 @@ const packGoal = (g: Goal, several?: Several): PackGoal => ({
   ...(several ? timing(g, several.start) : {}),
   ...(g.repeat === 'once' ? {} : { repeat: g.repeat }),
   ...opt('source', g.source),
-  ...(g.placeholder ? {} : { sections: sharedSections(g) }),
+  ...(carriesSteps(g, several?.steps ?? true) ? { sections: sharedSections(g) } : {}),
 });
 
 /** Without `several`, the pack is one goal under its own title. */

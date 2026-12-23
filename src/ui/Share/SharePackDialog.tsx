@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
-import { bySubject, firstWeek, makePack } from '../../db/makePack.ts';
+import { bySubject, carriesSteps, firstWeek, makePack } from '../../db/makePack.ts';
 import { sharedSections } from '../../db/pathfile.ts';
 import { isTypedDay } from '../../domain/dates.ts';
 import { activeGoals, dueDay, isTest } from '../../domain/progress.ts';
@@ -11,7 +11,8 @@ import shared from '../shared.module.css';
 import { keyOf, PackList } from './PackList.tsx';
 import { SendPack } from './SendPack.tsx';
 
-const sendable = (g: Goal) => g.placeholder || sharedSections(g).length > 0;
+const sendable = (g: Goal, steps: boolean) =>
+  !carriesSteps(g, steps) || sharedSections(g).length > 0;
 const inOrder = (goals: Goal[]) =>
   goals
     .filter((g) => g.type !== 'homework')
@@ -25,13 +26,15 @@ export function SharePackDialog({ onClose }: { onClose: () => void }) {
     earlier = inOrder(data.goals.filter((g) => g.shelvedIn));
   const [name, setName] = useState(() => t.packSend.proposedName(grade)),
     [typed, setTyped] = useState(''),
+    // Off, because steps make a link several times as long.
+    [steps, setSteps] = useState(false),
     // Small tasks often hold private things, so only tests start ticked.
     [ticked, setTicked] = useState<ReadonlySet<ID>>(
       () => new Set(current.filter(isTest).map((g) => g.id)),
     );
-  const chosen = [...current, ...earlier].filter((g) => ticked.has(g.id) && sendable(g));
+  const chosen = [...current, ...earlier].filter((g) => ticked.has(g.id) && sendable(g, steps));
   const start = isTypedDay(typed) ? typed : firstWeek(chosen);
-  const several = { title: name.trim(), start };
+  const several = { title: name.trim(), start, steps };
 
   const list = (goals: Goal[], bare: boolean) => {
     const groups = bySubject(data.subjects, goals);
@@ -74,6 +77,11 @@ export function SharePackDialog({ onClose }: { onClose: () => void }) {
         />
       </label>
       <p className={shared.help}>{t.packSend.startHelp}</p>
+      <label className={shared.check}>
+        <input type="checkbox" checked={steps} onChange={(e) => setSteps(e.target.checked)} />
+        {t.packSend.steps}
+      </label>
+      <p className={shared.help}>{t.packSend.stepsHelp}</p>
       {list(current, false)}
       {earlier.length > 0 && (
         <details>

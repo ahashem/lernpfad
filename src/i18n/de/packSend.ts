@@ -9,6 +9,9 @@ export const packSend = {
     start: 'Woche 1 beginnt am',
     startHelp: 'Für ein Halbjahr nehmt ihr die erste Schulwoche.',
     earlier: (n: number) => `Aus früheren Schuljahren (${n})`,
+    steps: 'Lernschritte mitschicken',
+    stepsHelp:
+      'Ohne Haken wird der Link viel kürzer. Tests bekommen dann die üblichen Schritte der App, Routinen behalten ihre.',
     noSteps: 'Hat keinen Schritt',
     tooBig: 'Das ist zu viel für einen Link. Teile es als Datei oder wähle weniger aus.',
     tooBigForFile: 'Das ist zu viel für eine Datei. Wähle weniger aus.',

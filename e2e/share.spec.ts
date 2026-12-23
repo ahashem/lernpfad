@@ -1,5 +1,5 @@
-import { deflateSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
+import { checkPack, linkCode, packLink, readPack } from '../src/db/pack.ts';
 import { halfYear } from '../tests/unit/halfYear.ts';
 import { child, open, openParents } from './support.ts';
 
@@ -14,6 +14,8 @@ test('a goal shared as a link becomes another goal after a grown-up takes it', a
   await page.getByRole('button', { name: 'Teilen', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Als Datei teilen' })).toBeEnabled();
   const link = await page.getByRole('textbox', { name: 'Link', exact: true }).inputValue();
+  // Another browser has to make the same link, or it could not open this one.
+  expect(link).toBe(await packLink(await readPack(linkCode(link)!), APP));
   await page.goto(link);
   await page.reload(); // closes the parent mode, as on another device
   await expect(page.getByText('Schritt 7', { exact: true })).toBeVisible();
@@ -30,7 +32,7 @@ test('a shared half year shows every step and is taken over after a grown-up con
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, [child(5)], APP);
-  await page.goto(`${APP}#/pack/1.${deflateSync(JSON.stringify(halfYear)).toString('base64url')}`);
+  await page.goto(await packLink(checkPack(halfYear), APP));
   await page.getByText('Mathe: 2 Tests, 1 Routine').click();
   await page.getByText('Klassenarbeit 1: Große Zahlen').click();
   await expect(page.getByText('Große Zahlen erklären', { exact: true })).toBeVisible();
