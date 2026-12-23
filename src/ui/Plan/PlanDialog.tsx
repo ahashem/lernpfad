@@ -7,7 +7,7 @@ import type { ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
-import s from './PlanDialog.module.css';
+import { DayButtons } from './DayButtons.tsx';
 import { PlanEntries } from './PlanEntries.tsx';
 
 /** What the form already holds when it opens. */
@@ -90,28 +90,7 @@ export function PlanDialog({ start, onClose }: { start?: PlanStart; onClose: () 
         </fieldset>
         <fieldset>
           <legend>{t.plan.days}</legend>
-          <div className={s.days}>
-            {t.common.weekdaysShort.map((short, i) => {
-              const why = blocked[i];
-              return (
-                <button
-                  key={short}
-                  type="button"
-                  className={shared.chip}
-                  disabled={!!why}
-                  aria-pressed={days.includes(i)}
-                  aria-label={[t.settings.weekdays[i], why && t.plan[why]]
-                    .filter(Boolean)
-                    .join(', ')}
-                  onClick={() =>
-                    setPicked(days.includes(i) ? days.filter((d) => d !== i) : [...days, i])
-                  }
-                >
-                  {short}
-                </button>
-              );
-            })}
-          </div>
+          <DayButtons days={days} blocked={blocked} onChange={setPicked} />
           {full.length > 0 && (
             <p className={shared.help}>{t.plan.fullNote(full, stage.planPerDay)}</p>
           )}
