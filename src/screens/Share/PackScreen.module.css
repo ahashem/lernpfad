@@ -2,3 +2,6 @@
   inline-size: min(100% - var(--sp-6), var(--dialog));
   margin: var(--sp-6) auto;
 }
+.entry {
+  overflow-wrap: anywhere;
+}

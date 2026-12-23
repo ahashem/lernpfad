@@ -10,6 +10,8 @@ import { Journey } from '../Journey/Journey.tsx';
 import { singleGoal } from '../../db/pack.ts';
 import { AcceptPack } from '../Share/AcceptPack.tsx';
 import { isPackPath, PackScreen } from '../Share/PackScreen.tsx';
+import { SHELF_PATH } from '../../config/paths.ts';
+import { ShelfScreen } from '../Share/ShelfScreen.tsx';
 import { shareOn } from '../../config/flags.ts';
 import { CelebrationDialog, partyFor, partyText } from '../../ui/Celebration/Celebration.tsx';
 import { AppContext, type AppState } from '../../app/context.ts';
@@ -81,6 +83,8 @@ export function ProfileApp({ data, path, fresh, onFreshDone, switchTo }: Props) 
         <PackScreen path={path} replaces={(pack) => state.canEdit && !singleGoal(pack)}>
           {(pack) => <AcceptPack pack={pack} path={path} />}
         </PackScreen>
+      ) : shareOn() && path === SHELF_PATH ? (
+        <ShelfScreen />
       ) : (
         <Journey
           page={path === '/ziele' ? 'goals' : 'today'}
