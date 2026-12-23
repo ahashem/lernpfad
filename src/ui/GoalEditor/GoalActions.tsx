@@ -4,6 +4,8 @@ import { attempt } from '../../app/feedback.ts';
 import { fileSafe, saveFile } from '../../app/hooks.ts';
 import { deleteGoal, setGoalDone } from '../../db/goals.ts';
 import { exportPath } from '../../db/pathfile.ts';
+import { shareOn } from '../../config/flags.ts';
+import { ShareDialog } from '../Share/ShareDialog.tsx';
 import type { Goal, ID, Subject } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
@@ -25,7 +27,8 @@ export function GoalActions({
   onClose: (saved?: ID) => void;
 }) {
   const { data, neutral } = useApp();
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState(false),
+    [linking, setLinking] = useState(false);
   const closed = goal.doneAt !== undefined || goal.shelvedIn !== undefined;
   const share = () =>
     void attempt(
@@ -40,6 +43,16 @@ export function GoalActions({
         <p className={shared.help}>{neutral ? t.editor.exportNoteNeutral : t.editor.exportNote}</p>
         {changed && <p className={shared.help}>{t.editor.saveFirst}</p>}
         <div className={shared.row}>
+          {shareOn() && (
+            <button
+              type="button"
+              className={shared.btn}
+              disabled={changed}
+              onClick={() => setLinking(true)}
+            >
+              {t.share.button}
+            </button>
+          )}
           <button type="button" className={shared.btn} disabled={changed} onClick={share}>
             {t.editor.export}
           </button>
@@ -59,6 +72,7 @@ export function GoalActions({
           </button>
         </div>
       </section>
+      {linking && <ShareDialog goal={goal} subject={subject} onClose={() => setLinking(false)} />}
       {asking && (
         <Dialog title={t.editor.delete} centered onClose={() => setAsking(false)}>
           <p>{t.editor.deleteAsk}</p>

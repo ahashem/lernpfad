@@ -1,0 +1,16 @@
+.preview {
+  overflow-wrap: anywhere;
+}
+.tasks {
+  list-style: disc;
+  padding-inline-start: var(--sp-5);
+}
+.gate {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--r-panel);
+  background: var(--c-header);
+  color: var(--c-header-ink);
+}

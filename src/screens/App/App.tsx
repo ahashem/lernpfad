@@ -11,6 +11,9 @@ import s from './App.module.css';
 import { Crash } from './Crash.tsx';
 import { go, recall, remember, useHash } from '../../app/hooks.ts';
 import { ProfileApp } from './ProfileApp.tsx';
+import { isPackPath, PackScreen } from '../Share/PackScreen.tsx';
+import { shareOn } from '../../config/flags.ts';
+import shared from '../../ui/shared.module.css';
 
 const LEGAL: Record<string, 'imprint' | 'privacy'> = {
   '/impressum': 'imprint',
@@ -19,6 +22,47 @@ const LEGAL: Record<string, 'imprint' | 'privacy'> = {
 const DevTokens = import.meta.env.DEV
   ? lazy(() => import('../DevTokens/DevTokens.tsx').then((m) => ({ default: m.DevTokens })))
   : null;
+
+interface StartProps {
+  path: string;
+  /** No child is set up yet. */
+  first: boolean;
+  adding: boolean;
+  setAdding: (on: boolean) => void;
+  onCreated: (id: ID) => void;
+  onRestored: (id: ID) => void;
+}
+/** Sets up a child. A family that follows a shared link sees first what it holds. */
+function Start({ path, first, adding, setAdding, onCreated, onRestored }: StartProps) {
+  const linked = shareOn() && isPackPath(path);
+  if (linked && !adding)
+    return (
+      <PackScreen path={path}>
+        {() => (
+          <button type="button" className={shared.primary} onClick={() => setAdding(true)}>
+            {t.pack.newChild}
+          </button>
+        )}
+      </PackScreen>
+    );
+  // Setting up leads to the start page. The link stays open.
+  const stay = () => {
+    if (linked) go(path);
+  };
+  return (
+    <Onboarding
+      onCreated={(id) => {
+        onCreated(id);
+        stay();
+      }}
+      onRestored={(id) => {
+        onRestored(id);
+        stay();
+      }}
+      {...(first ? {} : { onCancel: () => setAdding(false) })}
+    />
+  );
+}
 
 function Screen() {
   const path = useHash(),
@@ -50,17 +94,21 @@ function Screen() {
   if (legal) return <Legal page={legal} />;
   if (!profiles) return <p className={s.loading}>{t.app.loading}</p>;
   if (adding || profiles.length === 0) {
+    const created = (id: ID) => {
+      switchTo(id);
+      setFresh(id);
+    };
     return (
-      <Onboarding
-        onCreated={(id) => {
-          switchTo(id);
-          setFresh(id);
-        }}
+      <Start
+        path={path}
+        first={profiles.length === 0}
+        adding={adding}
+        setAdding={setAdding}
+        onCreated={created}
         onRestored={(id) => {
           switchTo(id);
           toast(t.restore.done);
         }}
-        {...(profiles.length ? { onCancel: () => setAdding(false) } : {})}
       />
     );
   }
