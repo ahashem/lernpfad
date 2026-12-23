@@ -11,7 +11,8 @@ test('a goal shared as a link becomes another goal after a grown-up takes it', a
   await openParents(page);
   await page.getByRole('link', { name: 'Meine Ziele' }).click();
   await page.getByRole('button', { name: 'Test 1 bearbeiten' }).click();
-  await page.getByRole('button', { name: 'Als Link teilen' }).click();
+  await page.getByRole('button', { name: 'Teilen', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Als Datei teilen' })).toBeEnabled();
   const link = await page.getByRole('textbox', { name: 'Link', exact: true }).inputValue();
   await page.goto(link);
   await page.reload(); // closes the parent mode, as on another device
@@ -41,4 +42,18 @@ test('a shared half year shows every step and is taken over after a grown-up con
   await page.getByRole('button', { name: '27 Tests und 5 Routinen übernehmen' }).click();
   await page.getByRole('link', { name: 'Meine Ziele' }).click();
   await expect(page.getByText('Klassenarbeit 1: Große Zahlen')).toBeVisible();
+});
+
+test('a parent shares a pack without the routine that was left unticked', async ({ page }) => {
+  const mia = child(5);
+  const [test1] = mia.goals;
+  mia.goals.push({ ...test1!, id: 'r', type: 'routine', repeat: 'daily', title: 'Privates' });
+  await open(page, [mia], APP);
+  await openParents(page);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await page.getByRole('button', { name: 'Paket teilen' }).click();
+  const link = await page.getByRole('textbox', { name: 'Link', exact: true }).inputValue();
+  await page.goto(link);
+  await expect(page.getByText('Test 1', { exact: true })).toBeVisible();
+  await expect(page.getByText('Privates')).toHaveCount(0);
 });

@@ -1,7 +1,7 @@
 import IconChevronRight from '@tabler/icons-react/icons/IconChevronRight';
 import IconEdit from '@tabler/icons-react/icons/IconEdit';
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useApp } from '../../app/context.ts';
 import { shareOn } from '../../config/flags.ts';
 import { SHELF_PATH } from '../../config/paths.ts';
@@ -18,6 +18,7 @@ import { isOwnEntry } from '../../domain/today.ts';
 import type { Day, Goal, ID } from '../../domain/types.ts';
 import { isGoalLocked } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
+import { SharePackDialog } from '../Share/SharePackDialog.tsx';
 import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
 import shared from '../shared.module.css';
 import { expectedWhen } from './expectedWhen.ts';
@@ -132,6 +133,7 @@ export function GoalList({
   onAdd: () => void;
 }) {
   const { data, ctx, progress, canEdit, stage } = useApp();
+  const [sharing, setSharing] = useState(false);
   const groups: Record<Group, Goal[]> = { soon: [], routine: [], later: [], over: [], shelved: [] };
   const goals = openableGoals(data).filter((g) => !subjectId || g.subjectId === subjectId);
   for (const g of goals.sort((a, b) => (dueDay(a) ?? '9').localeCompare(dueDay(b) ?? '9')))
@@ -163,10 +165,18 @@ export function GoalList({
         )}
       </div>
       {shareOn() && (
-        <a className={shared.btn} href={`#${SHELF_PATH}`}>
-          {t.shelf.title}
-        </a>
+        <div className={shared.row}>
+          <a className={shared.btn} href={`#${SHELF_PATH}`}>
+            {t.shelf.title}
+          </a>
+          {canEdit && (
+            <button type="button" className={shared.btn} onClick={() => setSharing(true)}>
+              {t.packSend.button}
+            </button>
+          )}
+        </div>
       )}
+      {sharing && <SharePackDialog onClose={() => setSharing(false)} />}
       {goals.length === 0 && <p>{t.goals.empty}</p>}
       <div className={s.columns}>
         {part('soon')}

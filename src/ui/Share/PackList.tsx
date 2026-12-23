@@ -47,11 +47,15 @@ export interface PackListProps {
   above: (subject: number) => ReactNode;
   /** What stands below a test or routine. */
   under?: (subject: number, goal: number) => ReactNode;
+  /** A word to highlight, where the sender looks for it. */
+  word?: string;
+  /** Without the name and class of the pack. */
+  bare?: boolean;
 }
 export const keyOf = (subject: number, goal: number): string => `${subject}.${goal}`;
 
 function Subject({ subject, at, ...p }: PackListProps & { subject: PackSubject; at: number }) {
-  const line = lineWith('');
+  const line = lineWith(p.word ?? '');
   const free = subject.goals.flatMap((g, i) => (p.blocked(at, g) ? [] : [keyOf(at, i)]));
   const ticked = free.filter((key) => !p.off.has(key));
   const set = (keys: string[], on: boolean) => {
@@ -94,7 +98,7 @@ function Subject({ subject, at, ...p }: PackListProps & { subject: PackSubject; 
                   <div className={s.row}>
                     <details>
                       <summary className={s.summary}>
-                        <b>{goal.title}</b>
+                        <b>{line(goal.title)}</b>
                         {why && <span className={shared.help}> {why}</span>}
                       </summary>
                       <GoalDetails goal={goal} line={line} />
@@ -117,10 +121,14 @@ export function PackList(p: PackListProps) {
   const { title, grade, subjects } = p.pack;
   return (
     <div className={`${shared.stack} ${s.preview}`}>
-      <p>
-        <b>{title}</b>
-      </p>
-      {grade && <p className={shared.help}>{t.importPath.forGrade(grade)}</p>}
+      {!p.bare && (
+        <>
+          <p>
+            <b>{title}</b>
+          </p>
+          {grade && <p className={shared.help}>{t.importPath.forGrade(grade)}</p>}
+        </>
+      )}
       <ul className={shared.stack}>
         {subjects.map((subject, i) => (
           <Subject key={i} {...p} subject={subject} at={i} />

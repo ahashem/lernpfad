@@ -3,17 +3,17 @@ import { APP_NAME } from '../appName.ts';
 /** Sharing a goal as a link, and opening such a link. */
 export const share = {
   share: {
-    button: 'Als Link teilen',
-    title: 'Als Link teilen',
-    check: 'Das alles steht im Link. Lies es vor dem Teilen durch.',
+    button: 'Teilen',
+    title: 'Teilen',
+    check: 'Das alles geht mit. Lies es vor dem Teilen durch.',
     rights: 'Eigene Worte und Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht.',
     name: (nickname: string) =>
       `Der Spitzname „${nickname}“ steht im Text. Ändere ihn im Ziel, wenn er nicht mitgehen soll.`,
-    final: 'Ein verschickter Link lässt sich nicht ändern oder zurückholen.',
+    final: 'Was verschickt ist, lässt sich nicht ändern oder zurückholen.',
     send: 'Link teilen',
     link: 'Link',
     copied: 'Der Link ist kopiert.',
-    tooBig: 'Das ist zu viel für einen Link. Nimm stattdessen „Als Pfad-Datei teilen“.',
+    tooBig: 'Das ist zu viel für einen Link. Teile es als Datei.',
     impossible: 'Dieses Ziel lässt sich nicht teilen. Es braucht mindestens einen Schritt.',
   },
   pack: {

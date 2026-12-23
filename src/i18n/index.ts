@@ -1,6 +1,7 @@
 import { adopt } from './de/adopt.ts';
 import { child } from './de/child.ts';
 import { expected } from './de/expected.ts';
+import { packSend } from './de/packSend.ts';
 import { packView } from './de/packView.ts';
 import { parent } from './de/parent.ts';
 import { share } from './de/share.ts';
@@ -13,6 +14,7 @@ export const t = {
   ...parent,
   ...share,
   ...packView,
+  ...packSend,
   ...adopt,
   ...shelf,
   ...expected,
