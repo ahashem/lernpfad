@@ -6,6 +6,7 @@ import type { Pack } from '../../db/packSchema.ts';
 import type { ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { AdoptPath } from '../../ui/Files/AdoptPath.tsx';
+import { AdoptPack } from '../../ui/Share/AdoptPack.tsx';
 import { ParentButton } from '../../ui/Header/Header.tsx';
 import shared from '../../ui/shared.module.css';
 import s from '../../ui/Share/Share.module.css';
@@ -19,9 +20,13 @@ export function AcceptPack({ pack, path }: { pack: Pack; path: string }) {
     // Switching leads to the start page. The link stays open for the other child.
     go(path);
   };
-  // A bigger pack can only be read so far.
   const goal = singleGoal(pack);
-  if (!goal) return null;
+  const done = () => go('/');
+  const form = goal ? (
+    <AdoptPath path={goal} confirm={t.pack.confirm} onDone={done} />
+  ) : (
+    <AdoptPack pack={pack} onDone={done} />
+  );
   return (
     <>
       {profiles.length > 1 && (
@@ -37,7 +42,7 @@ export function AcceptPack({ pack, path }: { pack: Pack; path: string }) {
         </label>
       )}
       {canEdit ? (
-        <AdoptPath path={goal} confirm={t.pack.confirm} onDone={() => go('/')} />
+        form
       ) : (
         <div className={s.gate} data-on-header>
           <ParentButton dot={false} />

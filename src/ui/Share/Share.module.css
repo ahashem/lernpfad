@@ -14,6 +14,22 @@
   list-style: disc;
   padding-inline-start: var(--sp-5);
 }
+.entry {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+.entry > details {
+  flex: 1;
+  min-inline-size: 0;
+}
+.entry summary {
+  text-decoration: none;
+}
+.tick {
+  justify-content: center;
+  min-inline-size: var(--tap);
+}
 .gate {
   display: flex;
   align-items: center;

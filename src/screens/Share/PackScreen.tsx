@@ -13,9 +13,12 @@ export const isPackPath = (path: string): boolean => path.startsWith(PREFIX);
 /** The page a shared link opens: what it holds, and below it what can be done with that. */
 export function PackScreen({
   path,
+  replaces,
   children,
 }: {
   path: string;
+  /** True if what stands below the pack shows its content itself. */
+  replaces?: (pack: Pack) => boolean;
   children: (pack: Pack) => ReactNode;
 }) {
   const [read, setRead] = useState<{ path: string; pack?: Pack; error?: string } | null>(null);
@@ -50,7 +53,7 @@ export function PackScreen({
       {current?.pack && (
         <>
           <p>{t.pack.from}</p>
-          <PackPreview pack={current.pack} />
+          {!replaces?.(current.pack) && <PackPreview pack={current.pack} />}
           {children(current.pack)}
         </>
       )}
