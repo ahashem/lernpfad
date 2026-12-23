@@ -12,6 +12,7 @@ export const packSend = {
     steps: 'Lernschritte mitschicken',
     stepsHelp:
       'Ohne Haken wird der Link viel kürzer. Tests bekommen dann die üblichen Schritte der App, Routinen behalten ihre.',
+    routines: 'Routinen mitschicken',
     noSteps: 'Hat keinen Schritt',
     tooBig: 'Das ist zu viel für einen Link. Teile es als Datei oder wähle weniger aus.',
     tooBigForFile: 'Das ist zu viel für eine Datei. Wähle weniger aus.',

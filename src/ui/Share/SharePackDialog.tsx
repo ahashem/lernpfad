@@ -36,6 +36,16 @@ export function SharePackDialog({ onClose }: { onClose: () => void }) {
   const start = isTypedDay(typed) ? typed : firstWeek(chosen);
   const several = { title: name.trim(), start, steps };
 
+  const routines = current.filter((g) => g.type === 'routine');
+  const tickRoutines = (on: boolean) => {
+    const next = new Set(ticked);
+    for (const { id } of routines) {
+      if (on) next.add(id);
+      else next.delete(id);
+    }
+    setTicked(next);
+  };
+
   const list = (goals: Goal[], bare: boolean) => {
     const groups = bySubject(data.subjects, goals);
     const keys = groups.flatMap((group, i) => group.goals.map((g, j) => [keyOf(i, j), g] as const));
@@ -82,6 +92,16 @@ export function SharePackDialog({ onClose }: { onClose: () => void }) {
         {t.packSend.steps}
       </label>
       <p className={shared.help}>{t.packSend.stepsHelp}</p>
+      {routines.length > 0 && (
+        <label className={shared.check}>
+          <input
+            type="checkbox"
+            checked={routines.every((g) => ticked.has(g.id))}
+            onChange={(e) => tickRoutines(e.target.checked)}
+          />
+          {t.packSend.routines}
+        </label>
+      )}
       {list(current, false)}
       {earlier.length > 0 && (
         <details>
