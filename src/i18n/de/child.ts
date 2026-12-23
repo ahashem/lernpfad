@@ -10,7 +10,7 @@ import type {
   SwatchId,
 } from '../../domain/types.ts';
 
-import { count, longDate, shortDate, weekdayShort } from './format.ts';
+import { count, dayMonth, longDate, shortDate, weekdayShort } from './format.ts';
 
 /** Everything the child sees, plus words that both share. Stays in the school language. */
 export const child = {
@@ -44,6 +44,7 @@ export const child = {
     none: 'Keine Angabe',
     of: (a: number, b: number) => `${a} von ${b}`,
     date: (d: Date) => longDate(d),
+    dayMonth: (d: Date) => dayMonth(d),
     dateShort: (d: Date) => shortDate(d),
     weekday: (d: Date) => weekdayShort(d),
     weekdaysShort: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],

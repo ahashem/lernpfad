@@ -1,5 +1,7 @@
 import { withTask } from './checklist.ts';
-import type { Goal, ID, Section, Step, Task } from './types.ts';
+import { isTypedDay, mondayOf } from './dates.ts';
+import { isTest } from './progress.ts';
+import type { Day, Goal, ID, Section, Step, Task } from './types.ts';
 
 /** Drops empty rows, trims texts and removes empty optional fields before saving. */
 function tidy(sections: readonly Section[], newId: () => ID): Section[] {
@@ -33,6 +35,12 @@ function tidy(sections: readonly Section[], newId: () => ID): Section[] {
     .filter((x) => x.steps.length > 0);
 }
 
+/** Any day of the week counts. A mistyped one stays as it is, so that saving rejects it. */
+function weekOf(draft: Goal, day: Day | undefined): Pick<Goal, 'expectedWeek'> {
+  if (!day || !isTest(draft)) return {};
+  return { expectedWeek: isTypedDay(day) ? mondayOf(day) : day };
+}
+
 /** Turns what the form holds into a goal. An empty checklist becomes the neutral template. */
 export function finishDraft(
   draft: Goal,
@@ -45,7 +53,7 @@ export function finishDraft(
 ): Goal {
   const sections = tidy(draft.sections, newId),
     empty = !sections.some((x) => x.steps.some((y) => !y.archived));
-  const { typeLabel, windowText, startsOn, weekdays, ...rest } = draft;
+  const { typeLabel, windowText, expectedWeek, startsOn, weekdays, ...rest } = draft;
   const onDays = draft.type === 'routine' && draft.repeat === 'daily' && weekdays?.length;
   return {
     ...rest,
@@ -56,6 +64,7 @@ export function finishDraft(
     placeholder: empty || (draft.placeholder && !touched),
     ...(typeLabel?.trim() ? { typeLabel: typeLabel.trim() } : {}),
     ...(windowText?.trim() ? { windowText: windowText.trim() } : {}),
+    ...weekOf(draft, expectedWeek),
     ...(startsOn ? { startsOn } : {}),
     ...(onDays ? { weekdays } : {}),
   };

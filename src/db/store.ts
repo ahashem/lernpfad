@@ -132,7 +132,9 @@ export class LernpfadDb extends Dexie {
     this.version(6)
       .stores({ shelf: 'id' })
       .upgrade(() => {});
-    // Adds ShelfRow.adopted, which is optional. Version 7 is taken by another change.
+    // Adds Goal.expectedWeek, which is optional.
+    this.version(7).upgrade(() => {});
+    // Adds ShelfRow.adopted, which is optional.
     this.version(8).upgrade(() => {});
   }
 }

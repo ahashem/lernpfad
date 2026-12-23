@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
+import { shareOn } from '../../config/flags.ts';
 import { scaleById } from '../../config/scales.ts';
 import { defaultTitle } from '../../db/goals.ts';
 import { LIMITS } from '../../db/schema.ts';
+import { isTest } from '../../domain/progress.ts';
 import type { Goal, GoalType, Repeat } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
@@ -85,6 +88,19 @@ export function GoalFields({ draft, set }: Props) {
           />
         </label>
       )}
+      {shareOn() && isTest(draft) && !draft.date && (
+        <label className={shared.field}>
+          {t.expected.field}
+          <input
+            type="date"
+            value={draft.expectedWeek ?? ''}
+            onChange={(e) => {
+              const day = e.target.value;
+              set(day ? { expectedWeek: day, locked: true } : { expectedWeek: undefined });
+            }}
+          />
+        </label>
+      )}
       <label className={shared.field}>
         {t.editor.title}
         <input
@@ -101,6 +117,9 @@ export function GoalFields({ draft, set }: Props) {
 export function MoreFields({ draft, set }: Props) {
   const { data, stage, neutral } = useApp();
   const scale = scaleById(data.profile.scaleId);
+  // Decided once, so that the field does not vanish while somebody empties it.
+  const [filled] = useState(!!draft.windowText);
+  const hasWindow = draft.type !== 'routine' && (filled || !shareOn() || !isTest(draft));
   return (
     <details>
       <summary>{t.editor.details}</summary>
@@ -114,7 +133,7 @@ export function MoreFields({ draft, set }: Props) {
             onChange={(e) => set({ typeLabel: e.target.value })}
           />
         </label>
-        {draft.type !== 'routine' && !draft.date && (
+        {hasWindow && !draft.date && (
           <label className={shared.field}>
             {t.editor.window}
             <input
