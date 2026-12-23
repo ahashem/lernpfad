@@ -6,7 +6,7 @@ import { defaultTitle, makeGoal, saveGoal } from '../../db/goals.ts';
 import { newId } from '../../db/newId.ts';
 import { goalIssue } from '../../db/schema.ts';
 import { finishDraft } from '../../domain/goalDraft.ts';
-import type { Goal, ID, Section } from '../../domain/types.ts';
+import type { Goal, GoalType, ID, Section } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
@@ -19,12 +19,15 @@ export function GoalEditor({
   goal,
   subjectId,
   startOn = 'list',
+  newType,
   onClose,
 }: {
   goal: Goal | null;
   subjectId: ID | null;
   /** The way of filling in the checklist that is open first. */
   startOn?: Mode;
+  /** For a new goal, where the stage's usual type does not fit. */
+  newType?: GoalType;
   onClose: (saved?: ID) => void;
 }) {
   const { data, stage, subject } = useApp();
@@ -35,7 +38,7 @@ export function GoalEditor({
           {
             profileId: data.profile.id,
             subjectId: subjectId ?? data.subjects.find((x) => !x.archived)?.id ?? '',
-            type: stage.firstGoal,
+            type: newType ?? stage.firstGoal,
             title: '',
             date: null,
           },

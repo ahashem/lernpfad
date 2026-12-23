@@ -1,0 +1,36 @@
+import IconArrowLeft from '@tabler/icons-react/icons/IconArrowLeft';
+import { useApp } from '../../app/context.ts';
+import { packsOn, shareOn } from '../../config/flags.ts';
+import { t } from '../../i18n/index.ts';
+import shared from '../../ui/shared.module.css';
+import { Shelf } from '../Share/ShelfScreen.tsx';
+import { OfficialPacks } from './OfficialPacks.tsx';
+import s from './Settings.module.css';
+
+export function PacksScreen() {
+  const { canEdit } = useApp();
+  return (
+    <main className={s.page}>
+      <header className={shared.row}>
+        <a className={shared.btn} href="#/settings">
+          <IconArrowLeft size={20} aria-hidden />
+          {t.packsPage.back}
+        </a>
+        <h1>{canEdit ? t.packsPage.title : t.settings.gateTitle}</h1>
+      </header>
+      {!canEdit && <p>{t.settings.gateText}</p>}
+      {canEdit && packsOn() && (
+        <section className={shared.stack} aria-label={t.packsPage.official}>
+          <h2>{t.packsPage.official}</h2>
+          <OfficialPacks />
+        </section>
+      )}
+      {canEdit && shareOn() && (
+        <section className={shared.stack} aria-label={t.shelf.title}>
+          <h2>{t.shelf.title}</h2>
+          <Shelf heading="h3" />
+        </section>
+      )}
+    </main>
+  );
+}
