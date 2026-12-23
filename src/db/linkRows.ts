@@ -182,13 +182,14 @@ export const toLines = (pack: Pack): string =>
 const number = (digits: string | undefined) => (digits ? Number(digits) : undefined);
 
 function goalFrom(line: string): unknown {
-  const routine = /^\*(\d?),(\d?),(.*)$/.exec(line);
+  // With `s`: a title may hold U+2028 or U+2029, which `.` alone does not match.
+  const routine = /^\*(\d?),(\d?),(.*)$/s.exec(line);
   if (routine) {
     const [, perWeek, repeat, title] = routine;
     const type = TYPES.indexOf('routine');
     return [type, title, null, number(perWeek), number(repeat), null, null, AS_TITLED];
   }
-  const [, code, week, title] = /^(\d+),(-?\d*),(.*)$/.exec(line) ?? [];
+  const [, code, week, title] = /^(\d+),(-?\d*),(.*)$/s.exec(line) ?? [];
   return code ? [Number(code), title, number(week)] : JSON.parse(line);
 }
 
@@ -249,6 +250,8 @@ function spelled(rows: unknown[]): unknown[][] {
     };
     const [size = 0, gap] = (Array.isArray(rest) ? rest : [1]) as number[];
     if (form >= 0 && !word) throw new Error('word');
+    // Steps would be built again for every goal of a run, which a made-up link can use up memory with.
+    if (Array.isArray(rest) && list(row).length !== 3) throw new Error('run');
     return Array.from({ length: Math.min(size, RUN) }, (_, i) => [
       type,
       title(),

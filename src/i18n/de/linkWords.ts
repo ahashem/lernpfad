@@ -1,5 +1,5 @@
 /**
- * What both sides of a pack link know before it is read. Frozen for link version 2: a link only
+ * What both sides of a pack link know before it is read. Frozen for link version 3: a link only
  * opens with exactly these texts. That is why they are a copy, and not read from the other texts.
  */
 export const linkWords = {

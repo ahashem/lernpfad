@@ -106,7 +106,8 @@ it('does not send what would make too long a link', async () => {
 });
 it('finds the code of a link inside a pasted message', () => {
   expect(linkCode('Schau mal: https://example.org/#/pack/1.ab-c_D. Lieb, Jo')).toBe('1.ab-c_D');
-  expect(linkCode('https://example.org/#/pack/3.ab.c_D. Jo')).toBe('3.ab.c_D');
+  const long = `3.${'a'.repeat(200)}.c_D`;
+  expect(linkCode(`https://example.org/#/pack/${long}.Jo`)).toBe(long);
   expect(linkCode('https://example.org/#/ziele')).toBeNull();
 });
 it('opens an old path file as a pack with its one test', async () => {
