@@ -27,7 +27,7 @@ export function WeekStrip({ onWeekGoal }: { onWeekGoal: () => void }) {
       </button>
       <button type="button" className={s.open} onClick={() => setSheet(true)}>
         <span className="sr-only">
-          {t.week.own}: {t.week.learnt(learnt, weekGoal)}
+          {t.week.title} {t.week.learnt(learnt, weekGoal)}
         </span>
       </button>
       <ol className={s.days}>
