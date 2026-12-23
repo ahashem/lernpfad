@@ -1,0 +1,1069 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tagesetappe.de/schemas/backup-v2.json",
+  "title": "Tagesetappe backup",
+  "description": "A backup file of at most 20000000 bytes. Not expressed here: IDs are unique, every reference points to a record of the same profile, and archived entries are counted apart from the others.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "lernpfad-backup"
+    },
+    "version": {
+      "type": "number",
+      "const": 2
+    },
+    "exportedAt": {
+      "type": "number",
+      "minimum": 0
+    },
+    "profiles": {
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "grade": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 13
+              },
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "S1",
+                  "S2",
+                  "S3",
+                  "S4",
+                  "S5"
+                ]
+              },
+              "scaleId": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "motto": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "skin": {
+                "type": "string",
+                "enum": [
+                  "wald",
+                  "heft"
+                ]
+              },
+              "weekGoal": {
+                "type": "number",
+                "enum": [
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              },
+              "tasksPerDay": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 1
+                  },
+                  {
+                    "type": "number",
+                    "const": 2
+                  },
+                  {
+                    "type": "number",
+                    "const": 3
+                  }
+                ]
+              },
+              "editGate": {
+                "type": "string",
+                "enum": [
+                  "hold",
+                  "none"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "nickname": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "emoji": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16
+              },
+              "region": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "overrides": {
+                "type": "object",
+                "properties": {
+                  "bodyPx": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "const": 16
+                      },
+                      {
+                        "type": "number",
+                        "const": 18
+                      },
+                      {
+                        "type": "number",
+                        "const": 20
+                      }
+                    ]
+                  },
+                  "header": {
+                    "type": "string",
+                    "enum": [
+                      "art",
+                      "compact"
+                    ]
+                  },
+                  "taskMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 600
+                  },
+                  "mockMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 600
+                  },
+                  "readAloud": {
+                    "type": "boolean"
+                  },
+                  "celebration": {
+                    "type": "string",
+                    "enum": [
+                      "full",
+                      "reduced",
+                      "toast"
+                    ]
+                  },
+                  "examWord": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "wideText": {
+                    "type": "boolean"
+                  },
+                  "calm": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "tasksByWeekday": {
+                "minItems": 7,
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "const": 0
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 1
+                        },
+                        {
+                          "type": "number",
+                          "const": 2
+                        },
+                        {
+                          "type": "number",
+                          "const": 3
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "lastBackupAt": {
+                "type": "number",
+                "minimum": 0
+              },
+              "year": {
+                "type": "object",
+                "properties": {
+                  "schoolYear": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}$"
+                  },
+                  "before": {
+                    "type": "object",
+                    "properties": {
+                      "schoolYear": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}$"
+                      },
+                      "profile": {
+                        "type": "object",
+                        "properties": {
+                          "grade": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 13
+                          },
+                          "stage": {
+                            "type": "string",
+                            "enum": [
+                              "S1",
+                              "S2",
+                              "S3",
+                              "S4",
+                              "S5"
+                            ]
+                          },
+                          "scaleId": {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          "motto": {
+                            "type": "string",
+                            "maxLength": 60
+                          },
+                          "skin": {
+                            "type": "string",
+                            "enum": [
+                              "wald",
+                              "heft"
+                            ]
+                          },
+                          "weekGoal": {
+                            "type": "number",
+                            "enum": [
+                              3,
+                              4,
+                              5,
+                              6
+                            ]
+                          },
+                          "tasksPerDay": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "const": 1
+                              },
+                              {
+                                "type": "number",
+                                "const": 2
+                              },
+                              {
+                                "type": "number",
+                                "const": 3
+                              }
+                            ]
+                          },
+                          "editGate": {
+                            "type": "string",
+                            "enum": [
+                              "hold",
+                              "none"
+                            ]
+                          }
+                        }
+                      },
+                      "archived": {
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        }
+                      },
+                      "revived": {
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        }
+                      },
+                      "added": {
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        }
+                      }
+                    },
+                    "required": [
+                      "schoolYear",
+                      "profile",
+                      "archived",
+                      "revived",
+                      "added"
+                    ]
+                  }
+                },
+                "required": [
+                  "schoolYear"
+                ]
+              },
+              "createdAt": {
+                "type": "number",
+                "minimum": 0
+              },
+              "updatedAt": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "grade",
+              "stage",
+              "scaleId",
+              "motto",
+              "skin",
+              "weekGoal",
+              "tasksPerDay",
+              "editGate",
+              "id",
+              "nickname",
+              "emoji",
+              "region",
+              "createdAt",
+              "updatedAt"
+            ]
+          },
+          "subjects": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "profileId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "short": {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                "color": {
+                  "type": "string",
+                  "enum": [
+                    "red",
+                    "orange",
+                    "amber",
+                    "olive",
+                    "leaf",
+                    "green",
+                    "emerald",
+                    "teal",
+                    "cyan",
+                    "blue",
+                    "indigo",
+                    "violet",
+                    "magenta",
+                    "rose",
+                    "slate",
+                    "brown"
+                  ]
+                },
+                "icon": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "core": {
+                  "type": "boolean"
+                },
+                "order": {
+                  "type": "number"
+                },
+                "archived": {
+                  "type": "boolean"
+                },
+                "books": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "kind": {
+                        "type": "string",
+                        "maxLength": 500
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "kind"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "profileId",
+                "key",
+                "name",
+                "short",
+                "color",
+                "icon",
+                "core",
+                "order",
+                "archived",
+                "books"
+              ]
+            }
+          },
+          "goals": {
+            "maxItems": 5000,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "profileId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "subjectId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "exam",
+                    "vocab",
+                    "test",
+                    "homework",
+                    "project",
+                    "routine"
+                  ]
+                },
+                "typeLabel": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "target": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "date": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "windowText": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "locked": {
+                  "type": "boolean"
+                },
+                "provisional": {
+                  "type": "boolean"
+                },
+                "placeholder": {
+                  "type": "boolean"
+                },
+                "repeat": {
+                  "type": "string",
+                  "enum": [
+                    "once",
+                    "daily",
+                    "weekly"
+                  ]
+                },
+                "startsOn": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "weekdays": {
+                  "minItems": 1,
+                  "maxItems": 7,
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 6
+                  }
+                },
+                "source": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "day": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "steps": {
+                        "maxItems": 2200,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "title": {
+                              "type": "string",
+                              "maxLength": 500
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "learn",
+                                "mock",
+                                "review"
+                              ]
+                            },
+                            "example": {
+                              "type": "string",
+                              "maxLength": 500
+                            },
+                            "hint": {
+                              "type": "string",
+                              "maxLength": 500
+                            },
+                            "hidden": {
+                              "type": "boolean"
+                            },
+                            "archived": {
+                              "type": "boolean"
+                            },
+                            "tasks": {
+                              "maxItems": 11000,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 500
+                                  },
+                                  "book": {
+                                    "type": "string",
+                                    "maxLength": 500
+                                  },
+                                  "minutes": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 600
+                                  },
+                                  "archived": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "text"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "title",
+                            "kind",
+                            "tasks"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "steps"
+                    ]
+                  }
+                },
+                "shelvedIn": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                },
+                "resultNote": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "doneAt": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "offerDismissed": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "updatedAt": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "profileId",
+                "type",
+                "title",
+                "target",
+                "date",
+                "locked",
+                "provisional",
+                "placeholder",
+                "repeat",
+                "source",
+                "sections",
+                "createdAt",
+                "updatedAt"
+              ]
+            }
+          },
+          "ticks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "profileId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "goalId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "stepId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "taskId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "at": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "undoneAt": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "profileId",
+                "goalId",
+                "stepId",
+                "taskId",
+                "day",
+                "at"
+              ]
+            }
+          },
+          "ratings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "profileId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "goalId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "stepId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "level": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 1
+                        },
+                        {
+                          "type": "number",
+                          "const": 2
+                        },
+                        {
+                          "type": "number",
+                          "const": 3
+                        }
+                      ]
+                    },
+                    {
+                      "type": "number",
+                      "const": 4
+                    }
+                  ]
+                },
+                "proof": {
+                  "type": "boolean"
+                },
+                "at": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "undoneAt": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "profileId",
+                "goalId",
+                "stepId",
+                "level",
+                "proof",
+                "at"
+              ]
+            }
+          },
+          "opened": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "profileId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "goalId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "sectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "id",
+                "profileId",
+                "goalId",
+                "sectionId"
+              ]
+            }
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "profileId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "goalId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "sectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "outcome": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "const": 1
+                    },
+                    {
+                      "type": "number",
+                      "const": 2
+                    },
+                    {
+                      "type": "number",
+                      "const": 3
+                    }
+                  ]
+                },
+                "at": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "profileId",
+                "goalId",
+                "sectionId",
+                "outcome",
+                "at"
+              ]
+            }
+          },
+          "learnDays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "required": [
+                "profileId",
+                "day"
+              ]
+            }
+          },
+          "freeDays": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "profileId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "from": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "to": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "required": [
+                "id",
+                "profileId",
+                "from",
+                "to"
+              ]
+            }
+          },
+          "earned": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "badgeId": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "at": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "profileId",
+                "badgeId",
+                "at"
+              ]
+            }
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "goalId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "stepId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "taskId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      }
+                    },
+                    "required": [
+                      "goalId",
+                      "stepId",
+                      "taskId"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "profileId",
+                "day",
+                "items"
+              ]
+            }
+          }
+        },
+        "required": [
+          "profile",
+          "subjects",
+          "goals",
+          "ticks",
+          "ratings",
+          "opened",
+          "results",
+          "learnDays",
+          "freeDays",
+          "earned",
+          "plans"
+        ]
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "exportedAt",
+    "profiles"
+  ]
+}

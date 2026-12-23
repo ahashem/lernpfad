@@ -76,6 +76,16 @@ Once connected, Cloudflare builds and publishes every merge into `main` as stati
 
 After an update, open pages show "Neue Version verfügbar" with a button. They never reload by themselves.
 
+## File formats
+
+The backup format is published as a JSON Schema with the site, so that other people and tools can check their files:
+
+| Format | Address |
+|---|---|
+| Backup, version 2 | `https://tagesetappe.de/schemas/backup-v2.json` |
+
+On staging it is under `https://ahashem.github.io/lernpfad/schemas/`. `npm run schemas` writes it to `public/schemas/` from the rules the app reads files with, and `npm run check` fails when the two differ. A published file never changes; a new version gets a new file. The schema describes the format only; the app never reads or sends it.
+
 ## Adding a holiday calendar
 
 The repository contains no holiday dates yet, see [Decisions](#decisions). Without a calendar only Sundays and the days that parents enter are free, and Settings says so.

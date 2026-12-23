@@ -27,7 +27,8 @@ export async function exportBackup(ids: readonly ID[]): Promise<Backup> {
 
 export async function readBackup(file: Blob): Promise<ProfileData[]> {
   const o = envelope(await readJson(file, LIMITS.backupBytes), BACKUP_FORMAT, BACKUP_VERSION);
-  if (!Array.isArray(o.profiles) || o.profiles.length > 50) throw new FileError('broken');
+  if (!Array.isArray(o.profiles) || o.profiles.length > LIMITS.profiles)
+    throw new FileError('broken');
   const list = o.profiles.map(checkData);
   if (new Set(list.map((d) => d.profile.id)).size !== list.length) throw new FileError('broken');
   return list;

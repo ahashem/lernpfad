@@ -9,6 +9,7 @@ z.config({ jitless: true });
 export const LIMITS = {
   pathBytes: 1_000_000,
   backupBytes: 20_000_000,
+  profiles: 50,
   pasteChars: 100_000,
   sections: 40,
   steps: 200,
@@ -20,7 +21,7 @@ export const LIMITS = {
 
 const text = z.string().max(LIMITS.text);
 const id = z.string().min(1).max(100);
-const day = z.string().refine(isDay);
+const day = z.string().refine(isDay).meta({ format: 'date' });
 const time = z.number().finite().nonnegative();
 const minutes = z.number().int().min(1).max(600);
 const schoolYear = z.string().regex(/^\d{4}-\d{2}$/);
