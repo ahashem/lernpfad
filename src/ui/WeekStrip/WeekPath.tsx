@@ -2,9 +2,6 @@ import IconStarFilled from '@tabler/icons-react/icons/IconStarFilled';
 import { useApp } from '../../app/context.ts';
 import { fromDay } from '../../domain/dates.ts';
 import { layoutPath } from '../../domain/pathmap.ts';
-import { activeGoals } from '../../domain/progress.ts';
-import { daysThisWeek } from '../../domain/routine.ts';
-import { weekOf } from '../../domain/week.ts';
 import { t } from '../../i18n/index.ts';
 import { typeName } from '../Goals/GoalBanner.tsx';
 import { subjectVar } from '../Icon/SubjectIcon.tsx';
@@ -12,16 +9,24 @@ import map from '../PathMap/PathMap.module.css';
 import { Ground, Summit } from '../PathMap/PathMap.tsx';
 import { useWidth } from '../PathMap/useWidth.ts';
 import shared from '../shared.module.css';
+import { DayEntries } from './DayEntries.tsx';
+import { useWeek } from './useWeek.ts';
 import s from './WeekPath.module.css';
+
+/** About one line of an entry under a stop. */
+const LINE = { chars: 18, height: 18 };
 
 /** The week as a way of seven days, shown where the path of a test would be. */
 export function WeekPath({ onWeekGoal }: { onWeekGoal: () => void }) {
   const { data, stage, ctx, subject } = useApp();
   const [ref, width] = useWidth();
   const { weekGoal } = data.profile,
-    learnt = daysThisWeek(data.learnDays, ctx.today),
-    { days } = weekOf(activeGoals(data), data.learnDays, ctx.today);
-  const layout = layoutPath(width || 800, days.length, stage.rowH),
+    { days, learnt } = useWeek();
+  // The rows grow with the longest day, so that names never run into the next stop.
+  const lines = Math.max(
+    ...days.map((d) => d.entries.reduce((a, e) => a + Math.ceil(e.text.length / LINE.chars), 0)),
+  );
+  const layout = layoutPath(width || 800, days.length, stage.rowH + lines * LINE.height),
     summit = layout.pos[days.length]!,
     won = learnt >= weekGoal;
   return (
@@ -71,6 +76,11 @@ export function WeekPath({ onWeekGoal }: { onWeekGoal: () => void }) {
                         {subject(g.subjectId)?.name} · {typeName(g, stage.examWord)}
                       </span>
                     ))}
+                    {(d.entries.length > 0 || d.free) && (
+                      <span className={s.label}>
+                        <DayEntries entries={d.entries} free={d.free} />
+                      </span>
+                    )}
                   </li>
                 );
               })}
