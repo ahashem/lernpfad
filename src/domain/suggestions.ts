@@ -1,6 +1,6 @@
 import { packsOn } from '../config/flags.ts';
 import { PACKS } from '../i18n/de/packs.ts';
-import type { GoalType, ID, Profile, Section, Step, Suggestions } from './types.ts';
+import type { Book, GoalType, ID, Profile, Section, Step, Subject, Suggestions } from './types.ts';
 
 /** Suggested topics for one subject, or nothing where no pack fits this child. */
 export function suggestionsFor(
@@ -12,16 +12,37 @@ export function suggestionsFor(
   return PACKS.get(subject);
 }
 
-/** The topics to tick for a test. Packs that differ by textbook need the textbook choice first. */
+export interface TickList {
+  ordered: boolean;
+  /** The textbooks to choose from. Empty where one list fits every book. */
+  textbooks: string[];
+  /** Missing until the textbook of this subject is known. */
+  chosen?: Suggestions['books'][number];
+}
+
+/** The topics to tick for a test. */
 export function tickList(
   profile: Pick<Profile, 'grade' | 'region'>,
-  subject: string,
+  { key, books }: Pick<Subject, 'key' | 'books'>,
   type: GoalType,
-): { topics: string[]; ordered: boolean } | undefined {
-  const pack = type === 'exam' ? suggestionsFor(profile, subject) : undefined;
-  const [book] = pack?.books ?? [];
-  if (pack && book?.textbook === null) return { topics: book.topics, ordered: pack.ordered };
+): TickList | undefined {
+  const pack = type === 'exam' ? suggestionsFor(profile, key) : undefined;
+  if (!pack) return;
+  return {
+    ordered: pack.ordered,
+    textbooks: pack.books.flatMap((x) => x.textbook ?? []),
+    chosen: pack.books.find(
+      (x) => x.textbook === null || books.some((y) => y.title === x.textbook),
+    ),
+  };
 }
+
+/** The subject's books with this textbook in place of any other one that could be chosen. */
+export const withTextbook = (
+  books: readonly Book[],
+  textbooks: readonly string[],
+  title: string,
+): Book[] => [...books.filter((x) => !textbooks.includes(x.title)), { title, kind: '' }];
 
 const titled = (topic: string) => (step: Step) => step.title.trim() === topic;
 
