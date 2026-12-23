@@ -9,6 +9,9 @@ permissions:
 concurrency: pages
 jobs:
   build:
+    # One name for each attempt: a re-run would otherwise find two artifacts and fail.
+    outputs:
+      artifact: github-pages-${{ github.run_attempt }}
     # Only the newest commit of main, and only after its checks passed.
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha == github.sha
     runs-on: ubuntu-latest
@@ -26,6 +29,7 @@ jobs:
       - run: npm run size
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: dist
   deploy:
     needs: build
@@ -39,3 +43,5 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
