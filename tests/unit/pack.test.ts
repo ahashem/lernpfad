@@ -31,8 +31,8 @@ const several = (n: number) => ({
 });
 const emptied = { ...first.goals[0]!, sections: [] };
 const codeOf = async (value: Pack) => linkCode(await packLink(value, ''))!;
-/** A link of version 2 as it was first sent. It has to open for good. */
-const SENT = '2.4J2jDdVvY2MimukyXGTs620Di2RN37xzkOp2Yth82mbj_rs90C2FfQtBSDuET54';
+/** A link of version 3 as it was first sent. It has to open for good. */
+const SENT = '3.kj6jDdVvYzUHc8O_QqFeOiiXrlsEVzor5UNp5riH_qBebatI0dKklnnF1IZ8d-WMN0bD';
 
 it('carries the checklist and nothing about the child', async () => {
   const read = await readPack(await codeOf(pack));
@@ -60,12 +60,19 @@ it('drops a date that was typed in by hand', () => {
 it('still opens a link that was sent before', async () => {
   expect(await readPack(SENT)).toEqual(pack);
 });
+it('puts a dot after every 200 characters of a long link', async () => {
+  const code = await codeOf(checkPack(halfYear));
+  const parts = code.split('.').slice(1);
+  expect(parts.slice(0, -1).map((part) => part.length)).toEqual(Array(parts.length - 1).fill(200));
+  expect(parts.length).toBeGreaterThan(1);
+});
 it.each([
-  ['newer', 'a later way of writing links', '3.abc'],
+  ['newer', 'a later way of writing links', '4.abc'],
+  ['broken', 'the version before', '2.abc'],
   ['broken', 'the first way of writing links', '1.abc'],
   ['broken', 'a changed character', SENT.replace(/.(?=.{9}$)/, (c) => (c === 'A' ? 'B' : 'A'))],
   ['broken', 'a cut link', SENT.slice(0, -20)],
-  ['size', 'too long a link', `2.${'a'.repeat(32_000)}`],
+  ['size', 'too long a link', `3.${'a'.repeat(32_000)}`],
 ])('refuses with "%s": %s', async (error, _, bad) => {
   await expect(readPack(bad)).rejects.toThrow(error);
 });
@@ -82,7 +89,7 @@ it.each([
 });
 it('leaves the query of the page out of the link', async () => {
   const link = await packLink(pack, 'https://example.org/app/?fbclid=abc#/ziele');
-  expect(link).toMatch(/^https:\/\/example\.org\/app\/#\/pack\/2\./);
+  expect(link).toMatch(/^https:\/\/example\.org\/app\/#\/pack\/3\./);
 });
 it.each([
   ['Title', true],
@@ -99,6 +106,7 @@ it('does not send what would make too long a link', async () => {
 });
 it('finds the code of a link inside a pasted message', () => {
   expect(linkCode('Schau mal: https://example.org/#/pack/1.ab-c_D. Lieb, Jo')).toBe('1.ab-c_D');
+  expect(linkCode('https://example.org/#/pack/3.ab.c_D. Jo')).toBe('3.ab.c_D');
   expect(linkCode('https://example.org/#/ziele')).toBeNull();
 });
 it('opens an old path file as a pack with its one test', async () => {
