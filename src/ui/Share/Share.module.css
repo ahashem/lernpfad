@@ -19,7 +19,8 @@
   align-items: flex-start;
   gap: var(--sp-2);
 }
-.entry > details {
+.entry > details,
+.row {
   flex: 1;
   min-inline-size: 0;
 }

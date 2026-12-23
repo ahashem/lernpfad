@@ -1,7 +1,8 @@
 import { stageOf } from '../config/stages.ts';
 import { SUBJECTS, type SubjectKey } from '../config/subjects.ts';
 import { templateSections } from '../config/templates.ts';
-import type { Goal, ID, Subject } from '../domain/types.ts';
+import { weekStart } from '../domain/adopt.ts';
+import type { Day, Goal, ID, Subject } from '../domain/types.ts';
 import { write } from './index.ts';
 import { newId } from './newId.ts';
 import type { PackGoal, PackSubject } from './packSchema.ts';
@@ -15,7 +16,12 @@ export interface Part {
   entry: PackSubject;
   /** An own subject, or null for a new one. */
   subjectId: ID | null;
-  goals: PackGoal[];
+  goals: Choice[];
+}
+export interface Choice {
+  goal: PackGoal;
+  /** For a routine on chosen days. */
+  weekdays?: number[];
 }
 
 const same = (a = '', b = '') => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -43,7 +49,13 @@ function newSubject(profileId: ID, { key, name, books }: PackSubject, all: Subje
   return { ...made, name: name!, books: books ?? [] };
 }
 
-/** A test rests until somebody enters its date. */
+/** The weeks of the pack, counted from the family's week 1. A test rests until its week is near. */
+function timing({ goal, weekdays }: Choice, start: Day): Partial<Goal> {
+  const monday = goal.week === undefined ? undefined : weekStart(start, goal.week);
+  if (goal.type !== 'routine') return { locked: true, ...(monday ? { expectedWeek: monday } : {}) };
+  return { ...(weekdays ? { weekdays } : {}), ...(monday ? { startsOn: monday } : {}) };
+}
+
 function newGoal(
   p: PackGoal,
   profileId: ID,
@@ -58,11 +70,11 @@ function newGoal(
     subjectId,
     null,
   );
-  return { ...goal, locked: p.type !== 'routine', placeholder: !p.sections };
+  return { ...goal, placeholder: !p.sections };
 }
 
 /** Everything that was chosen, or nothing. What is there already is left out, and nothing changes it. */
-export const adoptPack = (profileId: ID, parts: readonly Part[]): Promise<void> =>
+export const adoptPack = (profileId: ID, parts: readonly Part[], start: Day): Promise<void> =>
   write(async (tx) => {
     const { profile, subjects, goals } = (await loadProfile(tx, profileId))!;
     const { routine } = stageOf(profile);
@@ -73,7 +85,7 @@ export const adoptPack = (profileId: ID, parts: readonly Part[]): Promise<void> 
         subjectId ? s.id === subjectId : !subjects.includes(s) && same(s.name, entry.name),
       );
       const target = entry.name ? (own?.id ?? null) : undefined;
-      const fresh = chosen.filter((g) => !hasAlready(goals, target, g));
+      const fresh = chosen.filter((c) => !hasAlready(goals, target, c.goal));
       if (!fresh.length) continue;
       if (own?.archived) await tx.put('subjects', { ...own, archived: false });
       if (!own && entry.name) {
@@ -81,8 +93,8 @@ export const adoptPack = (profileId: ID, parts: readonly Part[]): Promise<void> 
         await tx.add('subjects', [own]);
         all.push(own);
       }
-      for (const g of fresh) {
-        const goal = newGoal(g, profileId, own?.id, routine);
+      for (const c of fresh) {
+        const goal = { ...newGoal(c.goal, profileId, own?.id, routine), ...timing(c, start) };
         checkGoal(goal);
         await tx.add('goals', [goal]);
       }
