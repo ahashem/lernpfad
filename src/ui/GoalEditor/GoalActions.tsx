@@ -6,6 +6,8 @@ import { deleteGoal, setGoalDone } from '../../db/goals.ts';
 import { exportPath } from '../../db/pathfile.ts';
 import { shareOn } from '../../config/flags.ts';
 import { ShareDialog } from '../Share/ShareDialog.tsx';
+import { savePack } from '../../app/savePack.ts';
+import { makePack } from '../../db/makePack.ts';
 import type { Goal, ID, Subject } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
@@ -32,10 +34,12 @@ export function GoalActions({
   const closed = goal.doneAt !== undefined || goal.shelvedIn !== undefined;
   const share = () =>
     void attempt(
-      saveFile(
-        `${fileSafe(goal.title)}.${APP_NAME.toLowerCase()}.json`,
-        exportPath(goal, subject, data.profile),
-      ),
+      shareOn()
+        ? savePack(makePack(data, [goal]))
+        : saveFile(
+            `${fileSafe(goal.title)}.${APP_NAME.toLowerCase()}.json`,
+            exportPath(goal, subject, data.profile),
+          ),
     );
   return (
     <>
@@ -43,19 +47,24 @@ export function GoalActions({
         <p className={shared.help}>{neutral ? t.editor.exportNoteNeutral : t.editor.exportNote}</p>
         {changed && <p className={shared.help}>{t.editor.saveFirst}</p>}
         <div className={shared.row}>
-          {shareOn() && goal.type !== 'homework' && (
-            <button
-              type="button"
-              className={shared.btn}
-              disabled={changed}
-              onClick={() => setLinking(true)}
-            >
-              {t.share.button}
-            </button>
+          {/* Homework is not part of a pack, so it cannot be shared once packs are on. */}
+          {!(shareOn() && goal.type === 'homework') && (
+            <>
+              {shareOn() && (
+                <button
+                  type="button"
+                  className={shared.btn}
+                  disabled={changed}
+                  onClick={() => setLinking(true)}
+                >
+                  {t.share.button}
+                </button>
+              )}
+              <button type="button" className={shared.btn} disabled={changed} onClick={share}>
+                {shareOn() ? t.packSend.file : t.editor.export}
+              </button>
+            </>
           )}
-          <button type="button" className={shared.btn} disabled={changed} onClick={share}>
-            {t.editor.export}
-          </button>
           <button
             type="button"
             className={shared.btn}
@@ -72,7 +81,7 @@ export function GoalActions({
           </button>
         </div>
       </section>
-      {linking && <ShareDialog goal={goal} subject={subject} onClose={() => setLinking(false)} />}
+      {linking && <ShareDialog goal={goal} onClose={() => setLinking(false)} />}
       {asking && (
         <Dialog title={t.editor.delete} centered onClose={() => setAsking(false)}>
           <p>{t.editor.deleteAsk}</p>

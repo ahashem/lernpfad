@@ -9,11 +9,11 @@ export const share = {
     rights: 'Eigene Worte und Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht.',
     name: (nickname: string) =>
       `Der Spitzname „${nickname}“ steht im Text. Ändere ihn im Ziel, wenn er nicht mitgehen soll.`,
-    final: 'Ein verschickter Link lässt sich nicht ändern oder zurückholen.',
+    final: 'Was verschickt ist, lässt sich nicht ändern oder zurückholen.',
     send: 'Link teilen',
     link: 'Link',
     copied: 'Der Link ist kopiert.',
-    tooBig: 'Das ist zu viel für einen Link. Nimm stattdessen „Als Pfad-Datei teilen“.',
+    tooBig: 'Das ist zu viel für einen Link. Teile es als Datei.',
     impossible: 'Dieses Ziel lässt sich nicht teilen. Es braucht mindestens einen Schritt.',
   },
   pack: {

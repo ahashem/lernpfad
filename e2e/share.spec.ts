@@ -40,3 +40,17 @@ test('a shared half year shows every step and is taken over after a grown-up con
   await page.getByRole('link', { name: 'Meine Ziele' }).click();
   await expect(page.getByText('Klassenarbeit 1: Große Zahlen')).toBeVisible();
 });
+
+test('a parent shares a pack without the routine that was left unticked', async ({ page }) => {
+  const mia = child(5);
+  const [test1] = mia.goals;
+  mia.goals.push({ ...test1!, id: 'r', type: 'routine', repeat: 'daily', title: 'Privates' });
+  await open(page, [mia], APP);
+  await openParents(page);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await page.getByRole('button', { name: 'Paket teilen' }).click();
+  const link = await page.getByRole('textbox', { name: 'Link', exact: true }).inputValue();
+  await page.goto(link);
+  await expect(page.getByText('Test 1', { exact: true })).toBeVisible();
+  await expect(page.getByText('Privates')).toHaveCount(0);
+});
