@@ -149,4 +149,4 @@ Copyright © 2026 Ahmed Abdelrahman
 
 The code is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`). In plain words: anyone may use, change and share it, but whoever offers a changed version to others, also as a website, must publish its source under the same license. It comes without any warranty. The license text is what counts, not this summary.
 
-The code license does not cover the app's name and logo. A changed version needs its own. Libraries and fonts that the app includes keep their own licenses.
+The code license does not cover the app's name and logo. A changed version needs its own. Libraries and fonts that the app includes keep their own licenses. The build lists the libraries' licenses and notices in `third-party-licenses.txt`, next to the app.
