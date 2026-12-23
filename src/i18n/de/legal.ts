@@ -58,6 +58,11 @@ const privacy = (who: Owner): LegalSection[] => [
         'Profil: Spitzname, Emoji, Klassenstufe, Schuljahr, Bundesland (falls angegeben), Motto und Einstellungen',
         'Lernen: Fächer, Bücher, Ziele mit Terminen, Aufgaben und eigene Texte',
         'Fortschritt: erledigte Aufgaben und Selbsteinschätzungen (mit Zeitpunkt, auch wenn ihr sie zurücknehmt), Ergebnisse mit Notizen, Lerntage, freie Tage, Abzeichen und der Plan für den Tag',
+        ...(shareOn()
+          ? [
+              'Fundstücke: Pakete, deren Link ihr geöffnet habt, und wann das war. Die 30 neuesten bleiben. Jedes könnt ihr einzeln entfernen.',
+            ]
+          : []),
         'Technik: welches Profil zuletzt offen war, das gewählte Aussehen, der Zeitpunkt der letzten Sicherung und die Dateien der App, damit sie ohne Internet funktioniert',
       ],
       'Ich habe keinen Zugriff auf diese Daten. Die Speicherung ist unbedingt erforderlich, damit die App das tun kann, wofür ihr sie öffnet (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies setzt die App nicht.',

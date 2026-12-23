@@ -2,6 +2,7 @@ import { child } from './de/child.ts';
 import { packView } from './de/packView.ts';
 import { parent } from './de/parent.ts';
 import { share } from './de/share.ts';
+import { shelf } from './de/shelf.ts';
 export { pasteWords } from './de/paste.ts';
 
-export const t = { ...child, ...parent, ...share, ...packView };
+export const t = { ...child, ...parent, ...share, ...packView, ...shelf };
