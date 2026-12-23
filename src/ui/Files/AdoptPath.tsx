@@ -4,6 +4,7 @@ import { attempt, toast } from '../../app/feedback.ts';
 import { saveGoal } from '../../db/goals.ts';
 import { goalFromPath, matchSubject } from '../../db/pathfile.ts';
 import type { PathGoal } from '../../db/schema.ts';
+import type { Goal } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
 
@@ -12,10 +13,12 @@ export function AdoptPath({
   path,
   confirm,
   onDone,
+  save = saveGoal,
 }: {
   path: PathGoal;
   confirm: string;
   onDone: () => void;
+  save?: (goal: Goal) => Promise<void>;
 }) {
   const { data } = useApp();
   const subjects = data.subjects.filter((x) => !x.archived);
@@ -24,7 +27,7 @@ export function AdoptPath({
     [saving, startSaving] = useTransition();
   const apply = async () => {
     const goal = goalFromPath(path, data.profile.id, subject, date || null);
-    if (!(await attempt(saveGoal(goal)))) return;
+    if (!(await attempt(save(goal)))) return;
     toast(t.importPath.done);
     onDone();
   };

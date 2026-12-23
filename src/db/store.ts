@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import { liveOnly } from '../domain/progress.ts';
 import type {
+  Adoption,
   Earned,
   FreeDay,
   Goal,
@@ -22,6 +23,8 @@ export interface ShelfRow {
   /** Checked again when read: a later version of the app reads it too. */
   pack: unknown;
   seenAt: number;
+  /** One entry for each child that took something over. */
+  adopted?: Adoption[];
 }
 export interface Rows {
   profiles: Profile;
@@ -129,6 +132,8 @@ export class LernpfadDb extends Dexie {
     this.version(6)
       .stores({ shelf: 'id' })
       .upgrade(() => {});
+    // Adds ShelfRow.adopted, which is optional. Version 7 is taken by another change.
+    this.version(8).upgrade(() => {});
   }
 }
 
