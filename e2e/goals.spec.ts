@@ -112,6 +112,29 @@ test('before anything is entered the day is never called free', async ({ page })
   await expect(page.getByLabel('Was ist zu tun?')).toBeVisible();
 });
 
+test('from Klasse 5 a child plans the week alone, up to two things a day', async ({ page }) => {
+  await open(page, [child(6)]);
+  const today = page.getByRole('region', { name: 'Aufgaben für heute' });
+  const dialog = page.getByRole('dialog');
+  const add = async (what: string) => {
+    await page.getByRole('button', { name: 'Etwas dazunehmen' }).click();
+    await dialog.getByLabel('Oder in deinen Worten').fill(what);
+    await dialog.getByRole('button', { name: 'Dienstag', exact: true }).click();
+    await dialog.getByRole('button', { name: 'In meine Woche' }).click();
+    await expect(dialog).toBeHidden();
+  };
+  await add('Flöte üben'); // the clock stands on a Tuesday
+  await add('Vokabeln');
+  await page.getByRole('button', { name: 'Etwas dazunehmen' }).click();
+  await expect(dialog.getByRole('button', { name: 'Dienstag, schon voll' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+
+  await today.getByRole('checkbox', { name: 'Flöte üben' }).click();
+  await expect(today.getByRole('checkbox', { name: 'Flöte üben' })).toBeChecked();
+  await page.reload();
+  await expect(today.getByRole('checkbox', { name: 'Flöte üben' })).toBeChecked();
+});
+
 test('a routine on chosen weekdays is listed only on those days', async ({ page }) => {
   await open(page, [child(9)]);
   await page.getByRole('link', { name: 'Meine Ziele' }).click();

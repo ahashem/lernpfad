@@ -28,6 +28,9 @@
   color: var(--c-ink-soft);
   font-size: var(--fs-sm);
 }
+.plan {
+  order: 1;
+}
 .days {
   flex: 1 1 560px;
   display: grid;
@@ -101,6 +104,12 @@
   .week {
     order: -1;
     padding: var(--sp-1);
+  }
+  /* Above the title, which covers the whole bar. */
+  .plan {
+    position: relative;
+    z-index: 2;
+    flex-basis: 100%;
   }
   .title {
     position: absolute;

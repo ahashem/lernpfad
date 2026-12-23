@@ -2,10 +2,12 @@ import { templateSections } from '../config/templates.ts';
 import { keepProgress } from '../domain/checklist.ts';
 import { toDay } from '../domain/dates.ts';
 import { activeTasks, flatSteps } from '../domain/progress.ts';
+import { planDays } from '../domain/today.ts';
 import type { Day, Goal, GoalType, ID, Subject } from '../domain/types.ts';
 import { t } from '../i18n/index.ts';
 import { closeHomework } from './actions.ts';
 import { write } from './index.ts';
+import { loadProfile } from './store.ts';
 import { newId } from './newId.ts';
 import { checkGoal } from './schema.ts';
 
@@ -43,6 +45,32 @@ export function makeHomework(profileId: ID, subject: Subject, text: string, date
     ],
   };
 }
+
+/** One small thing on chosen weekdays, in the child's or the app's words. */
+export function makePlanEntry(
+  profileId: ID,
+  { title, subjectId, weekdays }: { title: string; subjectId: ID | undefined; weekdays: number[] },
+): Goal {
+  const goal = makeGoal({ profileId, type: 'routine', title, date: null }),
+    step = { id: newId(), title, kind: 'learn' as const, tasks: [{ id: newId(), text: title }] };
+  return {
+    ...goal,
+    ...(subjectId ? { subjectId } : {}),
+    weekdays,
+    placeholder: false,
+    sections: [{ id: newId(), title, steps: [step] }],
+  };
+}
+
+/** False if one of its days is already full or free, for example through a second tab. */
+export const addPlanEntry = (goal: Goal, today: Day, perDay: number): Promise<boolean> =>
+  write(async (tx) => {
+    const blocked = planDays((await loadProfile(tx, goal.profileId))!, today, perDay);
+    if (goal.weekdays!.some((day) => blocked[day])) return false;
+    checkGoal(goal);
+    await tx.add('goals', [goal]);
+    return true;
+  });
 
 /** What has to be ticked. While this stays the same, homework that was closed by hand stays closed. */
 const todo = (g: Goal): string =>

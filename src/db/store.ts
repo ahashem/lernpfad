@@ -110,6 +110,8 @@ export class LernpfadDb extends Dexie {
     this.version(2).upgrade(() => {});
     // Adds Goal.weekdays, which is optional too.
     this.version(3).upgrade(() => {});
+    // Goal.subjectId became optional.
+    this.version(4).upgrade(() => {});
   }
 }
 

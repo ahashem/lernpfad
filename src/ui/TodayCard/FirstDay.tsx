@@ -20,7 +20,7 @@ export function FirstDay({
   const starts = [
     { id: 'homework', open: true, start: onHomework },
     { id: 'test', open: canEdit || stage.childTests, start: onTest },
-    { id: 'routine', open: canEdit, start: onRoutine },
+    { id: 'routine', open: canEdit || stage.childPlans, start: onRoutine },
   ] as const;
   return (
     <section className={s.card} aria-label={t.today.region}>

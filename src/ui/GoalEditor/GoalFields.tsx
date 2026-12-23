@@ -23,7 +23,8 @@ export function GoalFields({ draft, set }: Props) {
     <div className={shared.grid}>
       <label className={shared.field}>
         {t.editor.subject}
-        <select value={draft.subjectId} onChange={(e) => set({ subjectId: e.target.value })}>
+        <select value={draft.subjectId ?? ''} onChange={(e) => set({ subjectId: e.target.value })}>
+          {!draft.subjectId && <option value="">{t.plan.noSubject}</option>}
           {subjects.map((x) => (
             <option key={x.id} value={x.id}>
               {x.name}
