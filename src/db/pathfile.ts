@@ -62,12 +62,7 @@ export function exportPath(
 
 export async function readPath(file: Blob): Promise<PathGoal> {
   const o = envelope(await readJson(file, LIMITS.pathBytes), PATH_FORMAT, PATH_VERSION);
-  return checkPathGoal(o.goal);
-}
-
-/** A goal from somebody else, from a file or a link. */
-export function checkPathGoal(raw: unknown): PathGoal {
-  const goal = parse(pathGoalSchema as unknown as z.ZodType<PathGoal>, raw);
+  const goal = parse(pathGoalSchema as unknown as z.ZodType<PathGoal>, o.goal);
   if (!goal.sections.some((s) => s.steps.length)) throw new FileError('broken');
   return goal;
 }

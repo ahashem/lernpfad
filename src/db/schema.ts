@@ -245,6 +245,14 @@ export const profileDataSchema = z
   }) satisfies z.ZodType<unknown>;
 
 const pathTask = z.object({ text, book: text.optional(), minutes: minutes.optional() });
+export const pathStep = z.object({
+  title: text.min(1),
+  kind: kind.default('learn'),
+  example: text.optional(),
+  hint: text.optional(),
+  hidden: z.boolean().optional(),
+  tasks: z.array(pathTask).max(LIMITS.tasks).default([]),
+});
 export const pathGoalSchema = z.object({
   subjectKey: z.string().max(40),
   subjectName: z.string().max(60).optional(),
@@ -258,18 +266,7 @@ export const pathGoalSchema = z.object({
     .array(
       z.object({
         title: text,
-        steps: z
-          .array(
-            z.object({
-              title: text.min(1),
-              kind: kind.default('learn'),
-              example: text.optional(),
-              hint: text.optional(),
-              hidden: z.boolean().optional(),
-              tasks: z.array(pathTask).max(LIMITS.tasks).default([]),
-            }),
-          )
-          .max(LIMITS.steps),
+        steps: z.array(pathStep).max(LIMITS.steps),
       }),
     )
     .max(LIMITS.sections)

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { readPack } from '../../db/pack.ts';
-import { FileError, type PathGoal } from '../../db/schema.ts';
+import { readPack, singleGoal } from '../../db/pack.ts';
+import type { Pack } from '../../db/packSchema.ts';
+import { FileError } from '../../db/schema.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 import { PackPreview } from '../../ui/Share/PackPreview.tsx';
@@ -15,16 +16,16 @@ export function PackScreen({
   children,
 }: {
   path: string;
-  children: (goal: PathGoal) => ReactNode;
+  children: (pack: Pack) => ReactNode;
 }) {
-  const [read, setRead] = useState<{ path: string; goal?: PathGoal; error?: string } | null>(null);
+  const [read, setRead] = useState<{ path: string; pack?: Pack; error?: string } | null>(null);
   useEffect(() => {
     let live = true;
-    const show = (result: { goal?: PathGoal; error?: string }) => {
+    const show = (result: { pack?: Pack; error?: string }) => {
       if (live) setRead({ path, ...result });
     };
     readPack(path.slice(PREFIX.length)).then(
-      (goal) => show({ goal }),
+      (pack) => show({ pack }),
       (e: unknown) => {
         const code = e instanceof FileError ? e.code : 'broken';
         const old = !('DecompressionStream' in window);
@@ -36,24 +37,25 @@ export function PackScreen({
     };
   }, [path]);
   const current = read?.path === path ? read : null;
+  const several = current?.pack && !singleGoal(current.pack);
   return (
     <main className={`${shared.stack} ${s.page}`}>
-      <h1>{t.pack.title}</h1>
+      <h1>{several ? t.packView.title : t.pack.title}</h1>
       {!current && <p role="status">{t.pack.reading}</p>}
       {current?.error && (
         <p className={shared.error} role="alert">
           {current.error}
         </p>
       )}
-      {current?.goal && (
+      {current?.pack && (
         <>
           <p>{t.pack.from}</p>
-          <PackPreview goal={current.goal} />
-          {children(current.goal)}
+          <PackPreview pack={current.pack} />
+          {children(current.pack)}
         </>
       )}
       <a className={shared.btn} href="#/">
-        {t.pack.back}
+        {several ? t.packView.back : t.pack.back}
       </a>
     </main>
   );

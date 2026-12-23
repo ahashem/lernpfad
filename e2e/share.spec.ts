@@ -1,4 +1,6 @@
+import { deflateSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
+import { halfYear } from '../tests/unit/halfYear.ts';
 import { child, open, openParents } from './support.ts';
 
 /** The dev server, which runs with LERNPFAD_SHARE on. */
@@ -20,4 +22,15 @@ test('a goal shared as a link becomes another goal after a grown-up takes it', a
   await page.getByRole('button', { name: 'Übernehmen' }).click();
   await page.getByRole('link', { name: 'Meine Ziele' }).click();
   await expect(page.getByRole('button', { name: 'Test 1 bearbeiten' })).toHaveCount(2);
+});
+
+test('a shared half year opens by subject and shows a step and its task', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, [child(5)], APP);
+  await page.goto(`${APP}#/pack/1.${deflateSync(JSON.stringify(halfYear)).toString('base64url')}`);
+  await page.getByText('Mathe: 2 Tests, 1 Routine').click();
+  await page.getByText('Klassenarbeit 1: Große Zahlen').click();
+  await expect(page.getByText('Große Zahlen erklären', { exact: true })).toBeVisible();
+  await expect(page.getByText('Große Zahlen: in eigenen Worten')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Übernehmen' })).toBeHidden();
 });

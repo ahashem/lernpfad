@@ -1,6 +1,15 @@
 .preview {
   overflow-wrap: anywhere;
 }
+.summary {
+  display: list-item;
+  min-block-size: var(--tap);
+  padding-block: var(--sp-2);
+  cursor: pointer;
+}
+.inside {
+  padding-inline-start: var(--sp-4);
+}
 .tasks {
   list-style: disc;
   padding-inline-start: var(--sp-5);

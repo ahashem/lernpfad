@@ -43,7 +43,7 @@ export function GoalActions({
         <p className={shared.help}>{neutral ? t.editor.exportNoteNeutral : t.editor.exportNote}</p>
         {changed && <p className={shared.help}>{t.editor.saveFirst}</p>}
         <div className={shared.row}>
-          {shareOn() && (
+          {shareOn() && goal.type !== 'homework' && (
             <button
               type="button"
               className={shared.btn}

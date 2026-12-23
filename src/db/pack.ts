@@ -1,27 +1,58 @@
-import { z } from 'zod';
+import { templateSections } from '../config/templates.ts';
 import type { Goal, Profile, Subject } from '../domain/types.ts';
-import { checkPathGoal, exportPath } from './pathfile.ts';
+import { newId } from './newId.ts';
+import { PACK_FORMAT, PACK_VERSION, packSchema, type Pack, type PackGoal } from './packSchema.ts';
+import { exportPath } from './pathfile.ts';
 import { envelope, FileError, parse, type PathGoal } from './schema.ts';
 
-const PACK_FORMAT = 'tagesetappe-pack';
-/** Goes up whenever an older app would lose or misread something. */
-const PACK_VERSION = 1;
 /** How a pack is written into a link: zlib, then base64url. */
 const LINK_VERSION = 1;
 /** Messengers may cut long links, so less is sent than is opened. */
 const LIMITS = { sendChars: 8000, codeChars: 32_000, bytes: 200_000 } as const;
 
-export interface Pack {
-  format: typeof PACK_FORMAT;
-  version: typeof PACK_VERSION;
-  title: string;
-  goals: PathGoal[];
-}
-const envelopeSchema = z.object({ goals: z.array(z.unknown()).min(1) });
-
+/** One goal in one subject. */
 export function makePack(goal: Goal, subject: Subject, profile: Pick<Profile, 'grade'>): Pack {
-  const shared = exportPath(goal, subject, profile).goal;
-  return { format: PACK_FORMAT, version: PACK_VERSION, title: shared.title, goals: [shared] };
+  const { subjectKey, subjectName, grade, ...shared } = exportPath(goal, subject, profile).goal;
+  return {
+    format: PACK_FORMAT,
+    version: PACK_VERSION,
+    title: shared.title,
+    grade,
+    subjects: [
+      {
+        ...(subjectKey === 'x' ? {} : { key: subjectKey }),
+        name: subjectName,
+        // Homework is not part of a pack. The check before sending refuses it.
+        goals: [shared as PackGoal],
+      },
+    ],
+  };
+}
+
+/** The only reader of a pack, wherever it comes from. */
+export const checkPack = (raw: unknown): Pack =>
+  parse(packSchema, envelope(raw, PACK_FORMAT, PACK_VERSION));
+
+/** The steps of a goal. One without any gets the app's general ones. */
+export const sectionsOf = (goal: PackGoal): PathGoal['sections'] =>
+  goal.sections ?? templateSections(goal.type, newId);
+
+/** The goal of a pack that holds exactly one. It can be taken over like a path file. */
+export function singleGoal(pack: Pack): PathGoal | null {
+  const all = pack.subjects.flatMap((subject) => subject.goals.map((goal) => ({ subject, goal })));
+  if (all.length !== 1) return null;
+  const { subject, goal } = all[0]!;
+  return {
+    subjectKey: subject.key ?? 'x',
+    subjectName: subject.name,
+    type: goal.type,
+    repeat: goal.repeat,
+    typeLabel: goal.typeLabel,
+    title: goal.title,
+    grade: pack.grade,
+    source: goal.source ?? '',
+    sections: sectionsOf(goal),
+  };
 }
 
 const through = (bytes: BlobPart, transform: CompressionStream | DecompressionStream) =>
@@ -63,16 +94,12 @@ async function unpack(data: string): Promise<unknown> {
 }
 
 /** The part of a link after `#/pack/`. It comes from a stranger: all of it is taken or nothing. */
-export async function readPack(code: string): Promise<PathGoal> {
+export async function readPack(code: string): Promise<Pack> {
   if (code.length > LIMITS.codeChars) throw new FileError('size');
   const [, version, data] = /^(\d{1,3})\.([\w-]+)$/.exec(code) ?? [];
   if (!data) throw new FileError('broken');
   if (Number(version) > LINK_VERSION) throw new FileError('newer');
-  const o = envelope(await unpack(data), PACK_FORMAT, PACK_VERSION);
-  const { goals } = parse(envelopeSchema, o);
-  // A later app may send several goals. This one opens one and must not take a part.
-  if (goals.length > 1) throw new FileError('newer');
-  return checkPathGoal(goals[0]);
+  return checkPack(await unpack(data));
 }
 
 /** Read back before it is handed out, so nothing is sent that cannot be opened. */
@@ -85,15 +112,17 @@ export async function packLink(pack: Pack, page: string): Promise<string> {
   return link;
 }
 
-/** Settings that pick from a fixed list. Nobody typed them. */
-const CHOSEN = new Set(['subjectKey', 'type', 'kind', 'repeat']);
+/** Fields that pick from a fixed list. Nobody typed them. */
+const CHOSEN = new Set(['format', 'key', 'type', 'kind', 'repeat', 'retrieved']);
 
-/** Whether a text of the goal holds the word. Field names do not count. */
-export function mentions(goal: PathGoal, word: string): boolean {
+/** Whether a text of the pack holds the word. Field names do not count. */
+export function mentions(pack: Pack, word: string): boolean {
   if (word.length < 2) return false;
   const texts: string[] = [];
-  JSON.stringify(goal, (key, value: unknown) => {
-    if (typeof value === 'string' && !CHOSEN.has(key)) texts.push(value);
+  JSON.stringify(pack, function (this: object, key, value: unknown) {
+    // A step picks its kind from a list, a book's kind is typed.
+    const chosen = CHOSEN.has(key) && !(key === 'kind' && !('tasks' in this));
+    if (typeof value === 'string' && !chosen) texts.push(value);
     return value;
   });
   return texts.join('\n').toLowerCase().includes(word.toLowerCase());
