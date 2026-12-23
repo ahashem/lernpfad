@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { templateSections } from '../../src/config/templates.ts';
+import { compress } from '../../src/db/linkCoder.ts';
 import { checkPack, linkCode, packLink, readPack, sectionsOf } from '../../src/db/pack.ts';
+import { linkWords } from '../../src/i18n/de/linkWords.ts';
 
 /** Every kind of goal, step and repeat, and texts that the word list does not hold. */
 const task = { text: 'Ğ ş ı 🚀', book: 'اللغة العربية', minutes: 5 };
@@ -41,6 +43,35 @@ it('keeps every kind of entry and foreign text in a link that was sent before', 
   expect(await readPack(SENT)).toEqual(mixed);
 });
 
+it('reads the words that a sent link left out of its titles', async () => {
+  const read = await readPack('3.xwyjC8q4rAorhn0gpJjaYJtJ8qpJThcTp5vJF_1Vec78LbDg');
+  expect(read.subjects[0]!.goals.map((g) => g.title)).toEqual([
+    'Klassenarbeit 1',
+    'Klausur 2: Ä',
+    'Lernkontrolle: B',
+    'Vokabeltest 1',
+    'Test 1',
+    'Referat 1',
+    '15 Minuten lesen',
+  ]);
+});
+
+/** A link as anybody can make one, from lines of their own. */
+function madeUp(lines: string): string {
+  const bytes = new TextEncoder().encode(lines);
+  const hash = bytes.reduce((h, b) => Math.imul(h ^ b, 0x01000193), 0x811c9dc5);
+  const { names, words, sample } = linkWords;
+  const primer = new TextEncoder().encode([...Object.values(names), ...words, sample].join('\n'));
+  const data = [(hash >>> 8) & 255, hash & 255, ...compress(bytes, primer)];
+  return `3.${Buffer.from(data).toString('base64url')}`;
+}
+
+it('refuses a run of goals that brings more than a title and a week', async () => {
+  const run = (more: string) => madeUp(`["T"]\n#ma\n[6,[3,1],1${more}]`);
+  await expect(readPack(run(''))).resolves.toBeDefined();
+  await expect(readPack(run(',null,null,null,null,[[0,[0]]]'))).rejects.toThrow('broken');
+});
+
 /** The app's general steps, written out as a sender's goal holds them. */
 const standard = (type: Parameters<typeof templateSections>[0]) =>
   templateSections(type, () => '').map(({ title, steps }) => ({
@@ -75,6 +106,8 @@ it('gives back every title, week and routine that a link writes shorter', async 
     vocab(6, 29),
     vocab(7, 28),
     { type: 'project', title: 'Zeile 1\nZeile 2 | #[' },
+    { type: 'exam', title: 'Klassenarbeit: \u2028', week: 2 },
+    routine('Lesen\u2029'),
     routine('15 Minuten lesen', 15),
     routine('10 Minuten Vokabeln', 20),
     routine('Ranzen packen'),
@@ -102,6 +135,6 @@ it("leaves out the app's standard steps and sends edited ones", async () => {
  */
 it('notices a change of the standard steps that sent links leave out', () => {
   const types = ['exam', 'vocab', 'test', 'project'] as const;
-  const all = JSON.stringify(types.map(standard));
-  expect(createHash('sha256').update(all).digest('hex').slice(0, 16)).toBe('326e91b732d3f52d');
+  const all = JSON.stringify(types.map((type) => templateSections(type, () => '')));
+  expect(createHash('sha256').update(all).digest('hex').slice(0, 16)).toBe('45bc0af0391c89f2');
 });

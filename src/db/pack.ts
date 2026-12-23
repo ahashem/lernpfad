@@ -52,7 +52,8 @@ export const readPackFile = async (file: Blob): Promise<Pack> =>
 
 /** The code of a pack link anywhere in a pasted text. The address in front of it is never used. */
 export const linkCode = (pasted: string): string | null =>
-  /#\/pack\/(\d{1,3}(?:\.[\w-]+)+)/.exec(pasted)?.[1] ?? null;
+  // Only a full part of 200 goes on behind its dot, so a word behind a full stop stays outside.
+  /#\/pack\/(\d{1,3}\.(?:[\w-]{200}\.)*[\w-]+)/.exec(pasted)?.[1] ?? null;
 
 /** The steps of a goal. One without any gets the app's general ones. */
 export const sectionsOf = (goal: PackGoal): PathGoal['sections'] =>
