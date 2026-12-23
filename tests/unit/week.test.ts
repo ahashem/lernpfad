@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { buildProgress } from '../../src/domain/progress.ts';
 import { offerAfter, weekEntries, weekLeads, weekOf } from '../../src/domain/week.ts';
 import type { Goal } from '../../src/domain/types.ts';
@@ -52,4 +52,12 @@ test('the offer to plan follows the last written test until it is turned down or
     weekdays: [1],
   });
   expect(offerAfter([old, planned], today)).toBeNull();
+});
+
+test('a resting test gives way to the week only while sharing is on', () => {
+  const resting = [{ ...goal('exam', '2027-03-01'), locked: true }];
+  const before = weekLeads(resting, '2026-12-22');
+  vi.stubEnv('LERNPFAD_SHARE', 'on');
+  expect([before, weekLeads(resting, '2026-12-22')]).toEqual([false, true]);
+  vi.unstubAllEnvs();
 });
