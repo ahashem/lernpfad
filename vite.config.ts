@@ -69,7 +69,13 @@ export default defineConfig({
   // './' works in any folder. Set LERNPFAD_BASE=/some/path/ if a host needs an absolute one.
   base: process.env.LERNPFAD_BASE ?? './',
   // One file for all: the budget is 203 KB gzipped, `npm run size` checks it.
-  build: { assetsInlineLimit: 0, target: 'es2022', chunkSizeWarningLimit: 700 },
+  build: {
+    assetsInlineLimit: 0,
+    target: 'es2022',
+    chunkSizeWarningLimit: 700,
+    // scripts/build-licenses.ts turns this list into the file we publish, and removes it.
+    license: { fileName: '.vite/license.json' },
+  },
   // site.config.ts and src/config/flags.ts read these. The browser has no process.env, so the build writes the values in.
   define: Object.fromEntries(
     ['LERNPFAD_OWNER', 'LERNPFAD_EMAIL', 'LERNPFAD_PACKS', 'LERNPFAD_SHARE'].map((name) => [
@@ -115,7 +121,8 @@ export default defineConfig({
         ],
         // The format schemas are for outside tools: no family downloads them, and they open as files.
         globIgnores: ['schemas/**'],
-        navigateFallbackDenylist: [/\/schemas\//],
+        // Schemas and the license file open as themselves, not as the app.
+        navigateFallbackDenylist: [/\/schemas\//, /\/third-party-licenses\.txt$/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         navigateFallback: 'index.html',
