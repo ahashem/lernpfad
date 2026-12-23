@@ -1,5 +1,5 @@
-import { deflateSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
+import { checkPack, packLink } from '../src/db/pack.ts';
 import { exportPath } from '../src/db/pathfile.ts';
 import { data, goal, section, step } from '../tests/unit/fixtures.ts';
 import { halfYear } from '../tests/unit/halfYear.ts';
@@ -7,18 +7,17 @@ import { backupFile, child, open, openParents } from './support.ts';
 
 /** The dev server, which runs with LERNPFAD_SHARE on. */
 const APP = 'http://localhost:5173/';
-const linkTo = (version: number) =>
-  `${APP}#/pack/${version}.${deflateSync(JSON.stringify(halfYear)).toString('base64url')}`;
+const sharedLink = () => packLink(checkPack(halfYear), APP);
 
 test('an opened pack is found again, also after a reload', async ({ page }) => {
   await open(page, [child(5)], APP);
-  await page.goto(linkTo(2));
+  await page.goto(`${APP}#/pack/3.abc`);
   await expect(page.getByRole('alert')).toContainText('neueren Version');
   await page.goto(`${APP}#/fundstuecke`);
   await expect(page.getByText('Noch nichts da.')).toBeVisible();
-  await page.goto(linkTo(1));
+  await page.goto(await sharedLink());
   await expect(page.getByText('Mathe: 2 Tests, 1 Routine')).toBeVisible();
-  await page.goto(linkTo(1));
+  await page.goto(await sharedLink());
   await page.goto(APP);
   await openParents(page);
   await page.getByRole('link', { name: 'Meine Ziele' }).click();
@@ -37,7 +36,7 @@ test('a pasted link, a pack file and an old path file open before a child is set
 }) => {
   await page.goto(APP);
   await page.getByRole('link', { name: 'Geteiltes Paket öffnen' }).click();
-  await page.getByLabel('Link einfügen').fill(`Schau mal: ${linkTo(1)} Liebe Grüße`);
+  await page.getByLabel('Link einfügen').fill(`Schau mal: ${await sharedLink()} Liebe Grüße`);
   await page.getByRole('button', { name: 'Öffnen', exact: true }).click();
   await expect(page.getByText('Mathe: 2 Tests, 1 Routine')).toBeVisible();
 
@@ -65,7 +64,7 @@ test('a pasted link, a pack file and an old path file open before a child is set
 
 test('an adopted pack is marked and can be taken back', async ({ page }) => {
   await open(page, [child(5)], APP);
-  await page.goto(linkTo(1));
+  await page.goto(await sharedLink());
   await expect(page.getByText('Mathe: 2 Tests, 1 Routine')).toBeVisible();
   await openParents(page);
   await page.getByRole('button', { name: /Tests und 5 Routinen übernehmen/ }).click();
