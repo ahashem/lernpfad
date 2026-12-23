@@ -394,6 +394,7 @@ export const child = {
     target: (x: string) => `Ziel: ${x}`,
     progress: (a: number, b: number) => `${a} von ${b} Aufgaben`,
     lookBack: 'Rückblick',
+    pickTopics: 'Themen wählen',
     markDone: 'Als geschafft ablegen',
     reopen: 'Wieder öffnen',
     source: (x: string) => `Quelle: ${x}`,

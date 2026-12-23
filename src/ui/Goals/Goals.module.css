@@ -141,7 +141,8 @@
 .left {
   font-weight: var(--fw-strong);
 }
-.btn {
+.btn,
+.lead {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
@@ -151,6 +152,10 @@
   background: var(--c-banner-btn);
   color: var(--c-on-color);
   font-weight: var(--fw-strong);
+}
+.lead {
+  background: var(--c-panel);
+  color: var(--c-ink);
 }
 @media (max-width: 699px) {
   .filter {

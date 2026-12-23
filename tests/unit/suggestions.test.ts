@@ -1,11 +1,13 @@
 import { expect, it, vi } from 'vitest';
 import {
+  offersTopics,
   suggestionsFor,
   tickList,
   toggleTopic,
   withTextbook,
 } from '../../src/domain/suggestions.ts';
-import type { Section } from '../../src/domain/types.ts';
+import type { Goal, Section } from '../../src/domain/types.ts';
+import { goal } from './fixtures.ts';
 
 it('suggests topics only when switched on, for Klasse 5 in Berlin or Brandenburg', () => {
   const found = (grade: number, region: string) => !!suggestionsFor({ grade, region }, 'ma');
@@ -49,4 +51,20 @@ it('gives a topic that is ticked again its saved step, so no progress is lost', 
   const saved = toggleTopic([], 'A', options);
   const again = toggleTopic([], 'A', { ...options, saved });
   expect(again[0]!.steps[0]!.id).toBe(saved[0]!.steps[0]!.id);
+});
+
+it('offers topics only on a test ahead that still has the general steps', () => {
+  vi.stubEnv('LERNPFAD_PACKS', 'on');
+  const offers = (patch: Partial<Goal>) =>
+    offersTopics(
+      goal('g', [], { placeholder: true, date: '2027-01-20', ...patch }),
+      { grade: 5, region: 'DE-BE' },
+      { key: 'ma', books: [] },
+      '2026-12-23',
+    );
+  expect([offers({}), offers({ placeholder: false }), offers({ date: '2026-12-22' })]).toEqual([
+    true,
+    false,
+    false,
+  ]);
 });

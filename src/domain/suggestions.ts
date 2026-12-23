@@ -1,6 +1,18 @@
 import { packsOn } from '../config/flags.ts';
 import { PACKS } from '../i18n/de/packs.ts';
-import type { Book, GoalType, ID, Profile, Section, Step, Subject, Suggestions } from './types.ts';
+import { isOver } from './progress.ts';
+import type {
+  Book,
+  Day,
+  Goal,
+  GoalType,
+  ID,
+  Profile,
+  Section,
+  Step,
+  Subject,
+  Suggestions,
+} from './types.ts';
 
 /** Suggested topics for one subject, or nothing where no pack fits this child. */
 export function suggestionsFor(
@@ -36,6 +48,14 @@ export function tickList(
     ),
   };
 }
+
+/** A test ahead that still has only the general steps, with topics there to tick. */
+export const offersTopics = (
+  goal: Goal,
+  profile: Pick<Profile, 'grade' | 'region'>,
+  subject: Pick<Subject, 'key' | 'books'>,
+  today: Day,
+): boolean => goal.placeholder && !isOver(goal, today) && !!tickList(profile, subject, goal.type);
 
 /** The subject's books with this textbook in place of any other one that could be chosen. */
 export const withTextbook = (
