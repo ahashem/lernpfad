@@ -72,7 +72,8 @@ export async function openParents(page: Page): Promise<void> {
   if (await gate.isVisible()) {
     await gate.focus();
     await page.keyboard.down('Enter');
-    await page.waitForTimeout(1600);
+    // Held until the app reacts: a fixed wait lets go too early when the page is busy.
+    await expect(page.getByRole('button', { name: /^Eltern\./ })).toHaveCount(0);
     await page.keyboard.up('Enter');
   }
 }
