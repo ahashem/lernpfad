@@ -22,6 +22,11 @@ export default defineConfig({
       port: 4173,
       reuseExistingServer: true,
     },
-    { command: 'npx vite --port 5173 --strictPort', port: 5173, reuseExistingServer: true },
+    {
+      command: 'npx vite --port 5173 --strictPort',
+      port: 5173,
+      reuseExistingServer: true,
+      env: { LERNPFAD_SHARE: 'on' },
+    },
   ],
 });

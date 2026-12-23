@@ -19,7 +19,7 @@ import s from './Header.module.css';
 
 const HOLD_MS = 1500;
 
-function ParentButton({ dot }: { dot: boolean }) {
+export function ParentButton({ dot }: { dot: boolean }) {
   const { parent, setParent } = useApp();
   const [holding, setHolding] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null),

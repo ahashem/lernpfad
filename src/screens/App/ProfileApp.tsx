@@ -7,6 +7,9 @@ import { makeIsFree, weekday } from '../../domain/dates.ts';
 import { buildProgress } from '../../domain/progress.ts';
 import type { Ctx, ID, ProfileData } from '../../domain/types.ts';
 import { Journey } from '../Journey/Journey.tsx';
+import { AcceptPack } from '../Share/AcceptPack.tsx';
+import { isPackPath, PackScreen } from '../Share/PackScreen.tsx';
+import { shareOn } from '../../config/flags.ts';
 import { CelebrationDialog, partyFor, partyText } from '../../ui/Celebration/Celebration.tsx';
 import { AppContext, type AppState } from '../../app/context.ts';
 import { remember, useCalendar, useToday } from '../../app/hooks.ts';
@@ -73,6 +76,8 @@ export function ProfileApp({ data, path, fresh, onFreshDone, switchTo }: Props) 
     <AppContext value={state}>
       {path === '/settings' ? (
         <Settings />
+      ) : shareOn() && isPackPath(path) ? (
+        <PackScreen path={path}>{(goal) => <AcceptPack goal={goal} path={path} />}</PackScreen>
       ) : (
         <Journey
           page={path === '/ziele' ? 'goals' : 'today'}

@@ -140,6 +140,19 @@ export async function saveFile(name: string, content: unknown): Promise<boolean>
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
   return true;
 }
+/** The device's share menu on phones and tablets, else the clipboard. Says what happened. */
+export async function shareLink(url: string): Promise<'shared' | 'copied' | 'closed'> {
+  if (typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches) {
+    try {
+      await navigator.share({ url });
+      return 'shared';
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return 'closed';
+    }
+  }
+  await navigator.clipboard.writeText(url);
+  return 'copied';
+}
 export const fileSafe = (s: string): string =>
   s
     .trim()

@@ -62,10 +62,20 @@ export function exportPath(
 
 export async function readPath(file: Blob): Promise<PathGoal> {
   const o = envelope(await readJson(file, LIMITS.pathBytes), PATH_FORMAT, PATH_VERSION);
-  const goal = parse(pathGoalSchema as unknown as z.ZodType<PathGoal>, o.goal);
+  return checkPathGoal(o.goal);
+}
+
+/** A goal from somebody else, from a file or a link. */
+export function checkPathGoal(raw: unknown): PathGoal {
+  const goal = parse(pathGoalSchema as unknown as z.ZodType<PathGoal>, raw);
   if (!goal.sections.some((s) => s.steps.length)) throw new FileError('broken');
   return goal;
 }
+
+/** The own subject that a shared goal most likely belongs to. */
+export const matchSubject = (subjects: Subject[], p: PathGoal): ID =>
+  (subjects.find((x) => x.key === p.subjectKey || x.name === p.subjectName) ?? subjects[0])?.id ??
+  '';
 
 /** Always a new goal with new IDs; nothing that exists is overwritten. */
 export function goalFromPath(p: PathGoal, profileId: ID, subjectId: ID, date: Day | null): Goal {
