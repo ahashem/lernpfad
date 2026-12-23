@@ -6,6 +6,7 @@ import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 import { counted } from '../../ui/Share/PackPreview.tsx';
 import s from './PackScreen.module.css';
+import { OpenPack } from './OpenPack.tsx';
 
 /** Such as "Klasse 5. 6 Fächer, 27 Tests, 5 Routinen". */
 function summary({ grade, subjects }: Pack): string {
@@ -59,6 +60,7 @@ export function ShelfScreen() {
     <main className={`${shared.stack} ${s.page}`}>
       <h1>{t.shelf.title}</h1>
       <p>{t.shelf.intro}</p>
+      <OpenPack />
       {kept?.length === 0 && <p>{t.shelf.empty}</p>}
       <ul className={shared.stack}>
         {kept?.map((k) => (

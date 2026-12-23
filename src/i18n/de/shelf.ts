@@ -1,3 +1,5 @@
+import { APP_NAME } from '../appName.ts';
+
 /** The opened packs, "Fundstücke". */
 const day = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long' });
 
@@ -18,5 +20,12 @@ export const shelf = {
     gone: 'Dieses Paket ist nicht mehr in den Fundstücken.',
     unsaved: 'Dieses Paket ließ sich nicht in den Fundstücken speichern.',
     back: 'Zurück zu den Fundstücken',
+    fromStart: 'Geteiltes Paket öffnen',
+    paste: 'Link einfügen',
+    open: 'Öffnen',
+    noLink: 'Darin steht kein Link zu einem Paket.',
+    file: 'Datei öffnen',
+    homeScreen: `Nutzt ihr ${APP_NAME} vom Home-Bildschirm? Dort kommt dieser Link nicht an. Kopiert ihn und fügt ihn dort unter ‚Fundstücke‘ ein.`,
+    copy: 'Link kopieren',
   },
 } as const;
