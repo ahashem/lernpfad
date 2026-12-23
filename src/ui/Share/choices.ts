@@ -35,7 +35,11 @@ export function choicesOf(
       already: hasAlready(data.goals, targets[i], goal),
     })),
   );
-  const looking = all.filter((x) => !x.already && x.goal.perWeek && x.goal.repeat !== 'weekly');
+  // A pack written by hand may give a test a number of days. Only a routine has any.
+  const looking = all.filter(
+    ({ goal, already }) =>
+      !already && goal.type === 'routine' && goal.perWeek && goal.repeat !== 'weekly',
+  );
   const wishes: Wish[] = looking.map(({ goal, key }) => ({
     perWeek: goal.perWeek!,
     picked: picked[key],
