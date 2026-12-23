@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { goal, section, step, tick } from '../tests/unit/fixtures.ts';
-import { child, open, openFirstStep } from './support.ts';
+import type { Backup } from '../src/db/backup.ts';
+import { child, download, open, openFirstStep, openParents, openSettings } from './support.ts';
 
 const MONDAY = '2026-12-21';
 
@@ -109,4 +110,25 @@ test('before anything is entered the day is never called free', async ({ page })
   await expect(page.getByRole('button', { name: /mit Eltern$/ })).toHaveCount(2);
   await page.getByRole('button', { name: /^Eine Hausaufgabe/ }).click();
   await expect(page.getByLabel('Was ist zu tun?')).toBeVisible();
+});
+
+test('a routine on chosen weekdays is listed only on those days', async ({ page }) => {
+  await open(page, [child(9)]);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await openParents(page);
+  await page.getByRole('button', { name: 'Neues Ziel' }).click();
+  await page.getByRole('combobox', { name: 'Art', exact: true }).selectOption('routine');
+  await page.getByLabel('Mittwoch').check(); // the clock stands on a Tuesday
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  const today = page.getByRole('region', { name: 'Aufgaben für heute' });
+  await page.getByRole('link', { name: 'Heute' }).click();
+  await expect(today.getByText('Routinen')).toBeHidden();
+
+  await page.clock.setFixedTime(new Date('2026-12-23T10:00:00+01:00'));
+  await page.reload();
+  await expect(today.getByRole('button', { name: /^Fach 1 0\// })).toBeVisible();
+
+  await openSettings(page);
+  const { profiles } = JSON.parse(await download(page, 'Sicherung speichern')) as Backup;
+  expect(profiles[0]!.goals.at(-1)!.weekdays).toEqual([2]);
 });

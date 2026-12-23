@@ -45,7 +45,8 @@ export function finishDraft(
 ): Goal {
   const sections = tidy(draft.sections, newId),
     empty = !sections.some((x) => x.steps.some((y) => !y.archived));
-  const { typeLabel, windowText, startsOn, ...rest } = draft;
+  const { typeLabel, windowText, startsOn, weekdays, ...rest } = draft;
+  const onDays = draft.type === 'routine' && draft.repeat === 'daily' && weekdays?.length;
   return {
     ...rest,
     title: draft.title.trim() || title,
@@ -56,5 +57,6 @@ export function finishDraft(
     ...(typeLabel?.trim() ? { typeLabel: typeLabel.trim() } : {}),
     ...(windowText?.trim() ? { windowText: windowText.trim() } : {}),
     ...(startsOn ? { startsOn } : {}),
+    ...(onDays ? { weekdays } : {}),
   };
 }

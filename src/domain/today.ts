@@ -10,7 +10,16 @@ import {
   taskKey,
   type Progress,
 } from './progress.ts';
-import type { Day, FreeDay, Goal, PlanItem, Profile, ProfileData, Task } from './types.ts';
+import type {
+  Day,
+  DayRange,
+  FreeDay,
+  Goal,
+  PlanItem,
+  Profile,
+  ProfileData,
+  Task,
+} from './types.ts';
 import { isGoalLocked, stepAccess } from './unlock.ts';
 
 const UNRATED = 2.5;
@@ -97,6 +106,22 @@ export const loadOf = (d: { profile: Profile; freeDays: readonly FreeDay[] }, da
   d.freeDays.some((f) => inRange(day, f))
     ? 0
     : (d.profile.tasksByWeekday?.[weekday(day)] ?? d.profile.tasksPerDay);
+
+/** The routines of this day. One with chosen weekdays also rests on days off and holidays. */
+export const routinesOn = (
+  d: Pick<ProfileData, 'goals' | 'subjects' | 'profile' | 'freeDays'>,
+  holidays: readonly DayRange[],
+  day: Day,
+): Goal[] => {
+  const rests = loadOf(d, day) === 0 || holidays.some((r) => inRange(day, r));
+  return activeGoals(d).filter(
+    (g) =>
+      g.repeat === 'daily' &&
+      !isOver(g, day) &&
+      !isGoalLocked(g, day) &&
+      (!g.weekdays || (!rests && g.weekdays.includes(weekday(day)))),
+  );
+};
 
 const strip = ({ goalId, stepId, taskId }: PlanItem): PlanItem => ({ goalId, stepId, taskId });
 export const sameItem = (a: PlanItem, b: PlanItem): boolean =>

@@ -42,7 +42,9 @@ function OpenStep({ goal, step }: { goal: Goal; step: Step }) {
     count = countStep(progress, goal, step, ctx.today),
     started = count.done > 0 || levelOf(progress, goal.id, step.id) !== null,
     finished = goal.type === 'homework' && complete(count);
-  const days = daily ? routineRun(goal, progress, data.ticks, ctx) : 0;
+  // Chosen weekdays are a plan, and a plan counts no run.
+  const counted = daily && !goal.weekdays,
+    days = counted ? routineRun(goal, progress, data.ticks, ctx) : 0;
   return (
     <>
       <h3 className={s.title}>
@@ -53,7 +55,7 @@ function OpenStep({ goal, step }: { goal: Goal; step: Step }) {
       {step.kind === 'mock' && <p className={shared.help}>{t.step.mock(stage.mockMinutes)}</p>}
       {stage.readAloud && <ReadAloud text={speech(step)} />}
       <TaskList goal={goal} step={step} />
-      {daily && <p className={s.run}>{days > 0 ? t.step.run(days) : t.step.runStart}</p>}
+      {counted && <p className={s.run}>{days > 0 ? t.step.run(days) : t.step.runStart}</p>}
       {hasFaces(goal) && <Rating goalId={goal.id} stepId={step.id} />}
       {started && !daily && !finished && <ResetStep goalId={goal.id} stepId={step.id} />}
     </>

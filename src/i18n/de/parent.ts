@@ -20,6 +20,8 @@ export const parent = {
     locked: 'Erst drei Wochen vorher öffnen',
     repeat: 'Wie oft?',
     startsOn: 'Beginnt am',
+    weekdays: 'An welchen Tagen?',
+    weekdaysHelp: 'Ohne Auswahl jeden Tag.',
     checklist: 'Checkliste',
     list: 'Liste',
     paste: 'Text einfügen',

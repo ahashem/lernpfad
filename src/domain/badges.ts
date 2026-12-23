@@ -81,7 +81,8 @@ export function badgesNow(d: ProfileData, p: Progress, ctx: Ctx): Set<BadgeId> {
       const days = new Set(ticks.map((t) => t.day)).size;
       add('routine-3', days >= 3);
       add('routine-30', days >= 30);
-      add('routine-run-7', routineRun(g, p, d.ticks, ctx) >= 7);
+      // Chosen weekdays are a plan, and a plan counts no run.
+      add('routine-run-7', !g.weekdays && routineRun(g, p, d.ticks, ctx) >= 7);
     }
   }
   add('three-subjects', subjects.size >= 3);
