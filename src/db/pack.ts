@@ -79,7 +79,22 @@ export async function readPack(code: string): Promise<PathGoal> {
 export async function packLink(pack: Pack, page: string): Promise<string> {
   const code = await encode(pack);
   await readPack(code);
-  const link = `${page}#/pack/${code}`;
+  // The sender's address may carry a query, like a tracking number that a messenger added.
+  const link = `${page.split(/[?#]/)[0]}#/pack/${code}`;
   if (link.length > LIMITS.sendChars) throw new FileError('size');
   return link;
+}
+
+/** Settings that pick from a fixed list. Nobody typed them. */
+const CHOSEN = new Set(['subjectKey', 'type', 'kind', 'repeat']);
+
+/** Whether a text of the goal holds the word. Field names do not count. */
+export function mentions(goal: PathGoal, word: string): boolean {
+  if (word.length < 2) return false;
+  const texts: string[] = [];
+  JSON.stringify(goal, (key, value: unknown) => {
+    if (typeof value === 'string' && !CHOSEN.has(key)) texts.push(value);
+    return value;
+  });
+  return texts.join('\n').toLowerCase().includes(word.toLowerCase());
 }

@@ -62,7 +62,3 @@ export function PackPreview({ goal, word = '' }: { goal: PathGoal; word?: string
     </div>
   );
 }
-
-/** Whether any line of the goal holds the word. */
-export const mentions = (goal: PathGoal, word: string): boolean =>
-  word.length > 1 && JSON.stringify(goal).toLowerCase().includes(word.toLowerCase());

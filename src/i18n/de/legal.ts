@@ -34,6 +34,11 @@ const privacy = (who: Owner): LegalSection[] => [
         'Nimm einen Spitznamen, nicht deinen ganzen Namen.',
         'Damit die Seite zu dir kommt, braucht eine Firma kurz die Internet-Adresse deines Geräts. Die Firma heißt Cloudflare.',
         'In einer Sicherung steht alles, was du eingetragen hast. Gib die Datei nur Menschen, denen du vertraust.',
+        ...(shareOn()
+          ? [
+              'Teilst du ein Ziel als Link, steht alles aus dem Ziel im Link. Schick ihn nur Menschen, denen du vertraust.',
+            ]
+          : []),
         'Du hast eine Frage? Frag deine Eltern.',
       ],
     ],
