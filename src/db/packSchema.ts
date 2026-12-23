@@ -3,7 +3,10 @@ import { goalType, LIMITS, pathStep, withinLimits } from './schema.ts';
 import { isDay } from '../domain/dates.ts';
 
 export const PACK_FORMAT = 'tagesetappe-pack';
-/** Goes up whenever an older app would lose or misread something. */
+/**
+ * Goes up whenever an older app would lose or misread something. A new field also has to be added
+ * to linkRows.ts, with a new link version: a link drops what it does not list.
+ */
 export const PACK_VERSION = 1;
 const MAX_GOALS = 200;
 

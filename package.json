@@ -2,11 +2,12 @@
   "name": "lernpfad",
   "version": "1.0.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/build-licenses.ts",
     "preview": "vite preview",
     "serve": "wrangler dev --port 4173",
     "test": "vitest run",

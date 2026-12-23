@@ -1,13 +1,19 @@
 import { templateSections } from '../config/templates.ts';
+import { linkWords } from '../i18n/de/linkWords.ts';
+import { compress, expand } from './linkCoder.ts';
+import { fromRows, toRows } from './linkRows.ts';
 import { newId } from './newId.ts';
 import { PACK_FORMAT, PACK_VERSION, packSchema, type Pack, type PackGoal } from './packSchema.ts';
 import { PATH_FORMAT, PATH_VERSION } from './pathfile.ts';
 import { envelope, FileError, parse, pathGoalSchema, readJson, type PathGoal } from './schema.ts';
 
-/** How a pack is written into a link: zlib, then base64url. */
-const LINK_VERSION = 1;
-/** Messengers may cut long links, so less is sent than is opened. */
-const LIMITS = { sendChars: 8000, codeChars: 32_000, bytes: 200_000 } as const;
+/** How a pack is written into a link: see linkRows.ts and linkCoder.ts. Then base64url. */
+const LINK_VERSION = 2;
+/**
+ * Messengers may cut long links, so less is sent than is opened. A link unpacks to less than a
+ * file holds: unpacking takes time.
+ */
+const LIMITS = { sendChars: 8000, codeChars: 32_000, linkBytes: 100_000, bytes: 200_000 } as const;
 
 /** A Pfad-Datei of earlier versions, as a pack with one goal. */
 function fromPath(raw: unknown): unknown {
@@ -67,39 +73,35 @@ export function singleGoal(pack: Pack): PathGoal | null {
   };
 }
 
-const through = (bytes: BlobPart, transform: CompressionStream | DecompressionStream) =>
-  new Blob([bytes]).stream().pipeThrough(transform);
+/** What the coder reads before the first byte of a pack. */
+const known = (): Uint8Array =>
+  new TextEncoder().encode(
+    [...Object.values(linkWords.names), ...linkWords.words, linkWords.sample].join('\n'),
+  );
 
-async function encode(pack: Pack): Promise<string> {
-  const zipped = through(JSON.stringify(pack), new CompressionStream('deflate'));
-  const bytes = new Uint8Array(await new Response(zipped).arrayBuffer());
-  const base64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
+/** Two bytes of FNV-1a. Without them a damaged link would open as nonsense. */
+function checksum(bytes: Uint8Array): [number, number] {
+  const hash = bytes.reduce((h, b) => Math.imul(h ^ b, 0x01000193), 0x811c9dc5);
+  return [(hash >>> 8) & 255, hash & 255];
+}
+
+function encode(pack: Pack): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(toRows(pack)));
+  if (bytes.length > LIMITS.linkBytes) throw new FileError('size');
+  const data = [...checksum(bytes), ...compress(bytes, known())];
+  const base64 = btoa(String.fromCharCode(...data));
   return `${LINK_VERSION}.${base64.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}`;
 }
 
-/** Unpacks piece by piece and stops at the cap: a few characters can hold gigabytes. */
-async function inflate(data: string): Promise<string> {
-  const binary = atob(data.replaceAll('-', '+').replaceAll('_', '/'));
-  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-  const reader = through(bytes, new DecompressionStream('deflate')).getReader();
-  const decoder = new TextDecoder('utf-8', { fatal: true });
-  let text = '',
-    size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) return text + decoder.decode();
-    size += value.length;
-    if (size > LIMITS.bytes) {
-      await reader.cancel();
-      throw new FileError('size');
-    }
-    text += decoder.decode(value, { stream: true });
-  }
-}
-
-async function unpack(data: string): Promise<unknown> {
+function unpack(data: string): unknown {
   try {
-    return JSON.parse(await inflate(data));
+    const binary = atob(data.replaceAll('-', '+').replaceAll('_', '/'));
+    const all = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    const bytes = expand(all.subarray(2), known(), LIMITS.linkBytes);
+    if (!bytes) throw new FileError('size');
+    const [first, second] = checksum(bytes);
+    if (first !== all[0] || second !== all[1]) throw new FileError('broken');
+    return fromRows(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
   } catch (e) {
     throw e instanceof FileError ? e : new FileError('broken');
   }
@@ -111,7 +113,9 @@ export async function readPack(code: string): Promise<Pack> {
   const [, version, data] = /^(\d{1,3})\.([\w-]+)$/.exec(code) ?? [];
   if (!data) throw new FileError('broken');
   if (Number(version) > LINK_VERSION) throw new FileError('newer');
-  return checkPack(await unpack(data));
+  // Links of an earlier version were only ever made on the test site.
+  if (Number(version) < LINK_VERSION) throw new FileError('broken');
+  return checkPack(unpack(data));
 }
 
 /** Throws for a pack that could not be opened again as a file. */
@@ -123,7 +127,7 @@ export function checkFile(pack: Pack): void {
 
 /** Read back before it is handed out, so nothing is sent that cannot be opened. */
 export async function packLink(pack: Pack, page: string): Promise<string> {
-  const code = await encode(pack);
+  const code = encode(pack);
   await readPack(code);
   // The sender's address may carry a query, like a tracking number that a messenger added.
   const link = `${page.split(/[?#]/)[0]}#/pack/${code}`;

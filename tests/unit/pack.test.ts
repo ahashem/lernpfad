@@ -1,5 +1,4 @@
 import { randomBytes } from 'node:crypto';
-import { deflateSync } from 'node:zlib';
 import { expect, it } from 'vitest';
 import { makePack } from '../../src/db/makePack.ts';
 import {
@@ -11,11 +10,11 @@ import {
   readPackFile,
   singleGoal,
 } from '../../src/db/pack.ts';
+import type { Pack } from '../../src/db/packSchema.ts';
 import { exportPath } from '../../src/db/pathfile.ts';
 import { data, goal, section, step } from './fixtures.ts';
 import { halfYear } from './halfYear.ts';
 
-/** A link as version 1 of the app sent it. It has to open for good. */
 const { profile, subjects } = data();
 profile.nickname = 'secret-name';
 const mine = goal('secret-id', [section('A', [step('a1'), step('a2', 1, { archived: true })])], {
@@ -25,24 +24,25 @@ const mine = goal('secret-id', [section('A', [step('a1'), step('a2', 1, { archiv
   resultNote: 'secret-note',
 });
 const pack = makePack({ profile, subjects }, [mine]);
-const code = (value: unknown) => `1.${deflateSync(JSON.stringify(value)).toString('base64url')}`;
-
-const link = `1.${deflateSync(JSON.stringify(halfYear)).toString('base64url')}`;
 const first = pack.subjects[0]!;
 const several = (n: number) => ({
   ...pack,
   subjects: [{ ...first, goals: Array.from({ length: n }, () => first.goals[0]!) }],
 });
+const emptied = { ...first.goals[0]!, sections: [] };
+const codeOf = async (value: Pack) => linkCode(await packLink(value, ''))!;
+/** A link of version 2 as it was first sent. It has to open for good. */
+const SENT = '2.4J2jDdVvY2MimukyXGTs620Di2RN37xzkOp2Yth82mbj_rs90C2FfQtBSDuET54';
 
 it('carries the checklist and nothing about the child', async () => {
-  const sent = await packLink(pack, 'https://example.org/');
-  const read = await readPack(sent.split('#/pack/')[1]!);
+  const read = await readPack(await codeOf(pack));
   expect(read).toEqual(pack);
   expect(singleGoal(read)!.sections[0]!.steps.map((s) => s.title)).toEqual(['Title a1']);
   expect(JSON.stringify(read)).not.toMatch(/secret|2027|a2/);
 });
 it('reads a half year with every test and routine, and takes over none as a single one', async () => {
-  const read = await readPack(link);
+  const read = await readPack(await codeOf(checkPack(halfYear)));
+  expect(read).toEqual(checkPack(halfYear));
   expect(read.subjects).toHaveLength(7);
   expect(read.subjects.flatMap((s) => s.goals)).toHaveLength(32);
   expect(singleGoal(read)).toBeNull();
@@ -57,28 +57,32 @@ it('drops a date that was typed in by hand', () => {
   const read = checkPack({ ...pack, subjects: [{ ...first, goals: [dated] }] });
   expect(JSON.stringify(read)).not.toContain('2027');
 });
+it('still opens a link that was sent before', async () => {
+  expect(await readPack(SENT)).toEqual(pack);
+});
 it.each([
-  ['newer', 'a later way of writing links', '2.abc'],
-  ['newer', 'a later pack version', code({ ...pack, version: 2 })],
-  ['format', 'another app', code({ ...pack, format: 'other' })],
-  ['format', 'a backup', code({ format: 'lernpfad-backup', version: 1 })],
-  ['broken', 'a cut link', link.slice(0, -20)],
-  ['broken', 'nothing to take', code(several(0))],
-  [
-    'broken',
-    'a goal without steps',
-    code({ ...pack, subjects: [{ goals: [{ ...first.goals[0], sections: [] }] }] }),
-  ],
-  ['limits', '201 tests', code(several(201))],
-  ['limits', 'a text of 501 characters', code({ ...pack, title: 'x'.repeat(501) })],
-  ['size', 'too much once unpacked', code(' '.repeat(200_001))],
-  ['size', 'too long a link', `1.${'a'.repeat(32_000)}`],
+  ['newer', 'a later way of writing links', '3.abc'],
+  ['broken', 'the first way of writing links', '1.abc'],
+  ['broken', 'a changed character', SENT.replace(/.(?=.{9}$)/, (c) => (c === 'A' ? 'B' : 'A'))],
+  ['broken', 'a cut link', SENT.slice(0, -20)],
+  ['size', 'too long a link', `2.${'a'.repeat(32_000)}`],
 ])('refuses with "%s": %s', async (error, _, bad) => {
   await expect(readPack(bad)).rejects.toThrow(error);
 });
+it.each([
+  ['newer', 'a later pack version', { ...pack, version: 2 }],
+  ['format', 'another app', { ...pack, format: 'other' }],
+  ['format', 'a backup', { format: 'lernpfad-backup', version: 1 }],
+  ['broken', 'nothing to take', several(0)],
+  ['broken', 'a goal without steps', { ...pack, subjects: [{ goals: [emptied] }] }],
+  ['limits', '201 tests', several(201)],
+  ['limits', 'a text of 501 characters', { ...pack, title: 'x'.repeat(501) }],
+])('takes no pack, with "%s": %s', (error, _, bad) => {
+  expect(() => checkPack(bad)).toThrow(error);
+});
 it('leaves the query of the page out of the link', async () => {
   const link = await packLink(pack, 'https://example.org/app/?fbclid=abc#/ziele');
-  expect(link).toMatch(/^https:\/\/example\.org\/app\/#\/pack\/1\./);
+  expect(link).toMatch(/^https:\/\/example\.org\/app\/#\/pack\/2\./);
 });
 it.each([
   ['Title', true],

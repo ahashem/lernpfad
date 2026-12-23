@@ -25,7 +25,7 @@ it('sends weeks and a number of days, never a date, weekday, name, result or hom
       }),
       one('homework', { type: 'homework' }),
     ],
-    { title: 'x', start: '2026-08-26' },
+    { title: 'x', start: '2026-08-26', steps: true },
   );
   expect(made.subjects.flatMap((s) => s.goals).map((g) => [g.title, g.week, g.perWeek])).toEqual([
     ['before', undefined, undefined],
@@ -40,4 +40,9 @@ it('gives a single goal no week and no number of days, and proposes week 1', () 
   const [sent] = makePack(data(), [routine]).subjects[0]!.goals;
   expect(Object.keys(sent!)).toEqual(['type', 'title', 'repeat', 'sections']);
   expect(firstWeek([routine, one('a', { date: '2026-09-18' })])).toBe(START);
+});
+it('leaves the learning steps of tests out unless asked, and keeps those of routines', () => {
+  const goals = [one('test', {}), one('routine', { type: 'routine' })];
+  const made = makePack(data(), goals, { title: 'x', start: null, steps: false });
+  expect(made.subjects[0]!.goals.map((g) => !!g.sections)).toEqual([false, true]);
 });
