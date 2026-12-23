@@ -57,6 +57,9 @@ const legalWarning = (): Plugin => ({
     for (const [name, value] of Object.entries(siteConfig))
       if (!value.trim())
         this.warn(`site.config.ts: "${name}" is empty. Set its build variable before publishing.`);
+    // Only Cloudflare builds the public site: it must never go out with an empty imprint.
+    if (process.env.WORKERS_CI && !siteConfig.owner.trim())
+      this.error('LERNPFAD_OWNER is missing. The public site needs an imprint.');
   },
 });
 
