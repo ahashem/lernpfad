@@ -1,4 +1,6 @@
-# Lernpfad
+# Tagesetappe
+
+The app was called Lernpfad. The repository, the stored data and the build variables keep that name.
 
 A study journey for school children in grades 1 to 13. A child sees one to three small things to do today, does them, and watches the path to the next class test fill up. Everything stays in the browser: no account, no server, no tracking.
 

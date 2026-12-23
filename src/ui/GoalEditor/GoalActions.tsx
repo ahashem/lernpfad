@@ -9,6 +9,7 @@ import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
 import s from './GoalEditor.module.css';
+import { APP_NAME } from '../../i18n/appName.ts';
 
 /** Share, close and delete a goal that is already saved. */
 export function GoalActions({
@@ -28,7 +29,10 @@ export function GoalActions({
   const closed = goal.doneAt !== undefined || goal.shelvedIn !== undefined;
   const share = () =>
     void attempt(
-      saveFile(`${fileSafe(goal.title)}.lernpfad.json`, exportPath(goal, subject, data.profile)),
+      saveFile(
+        `${fileSafe(goal.title)}.${APP_NAME.toLowerCase()}.json`,
+        exportPath(goal, subject, data.profile),
+      ),
     );
   return (
     <>
