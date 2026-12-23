@@ -41,7 +41,7 @@ Each layer imports only from its own row and the rows above it. ⚙
 - No `any` and no `@ts-ignore`. ⚙ Use `!` only where the lines just before prove the value exists. Prefer union types to `enum`, and narrowing to `as`.
 - **Check data at the door, trust it inside.** Imports, backups, calendar files and `localStorage` values are validated once, where they enter. Code behind that point does not check again.
 - **No silent failures.** A failed save, import or restore is shown to the user or stops the action, and never looks like success. Await or return every promise. In an event handler, start it with `run()` or `attempt()`, which show failures. Bare promises, any other `void` and empty `.catch` handlers fail. ⚙ Ignoring an error is allowed only where nothing is lost, with a comment that says why.
-- **Measure before optimising.** No caching, memoising or lazy loading without a measurement that misses a budget: 203 KB gzipped JavaScript on first load, 50 ms to redraw a map with 60 stops. `memo`, `useMemo` and `useCallback` need a disable line that states the measurement. ⚙
+- **Measure before optimising.** No caching, memoising or lazy loading without a measurement that misses a budget: 200 KB gzipped JavaScript on first load, 50 ms to redraw a map with 60 stops. `memo`, `useMemo` and `useCallback` need a disable line that states the measurement. ⚙
 - Writes that belong together share one Dexie transaction.
 - Dates are local `YYYY-MM-DD` strings made by `domain/dates`. Never `toISOString()`. ⚙
 - Use named exports. ⚙ Files: `PascalCase.tsx` for components, `camelCase.ts` for the rest.

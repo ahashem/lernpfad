@@ -3,7 +3,6 @@ import { addHomework, ensurePlan } from '../../src/db/actions.ts';
 import { exportBackup, readBackup, restoreBackup } from '../../src/db/backup.ts';
 import { makeHomework, saveGoal, setGoalDone } from '../../src/db/goals.ts';
 import { createProfile } from '../../src/db/profiles.ts';
-import {} from '../../src/db/schema.ts';
 import { goalIssue } from '../../src/db/goalCheck.ts';
 import { finishDraft } from '../../src/domain/goalDraft.ts';
 import { isOver } from '../../src/domain/progress.ts';
