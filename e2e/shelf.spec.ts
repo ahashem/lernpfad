@@ -62,3 +62,23 @@ test('a pasted link, a pack file and an old path file open before a child is set
   await expect(page.getByRole('alert')).toContainText('passt nicht zu Tagesetappe');
   await expect(page.getByRole('listitem')).toHaveCount(3);
 });
+
+test('an adopted pack is marked and can be taken back', async ({ page }) => {
+  await open(page, [child(5)], APP);
+  await page.goto(linkTo(1));
+  await expect(page.getByText('Mathe: 2 Tests, 1 Routine')).toBeVisible();
+  await openParents(page);
+  await page.getByRole('button', { name: /Tests und 5 Routinen übernehmen/ }).click();
+  await expect(page).toHaveURL(`${APP}#/`);
+  await page.goto(`${APP}#/fundstuecke`);
+  await expect(page.getByText(/^Übernommen für /)).toBeVisible();
+  await page.getByRole('button', { name: `${halfYear.title} entfernen` }).click();
+  await expect(page.getByRole('dialog')).toContainText('nicht mehr zusammen zurücknehmen');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /rückgängig machen$/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Klassenarbeit 1: Große Zahlen');
+  await openParents(page);
+  await dialog.getByRole('button', { name: 'Rückgängig machen' }).click();
+  await expect(page.getByText(/^Angesehen, /)).toBeVisible();
+});

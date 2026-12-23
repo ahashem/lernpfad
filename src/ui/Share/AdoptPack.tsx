@@ -137,7 +137,7 @@ export function AdoptPack({ pack, onDone }: { pack: Pack; onDone: () => void }) 
         disabled={!what || saving}
         onClick={() =>
           startSaving(async () => {
-            if (!(await attempt(adoptPack(data.profile.id, parts, week1)))) return;
+            if (!(await attempt(adoptPack(data.profile.id, pack, parts, week1)))) return;
             toast(t.adopt.done);
             onDone();
           })

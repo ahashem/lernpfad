@@ -1,12 +1,17 @@
 import { expect, it } from 'vitest';
-import { adoptPack, hasAlready, ownSubject, type Part } from '../../src/db/adopt.ts';
+import { adoptPack, hasAlready, ownSubject, undoAdoption, type Part } from '../../src/db/adopt.ts';
 import { exportBackup, restoreBackup } from '../../src/db/backup.ts';
+import { read } from '../../src/db/index.ts';
 import { checkPack } from '../../src/db/pack.ts';
+import { keepPack, removePack } from '../../src/db/shelf.ts';
+import { saveGoal } from '../../src/db/goals.ts';
+import { ensurePlan, setTick } from '../../src/db/actions.ts';
+import { saveSubject } from '../../src/db/subjects.ts';
 import type { ProfileData } from '../../src/domain/types.ts';
 import { shareDays } from '../../src/domain/adopt.ts';
 import { isGoalLocked } from '../../src/domain/unlock.ts';
 import { xpOf } from '../../src/domain/xp.ts';
-import { data, goal, section, step, tick } from './fixtures.ts';
+import { ctx, data, goal, section, step, tick } from './fixtures.ts';
 import { halfYear } from './halfYear.ts';
 
 const pack = checkPack(halfYear);
@@ -24,7 +29,7 @@ const MONDAY = '2026-08-24';
 
 it('gives a new child six subjects, resting tests and five routines, without XP', async () => {
   await start({});
-  await adoptPack('p', all(await load()), MONDAY);
+  await adoptPack('p', pack, all(await load()), MONDAY);
   const d = await load();
   expect(d.subjects.map((s) => s.key)).toEqual(['de', 'ma', 'en', 'la', 'nawi', 'gewi']);
   const tests = d.goals.filter((g) => g.type !== 'routine');
@@ -67,7 +72,7 @@ it('doubles nothing, brings a subject back and keeps what was there', async () =
   ];
   await start({ subjects, goals: [mine], ticks: [tick('g', 's', 's-t0')] });
   const before = await load();
-  await adoptPack('p', all(before), MONDAY);
+  await adoptPack('p', pack, all(before), MONDAY);
   const d = await load();
   expect(d.subjects.map((s) => s.name.trim())).toHaveLength(6);
   expect(d.subjects.find((s) => s.id === 'la')!.archived).toBe(false);
@@ -76,7 +81,7 @@ it('doubles nothing, brings a subject back and keeps what was there', async () =
   expect([d.ticks, xpOf(d)]).toEqual([before.ticks, xpOf(before)]);
   const taken = pack.subjects[1]!.goals.every((g) => hasAlready(d.goals, 'ma', g));
   expect(taken).toBe(true);
-  await adoptPack('p', all(d), MONDAY);
+  await adoptPack('p', pack, all(d), MONDAY);
   expect(await load()).toEqual(d);
 });
 it('leaves nothing behind when saving fails halfway', async () => {
@@ -84,7 +89,49 @@ it('leaves nothing behind when saving fails halfway', async () => {
   const parts = all(await load());
   const last = parts.at(-1)!;
   last.goals = [...last.goals, { goal: { ...last.goals[0]!.goal, title: 'x'.repeat(501) } }];
-  await expect(adoptPack('p', parts, MONDAY)).rejects.toThrow();
+  await expect(adoptPack('p', pack, parts, MONDAY)).rejects.toThrow();
   const d = await load();
   expect([d.subjects, d.goals]).toEqual([[], []]);
+});
+const shelf = () => read((tx) => tx.all('shelf'));
+/** The entry in "Fundstücke", which is emptied first. */
+async function opened() {
+  for (const row of await shelf()) await removePack(row);
+  await keepPack(pack);
+  return (await shelf())[0]!.id;
+}
+
+it('leaves exactly what was there when nothing was used', async () => {
+  const [sub] = data().subjects;
+  await start({ subjects: [{ ...sub!, id: 'la', key: 'la', name: 'Latein', archived: true }] });
+  const id = await opened(),
+    before = await load();
+  await adoptPack('p', pack, all(before), MONDAY);
+  await ensurePlan('p', '2026-09-01');
+  await keepPack(pack); // opening it again keeps what was taken over
+  await undoAdoption(id, 'p');
+  expect(await load()).toEqual(before);
+  expect((await shelf())[0]!.adopted).toEqual([]);
+});
+it('keeps what was ticked or changed, also in a changed subject, and all XP', async () => {
+  await start({});
+  const id = await opened();
+  await adoptPack('p', pack, all(await load()), MONDAY);
+  const { goals, subjects } = await load();
+  const ticked = goals[0]!,
+    dated = goals.find((g) => g.subjectId !== ticked.subjectId)!;
+  const step = ticked.sections[0]!.steps[0]!;
+  const ref = { goalId: ticked.id, stepId: step.id, taskId: step.tasks[0]!.id };
+  await setTick('p', ctx('2026-09-01'), ref, true);
+  await new Promise((done) => setTimeout(done, 2));
+  await saveGoal({ ...dated, date: '2026-09-25' });
+  const renamed = subjects.find((s) => ![ticked.subjectId, dated.subjectId].includes(s.id))!;
+  await saveSubject({ ...renamed, name: 'Unser Fach' });
+  const xp = xpOf(await load());
+  await undoAdoption(id, 'p');
+  const d = await load(),
+    ids = (list: { id?: string }[]) => list.map((x) => x.id).sort();
+  expect(ids(d.goals)).toEqual(ids([ticked, dated]));
+  expect(ids(d.subjects)).toEqual([ticked.subjectId, dated.subjectId, renamed.id].sort());
+  expect([xpOf(d), xp > 0]).toEqual([xp, true]);
 });

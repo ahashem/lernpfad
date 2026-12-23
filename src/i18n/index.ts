@@ -5,6 +5,16 @@ import { packView } from './de/packView.ts';
 import { parent } from './de/parent.ts';
 import { share } from './de/share.ts';
 import { shelf } from './de/shelf.ts';
+import { undo } from './de/undo.ts';
 export { pasteWords } from './de/paste.ts';
 
-export const t = { ...child, ...parent, ...share, ...packView, ...adopt, ...shelf, ...expected };
+export const t = {
+  ...child,
+  ...parent,
+  ...share,
+  ...packView,
+  ...adopt,
+  ...shelf,
+  ...expected,
+  ...undo,
+};

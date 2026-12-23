@@ -2,13 +2,15 @@ import { stageOf } from '../config/stages.ts';
 import { SUBJECTS, type SubjectKey } from '../config/subjects.ts';
 import { templateSections } from '../config/templates.ts';
 import { weekStart } from '../domain/adopt.ts';
-import type { Day, Goal, ID, Subject } from '../domain/types.ts';
-import { write } from './index.ts';
+import type { Adoption, Day, Goal, ID, Subject } from '../domain/types.ts';
+import { asMade, planUndo, type Undo } from '../domain/undo.ts';
+import { read, write } from './index.ts';
 import { newId } from './newId.ts';
-import type { PackGoal, PackSubject } from './packSchema.ts';
+import type { Pack, PackGoal, PackSubject } from './packSchema.ts';
 import { goalFromPath } from './pathfile.ts';
 import { checkGoal } from './schema.ts';
-import { loadProfile } from './store.ts';
+import { dropAdoption, noteAdoption } from './shelf.ts';
+import { loadAll, loadProfile, type ShelfRow, type Tx } from './store.ts';
 import { makeSubject } from './subjects.ts';
 
 /** What one adoption takes from one subject of a pack. */
@@ -74,11 +76,17 @@ function newGoal(
 }
 
 /** Everything that was chosen, or nothing. What is there already is left out, and nothing changes it. */
-export const adoptPack = (profileId: ID, parts: readonly Part[], start: Day): Promise<void> =>
+export const adoptPack = (
+  profileId: ID,
+  pack: Pack,
+  parts: readonly Part[],
+  start: Day,
+): Promise<void> =>
   write(async (tx) => {
     const { profile, subjects, goals } = (await loadProfile(tx, profileId))!;
     const { routine } = stageOf(profile);
     const all = [...subjects];
+    const done: Adoption = { profileId, at: Date.now(), goals: [], added: [], revived: [] };
     for (const { entry, subjectId, goals: chosen } of parts) {
       // A pack may name a new subject twice.
       let own = all.find((s) =>
@@ -87,16 +95,65 @@ export const adoptPack = (profileId: ID, parts: readonly Part[], start: Day): Pr
       const target = entry.name ? (own?.id ?? null) : undefined;
       const fresh = chosen.filter((c) => !hasAlready(goals, target, c.goal));
       if (!fresh.length) continue;
-      if (own?.archived) await tx.put('subjects', { ...own, archived: false });
+      if (own?.archived) {
+        await tx.put('subjects', { ...own, archived: false });
+        done.revived.push(own.id);
+      }
       if (!own && entry.name) {
         own = newSubject(profileId, entry, all);
         await tx.add('subjects', [own]);
         all.push(own);
+        done.added.push({ id: own.id, made: asMade(own) });
       }
       for (const c of fresh) {
         const goal = { ...newGoal(c.goal, profileId, own?.id, routine), ...timing(c, start) };
         checkGoal(goal);
         await tx.add('goals', [goal]);
+        done.goals.push(goal.id);
       }
     }
+    if (done.goals.length) await noteAdoption(tx, pack, done);
+  });
+
+/** A pack with one test or routine, saved as the form made it. */
+export const adoptGoal = (pack: Pack, goal: Goal): Promise<void> =>
+  write(async (tx) => {
+    checkGoal(goal);
+    await tx.add('goals', [goal]);
+    const { id, profileId, createdAt: at } = goal;
+    await noteAdoption(tx, pack, { profileId, at, goals: [id], added: [], revived: [] });
+  });
+
+export type UndoPreview = Undo & { subjects: Subject[] };
+async function planned(tx: Tx, shelfId: ID, profileId: ID) {
+  const row: ShelfRow | undefined = await tx.get('shelf', shelfId);
+  const adoption = row?.adopted?.find((a) => a.profileId === profileId);
+  const d = adoption && (await loadAll(tx, profileId));
+  return d ? { row: row!, d, undo: planUndo(d, adoption) } : null;
+}
+
+/** What "Rückgängig machen" would do now. null if there is nothing to take back. */
+export const previewUndo = (shelfId: ID, profileId: ID): Promise<UndoPreview | null> =>
+  read(async (tx) => {
+    const p = await planned(tx, shelfId, profileId);
+    return p && { ...p.undo, subjects: p.d.subjects };
+  });
+
+/** Takes back what nobody has used or changed. Ticks, ratings and so XP are not touched. */
+export const undoAdoption = (shelfId: ID, profileId: ID): Promise<void> =>
+  write(async (tx) => {
+    const p = await planned(tx, shelfId, profileId);
+    if (!p) return;
+    const { row, d, undo } = p;
+    const gone = new Set(undo.gone.map((g) => g.id));
+    for (const g of undo.gone) await tx.del('goals', g);
+    for (const plan of d.plans) {
+      const items = plan.items.filter((i) => !gone.has(i.goalId));
+      if (items.length === plan.items.length) continue;
+      // An empty plan would stand for the whole day. Without one the app builds it again.
+      await (items.length ? tx.put('plans', { ...plan, items }) : tx.del('plans', plan));
+    }
+    for (const s of undo.removed) await tx.del('subjects', s);
+    for (const s of undo.shelved) await tx.put('subjects', { ...s, archived: true });
+    await dropAdoption(tx, row, profileId);
   });
