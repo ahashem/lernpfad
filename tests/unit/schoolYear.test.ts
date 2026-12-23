@@ -80,7 +80,7 @@ it('a goal for the new year stays when it was entered before the start', async (
   await seed();
   const later = { date: '2027-09-10' },
     added = [
-      goal('september', steps, later),
+      goal('september', steps, { ...later, subjectId: undefined }),
       goal('dropped', steps, { ...later, subjectId: 'sub2' }),
     ];
   await write((tx) => tx.add('goals', added));

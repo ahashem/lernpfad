@@ -19,7 +19,10 @@ export function useTask(
   return {
     sub: subject(goal.subjectId),
     text: task.book ? `${task.book}: ${task.text}` : task.text,
-    context: [goal.title, when].filter(Boolean).join(', '),
+    // A plan entry is named after its one task, so its second line is the subject.
+    context: [goal.title === task.text ? subject(goal.subjectId)?.name : goal.title, when]
+      .filter(Boolean)
+      .join(', '),
     tick: () => {
       if (!firstTap(key)) return;
       if (!done) onTicked(item);

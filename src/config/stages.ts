@@ -22,6 +22,10 @@ export interface Stage {
   editGate: Profile['editGate'];
   /** A child may enter the next test alone, without parent mode. */
   childTests: boolean;
+  /** A child may plan the week alone. Below that a parent does it with them. */
+  childPlans: boolean;
+  /** Plan entries on one day, on top of the tasks of the day. */
+  planPerDay: number;
   scaleId: string;
 }
 
@@ -43,6 +47,8 @@ export const STAGES: Record<StageId, Stage> = {
     childTests: false,
     firstGoal: 'routine',
     routine: 'habit',
+    childPlans: false,
+    planPerDay: 1,
     scaleId: 'none',
   },
   S2: {
@@ -61,6 +67,8 @@ export const STAGES: Record<StageId, Stage> = {
     childTests: false,
     firstGoal: 'exam',
     routine: 'habit',
+    childPlans: false,
+    planPerDay: 2,
     scaleId: 'de-1-6',
   },
   S3: {
@@ -79,6 +87,8 @@ export const STAGES: Record<StageId, Stage> = {
     childTests: true,
     firstGoal: 'exam',
     routine: 'routine',
+    childPlans: true,
+    planPerDay: 2,
     scaleId: 'de-1-6',
   },
   S4: {
@@ -97,6 +107,8 @@ export const STAGES: Record<StageId, Stage> = {
     childTests: true,
     firstGoal: 'exam',
     routine: 'routine',
+    childPlans: true,
+    planPerDay: 2,
     scaleId: 'de-1-6',
   },
   S5: {
@@ -115,6 +127,8 @@ export const STAGES: Record<StageId, Stage> = {
     childTests: true,
     firstGoal: 'exam',
     routine: 'routine',
+    childPlans: true,
+    planPerDay: 2,
     scaleId: 'de-0-15',
   },
 };

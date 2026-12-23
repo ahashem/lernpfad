@@ -23,7 +23,7 @@ export function goalsToShelve(
     ),
     first = firstDayOf(schoolYear);
   const stays = (g: Goal) =>
-    goesOn.has(g.subjectId) &&
+    (g.subjectId === undefined || goesOn.has(g.subjectId)) &&
     (g.type === 'routine' ? g.doneAt === undefined : g.date !== null && g.date >= first);
   return d.goals.filter((g) => !g.shelvedIn && !stays(g));
 }

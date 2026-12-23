@@ -140,7 +140,7 @@ export const goalSchema = z
   .object({
     id,
     profileId: id,
-    subjectId: id,
+    subjectId: id.optional(),
     type: goalType,
     typeLabel: text.optional(),
     title: text,
@@ -237,7 +237,7 @@ export const profileDataSchema = z
     ].every((l) => l.every((r) => r.profileId === pid));
     return (
       own &&
-      d.goals.every((g) => subjects.has(g.subjectId)) &&
+      d.goals.every((g) => g.subjectId === undefined || subjects.has(g.subjectId)) &&
       [d.ticks, d.ratings, d.opened, d.results].every((l) => l.every((r) => goals.has(r.goalId)))
     );
   }) satisfies z.ZodType<unknown>;

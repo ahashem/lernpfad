@@ -65,7 +65,7 @@ export function copyWithNewIds(d: ProfileData): ProfileData {
     goals: d.goals.map((g) => ({
       ...g,
       id: goals.get(g.id)!,
-      subjectId: subjects.get(g.subjectId)!,
+      ...(g.subjectId ? { subjectId: subjects.get(g.subjectId)! } : {}),
       profileId: pid,
     })),
     ticks: own(d.ticks),

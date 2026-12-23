@@ -4,6 +4,7 @@ import {
   buildPlan,
   candidates,
   loadOf,
+  planDays,
   resolvePlan,
   routinesOn,
   swapItem,
@@ -168,4 +169,16 @@ describe('today plan', () => {
     const planned = (day: string) => buildPlan(d, day, 3).length;
     expect(['2026-12-24', '2026-12-25'].map(planned)).toEqual([0, 1]);
   });
+});
+
+it('closes a weekday for planning once it is full, or has no tasks at all', () => {
+  const entry = goal('r', [section('A', [step('a', 1)])], {
+    type: 'routine',
+    repeat: 'daily',
+    weekdays: [1],
+  });
+  const d = data({ goals: [entry] });
+  d.profile.tasksByWeekday = [2, 2, 2, 2, 2, 2, 0];
+  expect(planDays(d, T, 1)).toEqual([null, 'full', null, null, null, null, 'free']);
+  expect(planDays(d, T, 2)[1]).toBeNull();
 });

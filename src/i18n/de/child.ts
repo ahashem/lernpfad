@@ -283,6 +283,22 @@ export const child = {
     goal: (n: number) => `Dein Wochenziel: ${count(n, 'Lerntag', 'Lerntage')}`,
     goalButton: 'Wochenziel',
   },
+  plan: {
+    add: 'Etwas dazunehmen',
+    title: 'Was machst du jede Woche?',
+    own: 'Oder in deinen Worten',
+    subject: 'Welches Fach? (wenn es passt)',
+    noSubject: 'Ohne Fach',
+    days: 'An welchen Tagen?',
+    full: 'schon voll',
+    free: 'frei',
+    fullNote: (days: readonly string[], max: number) =>
+      `${days.join(', ')} ${days.length === 1 ? 'ist' : 'sind'} schon voll: höchstens ${count(max, 'Sache', 'Sachen')} am Tag.`,
+    need: 'Wähle eine Sache und mindestens einen Tag.',
+    taken: 'Dieser Tag ist inzwischen voll.',
+    save: 'In meine Woche',
+    fromPlan: 'Aus deinem Wochenplan',
+  },
   firstDay: {
     title: 'Was steht als Nächstes an?',
     intro: 'Trag eine Sache ein. Morgen und an jedem Tag danach steht hier, was du tun kannst.',

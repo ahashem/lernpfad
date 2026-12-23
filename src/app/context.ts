@@ -16,7 +16,7 @@ export interface AppState {
   canEdit: boolean;
   /** Students who edit their own goals get neutral wording. */
   neutral: boolean;
-  subject: (id: ID) => Subject | undefined;
+  subject: (id: ID | undefined) => Subject | undefined;
   /** Runs a child's action and shows its one celebration, with a short note about the action itself. */
   run: (action: Promise<Celebration | null>, note?: string) => Promise<boolean>;
   switchTo: (id: ID | null) => void;

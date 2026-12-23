@@ -1,11 +1,19 @@
 import { useApp } from '../../app/context.ts';
-import { complete, countGoal, type Count, type Progress } from '../../domain/progress.ts';
-import { routinesOn } from '../../domain/today.ts';
+import {
+  activeTasks,
+  complete,
+  countGoal,
+  flatSteps,
+  type Count,
+  type Progress,
+} from '../../domain/progress.ts';
+import { isPlanEntry, resolvePlan, routinesOn } from '../../domain/today.ts';
 import type { Day, DayRange, Goal, ID, ProfileData } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
 import shared from '../shared.module.css';
 import s from './TodayCard.module.css';
+import { TodayItem } from './TodayItem.tsx';
 
 export const dailyRoutines = (
   data: ProfileData,
@@ -27,9 +35,16 @@ export function Routines({ onShow }: { onShow: (goalId: ID) => void }) {
     calendar,
     subject,
   } = useApp();
-  const routines = dailyRoutines(data, progress, calendar.ranges, today);
-  if (!routines.length) return null;
-  return (
+  const all = dailyRoutines(data, progress, calendar.ranges, today);
+  const planned = all.flatMap(({ goal }) =>
+    isPlanEntry(goal)
+      ? flatSteps(goal).flatMap(({ step }) =>
+          activeTasks(step).map((task) => ({ goalId: goal.id, stepId: step.id, taskId: task.id })),
+        )
+      : [],
+  );
+  const routines = all.filter(({ goal }) => !isPlanEntry(goal));
+  const chips = routines.length > 0 && (
     <div className={s.routines}>
       <span>{t.today.routines}</span>
       {routines.map(({ goal: g, count: c }) => {
@@ -52,5 +67,26 @@ export function Routines({ onShow }: { onShow: (goalId: ID) => void }) {
         );
       })}
     </div>
+  );
+  return (
+    <>
+      {planned.length > 0 && (
+        <>
+          <h3 className={shared.help}>{t.plan.fromPlan}</h3>
+          <ol className={s.list}>
+            {resolvePlan(data, planned, today, progress).map((entry) => (
+              <TodayItem
+                key={entry.item.taskId}
+                entry={entry}
+                onShow={() => onShow(entry.goal.id)}
+                // No face follows a routine, so the card has nothing to remember.
+                onTicked={() => {}}
+              />
+            ))}
+          </ol>
+        </>
+      )}
+      {chips}
+    </>
   );
 }

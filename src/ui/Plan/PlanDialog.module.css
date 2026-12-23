@@ -1,0 +1,13 @@
+.days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--tap), 1fr));
+  gap: var(--sp-1);
+}
+.days button {
+  justify-content: center;
+  padding-inline: 0;
+}
+.days button:disabled {
+  border-style: dashed;
+  color: var(--c-ink-soft);
+}
