@@ -222,6 +222,16 @@ export interface TodayPlan {
   items: PlanItem[];
 }
 
+/** What one child took over from an opened pack. Undoing it needs nothing else. */
+export interface Adoption {
+  profileId: ID;
+  at: number;
+  goals: ID[];
+  /** New subjects, each with how it looked when it was made. */
+  added: { id: ID; made: string }[];
+  revived: ID[];
+}
+
 export interface ProfileData {
   profile: Profile;
   subjects: Subject[];

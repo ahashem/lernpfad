@@ -7,6 +7,7 @@ import { defaultTitle, makeGoal } from './goals.ts';
 import { write } from './index.ts';
 import { newId } from './newId.ts';
 import { checkGoal } from './schema.ts';
+import { forgetChild } from './shelf.ts';
 import { insertProfile, removeProfile } from './store.ts';
 import { makeSubject } from './subjects.ts';
 
@@ -77,7 +78,11 @@ export const updateProfile = (id: ID, patch: Partial<Omit<Profile, 'id'>>): Prom
     const p = await tx.get('profiles', id);
     if (p) await tx.put('profiles', { ...p, ...patch, updatedAt: Date.now() });
   });
-export const deleteProfile = (id: ID): Promise<void> => write((tx) => removeProfile(tx, id));
+export const deleteProfile = (id: ID): Promise<void> =>
+  write(async (tx) => {
+    await removeProfile(tx, id);
+    await forgetChild(tx, id);
+  });
 
 export const addFreeDays = (row: FreeDay): Promise<void> => write((tx) => tx.put('freeDays', row));
 export const removeFreeDays = (row: FreeDay): Promise<void> =>
