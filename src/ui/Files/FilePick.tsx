@@ -8,7 +8,9 @@ import shared from '../shared.module.css';
 export function FilePick<T>({
   read,
   onRead,
+  label = t.restore.choose,
 }: {
+  label?: string;
   read: (file: File) => Promise<T>;
   onRead: (value: T) => void;
 }) {
@@ -25,7 +27,7 @@ export function FilePick<T>({
   return (
     <>
       <label className={shared.field}>
-        {t.restore.choose}
+        {label}
         <input
           type="file"
           accept=".json,application/json"

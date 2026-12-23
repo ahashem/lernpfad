@@ -9,16 +9,19 @@ import type { ShelfRow } from './store.ts';
 /** More than this and the oldest goes. */
 const KEPT = 30;
 
-/** The same content gets a new time and no second entry. */
-export async function keepPack(pack: Pack): Promise<void> {
+/** The same content gets a new time and no second entry. Returns the ID of the entry. */
+export async function keepPack(pack: Pack): Promise<ID> {
   const content = JSON.stringify(pack);
+  let id = '';
   await writeQuietly(async (tx) => {
     const rows = await tx.all('shelf');
     const same = rows.find((r) => JSON.stringify(r.pack) === content);
-    await tx.put('shelf', { id: same?.id ?? newId(), pack, seenAt: Date.now() });
+    id = same?.id ?? newId();
+    await tx.put('shelf', { id, pack, seenAt: Date.now() });
     const others = rows.filter((r) => r !== same).sort((a, b) => b.seenAt - a.seenAt);
     for (const old of others.slice(KEPT - 1)) await tx.del('shelf', old);
   });
+  return id;
 }
 
 export const removePack = (row: ShelfRow): Promise<void> =>
