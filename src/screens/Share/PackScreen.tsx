@@ -76,8 +76,7 @@ export function PackScreen({
     };
     open(path).then(show, (e: unknown) => {
       const code = e instanceof FileError ? e.code : 'broken';
-      const old = !('DecompressionStream' in window);
-      show({ error: old ? t.pack.oldBrowser : t.pack.error[code] });
+      show({ error: t.pack.error[code] });
     });
     return () => {
       live = false;

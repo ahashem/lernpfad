@@ -44,8 +44,10 @@ export function SendPack({
   const of = JSON.stringify(pack);
   const [made, setMade] = useState<Ready | null>(null);
   // The link is ready before the tap: a share menu opens only right after it.
+  // Making a link blocks the page for a moment, so it waits until typing has paused.
   useEffect(() => {
-    void attempt(prepare(of, tooBig).then(setMade));
+    const wait = setTimeout(() => void attempt(prepare(of, tooBig).then(setMade)), 300);
+    return () => clearTimeout(wait);
   }, [of, tooBig]);
   // A link of an earlier choice could hold what has been unticked since.
   const ready = made?.of === of ? made : null;

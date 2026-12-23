@@ -25,7 +25,6 @@ export const share = {
     askParent: 'Zum Übernehmen hält eine erwachsene Person das Schloss kurz gedrückt.',
     newChild: 'Zuerst ein Kind einrichten',
     back: 'Nicht übernehmen',
-    oldBrowser: 'Dieser Browser ist zu alt, um den Link zu öffnen. Aktualisiere ihn zuerst.',
     error: {
       size: 'Der Inhalt dieses Links ist zu groß. Es wurde nichts übernommen.',
       newer:
