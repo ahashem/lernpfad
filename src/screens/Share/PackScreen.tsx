@@ -7,6 +7,7 @@ import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 import { PackPreview } from '../../ui/Share/PackPreview.tsx';
 import s from './PackScreen.module.css';
+import { HomeScreenHint } from './HomeScreenHint.tsx';
 import { SHELF_PATH } from '../../config/paths.ts';
 
 const LINK = '/pack/';
@@ -66,6 +67,7 @@ export function PackScreen({
       {current?.pack && (
         <>
           <p>{t.pack.from}</p>
+          <HomeScreenHint path={path} />
           {current.unsaved && (
             <p className={shared.error} role="alert">
               {t.shelf.unsaved}

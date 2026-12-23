@@ -3,12 +3,15 @@ import { deflateSync } from 'node:zlib';
 import { expect, it } from 'vitest';
 import {
   checkPack,
+  linkCode,
   makePack,
   mentions,
   packLink,
   readPack,
+  readPackFile,
   singleGoal,
 } from '../../src/db/pack.ts';
+import { exportPath } from '../../src/db/pathfile.ts';
 import { data, goal, section, step } from './fixtures.ts';
 import { halfYear } from './halfYear.ts';
 
@@ -89,4 +92,12 @@ it('does not send what would make too long a link', async () => {
   const steps = Array.from({ length: 30 }, (_, i) => step(`s${i}`, 1, { hint: hint() }));
   const long = makePack(goal('g', [section('A', steps)]), subjects[0]!, profile);
   await expect(packLink(long, '')).rejects.toThrow('size');
+});
+it('finds the code of a link inside a pasted message', () => {
+  expect(linkCode('Schau mal: https://example.org/#/pack/1.ab-c_D. Lieb, Jo')).toBe('1.ab-c_D');
+  expect(linkCode('https://example.org/#/ziele')).toBeNull();
+});
+it('opens an old path file as a pack with its one test', async () => {
+  const old = JSON.stringify(exportPath(mine, subjects[0]!, profile));
+  expect(await readPackFile(new Blob([old]))).toEqual(pack);
 });
