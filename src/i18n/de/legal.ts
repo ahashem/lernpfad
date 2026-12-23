@@ -60,7 +60,7 @@ const privacy = (who: Owner): LegalSection[] => [
         'Fortschritt: erledigte Aufgaben und Selbsteinschätzungen (mit Zeitpunkt, auch wenn ihr sie zurücknehmt), Ergebnisse mit Notizen, Lerntage, freie Tage, Abzeichen und der Plan für den Tag',
         ...(shareOn()
           ? [
-              'Fundstücke: Pakete, deren Link oder Datei ihr geöffnet habt, und wann das war. Die 30 neuesten bleiben. Jedes könnt ihr einzeln entfernen.',
+              'Fundstücke: Pakete, deren Link oder Datei ihr geöffnet habt, wann das war und was ihr daraus übernommen habt. Höchstens 30 bleiben. Jedes könnt ihr einzeln entfernen.',
             ]
           : []),
         'Technik: welches Profil zuletzt offen war, das gewählte Aussehen, der Zeitpunkt der letzten Sicherung und die Dateien der App, damit sie ohne Internet funktioniert',

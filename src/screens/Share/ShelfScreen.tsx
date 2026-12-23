@@ -1,8 +1,13 @@
+import { useState } from 'react';
 import { attempt } from '../../app/feedback.ts';
 import { SHELF_PATH } from '../../config/paths.ts';
+import { useProfiles } from '../../db/index.ts';
 import type { Pack } from '../../db/packSchema.ts';
 import { removePack, useKeptPacks, type Kept } from '../../db/shelf.ts';
+import type { Profile } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
+import { Dialog } from '../../ui/Dialog/Dialog.tsx';
+import { Adopted } from '../../ui/Share/Adopted.tsx';
 import shared from '../../ui/shared.module.css';
 import { counted } from '../../ui/Share/PackPreview.tsx';
 import s from './PackScreen.module.css';
@@ -23,13 +28,22 @@ function summary({ grade, subjects }: Pack): string {
   return grade ? `${t.shelf.klasse(grade)}. ${rest}` : rest;
 }
 
-function Entry({ kept: { row, pack, title } }: { kept: Kept }) {
+function Entry({ kept: { row, pack, title }, profiles }: { kept: Kept; profiles: Profile[] }) {
   const name = title || t.shelf.unnamed;
+  const [removing, setRemoving] = useState(false);
+  const taken = (row.adopted ?? []).flatMap(({ profileId, at }) => {
+    const profile = profiles.find((p) => p.id === profileId);
+    return profile ? [{ profile, at }] : [];
+  });
+  const remove = () => void attempt(removePack(row));
   return (
     <li className={`${shared.panel} ${shared.stack} ${s.entry}`}>
       <h2>{name}</h2>
       {pack && <p className={shared.help}>{summary(pack)}</p>}
-      <p className={shared.help}>{t.shelf.seen(row.seenAt)}</p>
+      {taken.length === 0 && <p className={shared.help}>{t.shelf.seen(row.seenAt)}</p>}
+      {taken.map((x) => (
+        <Adopted key={x.profile.id} shelfId={row.id} title={name} {...x} />
+      ))}
       <div className={shared.row}>
         {pack && (
           <a
@@ -44,11 +58,21 @@ function Entry({ kept: { row, pack, title } }: { kept: Kept }) {
           type="button"
           className={shared.ghost}
           aria-label={t.shelf.removeOne(name)}
-          onClick={() => void attempt(removePack(row))}
+          onClick={taken.length ? () => setRemoving(true) : remove}
         >
           {t.shelf.remove}
         </button>
       </div>
+      {removing && (
+        <Dialog title={t.undo.remove} onClose={() => setRemoving(false)}>
+          <p>{t.undo.removeNote}</p>
+          <div className={shared.end}>
+            <button type="button" className={shared.primary} onClick={remove}>
+              {t.shelf.remove}
+            </button>
+          </div>
+        </Dialog>
+      )}
     </li>
   );
 }
@@ -56,6 +80,7 @@ function Entry({ kept: { row, pack, title } }: { kept: Kept }) {
 /** Every pack that was opened on this device. */
 export function ShelfScreen() {
   const kept = useKeptPacks();
+  const profiles = useProfiles() ?? [];
   return (
     <main className={`${shared.stack} ${s.page}`}>
       <h1>{t.shelf.title}</h1>
@@ -64,7 +89,7 @@ export function ShelfScreen() {
       {kept?.length === 0 && <p>{t.shelf.empty}</p>}
       <ul className={shared.stack}>
         {kept?.map((k) => (
-          <Entry key={k.row.id} kept={k} />
+          <Entry key={k.row.id} kept={k} profiles={profiles} />
         ))}
       </ul>
       <p className={shared.help}>{t.shelf.note}</p>

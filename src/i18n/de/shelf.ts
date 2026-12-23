@@ -8,7 +8,7 @@ export const shelf = {
     title: 'Fundstücke',
     intro: 'Pakete, die andere mit dir geteilt haben.',
     empty: 'Noch nichts da. Öffnet ihr einen geteilten Link, findet ihr ihn hier wieder.',
-    note: 'Die 30 neuesten bleiben hier. Was ihr übernommen habt, bleibt auch ohne das Paket.',
+    note: 'Höchstens 30 bleiben hier. Zuerst gehen die, die ihr nur angesehen habt. Was ihr übernommen habt, bleibt auch ohne das Paket.',
     klasse: (grade: number) => `Klasse ${grade}`,
     subjects: (n: number) => `${n} Fächer`,
     seen: (at: number) => `Angesehen, ${day.format(at)}`,
