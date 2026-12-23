@@ -1,6 +1,7 @@
 import { child } from './de/child.ts';
+import { packView } from './de/packView.ts';
 import { parent } from './de/parent.ts';
 import { share } from './de/share.ts';
 export { pasteWords } from './de/paste.ts';
 
-export const t = { ...child, ...parent, ...share };
+export const t = { ...child, ...parent, ...share, ...packView };

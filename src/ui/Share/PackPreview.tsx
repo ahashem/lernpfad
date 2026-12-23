@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { PathGoal } from '../../db/schema.ts';
+import { sectionsOf } from '../../db/pack.ts';
+import type { Pack, PackGoal, PackSubject } from '../../db/packSchema.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
 import s from './Share.module.css';
@@ -13,24 +14,24 @@ function marked(text: string, word: string): ReactNode {
     .split(new RegExp(`(${escaped})`, 'iu'))
     .map((part, i) => (i % 2 ? <mark key={`${i}${part}`}>{part}</mark> : part));
 }
+type Line = (text: string) => ReactNode;
 
-/** Every line of a shared goal, as plain text. The sender and the receiver see the same. */
-export function PackPreview({ goal, word = '' }: { goal: PathGoal; word?: string }) {
-  const { grade: forGrade, subjectName = '', typeLabel, repeat = 'once' } = goal;
-  const line = (text: string) => marked(text, word);
+/** Every step and task of one test or routine. */
+function Goal({ goal, open, line }: { goal: PackGoal; open: boolean; line: Line }) {
+  const { typeLabel, repeat = 'once', week, perWeek } = goal;
+  const often = perWeek ? t.packView.perWeek(perWeek) : repeat !== 'once' && t.repeat[repeat];
   return (
-    <div className={`${shared.panel} ${shared.stack} ${s.preview}`}>
-      <p>
+    <details open={open}>
+      <summary className={s.summary}>
         <b>{line(goal.title)}</b>
-      </p>
+      </summary>
       <p className={shared.help}>
         {line(typeLabel || t.goalType[goal.type])}
-        {subjectName && <>, {line(subjectName)}</>}
-        {repeat !== 'once' && `, ${t.repeat[repeat]}`}
-        {forGrade && `. ${t.importPath.forGrade(forGrade)}`}
+        {often && `, ${often}`}
+        {week && `, ${t.packView.week(week)}`}
       </p>
       {goal.source && <p className={shared.help}>{line(t.goals.source(goal.source))}</p>}
-      {goal.sections.map((section, i) => (
+      {sectionsOf(goal).map((section, i) => (
         <section key={i}>
           {section.title && <h3>{line(section.title)}</h3>}
           <ol className={shared.numbered}>
@@ -58,6 +59,72 @@ export function PackPreview({ goal, word = '' }: { goal: PathGoal; word?: string
             ))}
           </ol>
         </section>
+      ))}
+    </details>
+  );
+}
+
+/** Such as "2 Tests, 1 Routine". */
+function contents({ goals, topics }: PackSubject): string {
+  const of = (type: PackGoal['type']) => goals.filter((g) => g.type === type).length;
+  const projects = of('project'),
+    routines = of('routine');
+  const titles = topics?.books.reduce((sum, b) => sum + b.topics.length, 0) ?? 0;
+  const parts = [
+    [goals.length - projects - routines, t.packView.tests],
+    [projects, t.packView.projects],
+    [routines, t.packView.routines],
+    [titles, t.packView.topics],
+  ] as const;
+  return parts.flatMap(([n, say]) => (n ? [say(n)] : [])).join(', ');
+}
+
+function Subject({ subject, open, line }: { subject: PackSubject; open: boolean; line: Line }) {
+  const { name, books = [], topics, goals } = subject;
+  return (
+    <details open={open}>
+      <summary className={s.summary}>
+        <b>{name ? line(name) : t.packView.noSubject}</b>: {contents(subject)}
+      </summary>
+      <div className={`${shared.stack} ${s.inside}`}>
+        {books.length > 0 && (
+          <p className={shared.help}>
+            {t.packView.books}: {line(books.map((b) => b.title).join(', '))}
+          </p>
+        )}
+        {goals.map((goal, i) => (
+          <Goal key={i} goal={goal} open={open} line={line} />
+        ))}
+        {topics?.books.map((book, i) => (
+          <section key={i}>
+            {book.textbook && <h3>{line(book.textbook)}</h3>}
+            <ul className={s.tasks}>
+              {book.topics.map((topic, j) => (
+                <li key={j}>{line(topic)}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+/** Every line of a pack, as plain text. The sender and the receiver see the same. */
+export function PackPreview({ pack, word = '' }: { pack: Pack; word?: string }) {
+  const { grade: forGrade, title, subjects } = pack;
+  const line: Line = (text) => marked(text, word);
+  const single = subjects.reduce((sum, x) => sum + x.goals.length, 0) === 1;
+  return (
+    <div className={`${shared.panel} ${shared.stack} ${s.preview}`}>
+      {!single && (
+        <p>
+          <b>{line(title)}</b>
+        </p>
+      )}
+      {forGrade && <p className={shared.help}>{t.importPath.forGrade(forGrade)}</p>}
+      {subjects.map((subject, i) => (
+        <Subject key={i} subject={subject} open={single} line={line} />
       ))}
     </div>
   );

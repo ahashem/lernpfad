@@ -77,7 +77,7 @@ export function ProfileApp({ data, path, fresh, onFreshDone, switchTo }: Props) 
       {path === '/settings' ? (
         <Settings />
       ) : shareOn() && isPackPath(path) ? (
-        <PackScreen path={path}>{(goal) => <AcceptPack goal={goal} path={path} />}</PackScreen>
+        <PackScreen path={path}>{(pack) => <AcceptPack pack={pack} path={path} />}</PackScreen>
       ) : (
         <Journey
           page={path === '/ziele' ? 'goals' : 'today'}

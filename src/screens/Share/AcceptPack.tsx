@@ -1,7 +1,8 @@
 import { useApp } from '../../app/context.ts';
 import { go } from '../../app/hooks.ts';
 import { useProfiles } from '../../db/index.ts';
-import type { PathGoal } from '../../db/schema.ts';
+import { singleGoal } from '../../db/pack.ts';
+import type { Pack } from '../../db/packSchema.ts';
 import type { ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { AdoptPath } from '../../ui/Files/AdoptPath.tsx';
@@ -10,7 +11,7 @@ import shared from '../../ui/shared.module.css';
 import s from '../../ui/Share/Share.module.css';
 
 /** For one child, under the same rule as every other edit. */
-export function AcceptPack({ goal, path }: { goal: PathGoal; path: string }) {
+export function AcceptPack({ pack, path }: { pack: Pack; path: string }) {
   const { data, canEdit, switchTo } = useApp();
   const profiles = useProfiles() ?? [];
   const choose = (id: ID) => {
@@ -18,6 +19,9 @@ export function AcceptPack({ goal, path }: { goal: PathGoal; path: string }) {
     // Switching leads to the start page. The link stays open for the other child.
     go(path);
   };
+  // A bigger pack can only be read so far.
+  const goal = singleGoal(pack);
+  if (!goal) return null;
   return (
     <>
       {profiles.length > 1 && (

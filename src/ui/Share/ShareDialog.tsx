@@ -37,17 +37,16 @@ export function ShareDialog({
   const send = async () => {
     if ((await shareLink(link)) === 'copied') toast(t.share.copied);
   };
-  const shown = pack.goals[0]!;
   return (
     <Dialog title={t.share.title} onClose={onClose}>
       <p>{t.share.check}</p>
       <p className={shared.help}>{t.share.rights}</p>
-      {mentions(shown, nickname) && (
+      {mentions(pack, nickname) && (
         <p className={shared.error} role="alert">
           {t.share.name(nickname)}
         </p>
       )}
-      <PackPreview goal={shown} word={nickname} />
+      <PackPreview pack={pack} word={nickname} />
       <p className={shared.help}>{t.share.final}</p>
       {error && (
         <p className={shared.error} role="alert">
