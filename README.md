@@ -78,14 +78,13 @@ After an update, open pages show "Neue Version verfügbar" with a button. They n
 
 ## File formats
 
-The formats that leave the app or outlive a version are published as JSON Schemas with the site, so that other people and tools can check their files:
+The backup format is published as a JSON Schema with the site, so that other people and tools can check their files:
 
 | Format | Address |
 |---|---|
-| Shared pack, version 1 (draft until sharing is switched on) | `https://tagesetappe.de/schemas/pack-v1.json` |
 | Backup, version 2 | `https://tagesetappe.de/schemas/backup-v2.json` |
 
-On staging they are under `https://ahashem.github.io/lernpfad/schemas/`. `npm run schemas` writes them to `public/schemas/` from the rules the app reads files with, and `npm run check` fails when the two differ. A published file never changes; a new version gets a new file. When sharing is switched on for families, set `draft: false` for the pack in `scripts/build-schemas.ts` and run `npm run schemas`. The schemas describe formats only; the app never reads or sends them.
+On staging it is under `https://ahashem.github.io/lernpfad/schemas/`. `npm run schemas` writes it to `public/schemas/` from the rules the app reads files with, and `npm run check` fails when the two differ. A published file never changes; a new version gets a new file. The schema describes the format only; the app never reads or sends it.
 
 ## Adding a holiday calendar
 
