@@ -45,6 +45,8 @@ export interface PackListProps {
   /** What stands behind the name of a subject, and above its tests. */
   tag: (subject: number) => ReactNode;
   above: (subject: number) => ReactNode;
+  /** What stands below a test or routine. */
+  under?: (subject: number, goal: number) => ReactNode;
 }
 export const keyOf = (subject: number, goal: number): string => `${subject}.${goal}`;
 
@@ -89,13 +91,16 @@ function Subject({ subject, at, ...p }: PackListProps & { subject: PackSubject; 
                     disabled={!!why}
                     onChange={(on) => set([keyOf(at, i)], on)}
                   />
-                  <details>
-                    <summary className={s.summary}>
-                      <b>{goal.title}</b>
-                      {why && <span className={shared.help}> {why}</span>}
-                    </summary>
-                    <GoalDetails goal={goal} line={line} />
-                  </details>
+                  <div className={s.row}>
+                    <details>
+                      <summary className={s.summary}>
+                        <b>{goal.title}</b>
+                        {why && <span className={shared.help}> {why}</span>}
+                      </summary>
+                      <GoalDetails goal={goal} line={line} />
+                    </details>
+                    {p.under?.(at, i)}
+                  </div>
                 </div>
               );
             })}

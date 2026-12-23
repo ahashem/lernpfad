@@ -8,6 +8,8 @@ import { saveGoal } from '../../src/db/goals.ts';
 import { ensurePlan, setTick } from '../../src/db/actions.ts';
 import { saveSubject } from '../../src/db/subjects.ts';
 import type { ProfileData } from '../../src/domain/types.ts';
+import { shareDays } from '../../src/domain/adopt.ts';
+import { isGoalLocked } from '../../src/domain/unlock.ts';
 import { xpOf } from '../../src/domain/xp.ts';
 import { ctx, data, goal, section, step, tick } from './fixtures.ts';
 import { halfYear } from './halfYear.ts';
@@ -21,18 +23,42 @@ const all = ({ subjects }: ProfileData): Part[] =>
   pack.subjects.map((entry) => ({
     entry,
     subjectId: ownSubject(subjects, entry)?.id ?? null,
-    goals: entry.goals,
+    goals: entry.goals.map((goal) => ({ goal })),
   }));
+const MONDAY = '2026-08-24';
 
 it('gives a new child six subjects, resting tests and five routines, without XP', async () => {
   await start({});
-  await adoptPack('p', pack, all(await load()));
+  await adoptPack('p', pack, all(await load()), MONDAY);
   const d = await load();
   expect(d.subjects.map((s) => s.key)).toEqual(['de', 'ma', 'en', 'la', 'nawi', 'gewi']);
   const tests = d.goals.filter((g) => g.type !== 'routine');
   expect([tests.length, d.goals.length - tests.length]).toEqual([27, 5]);
   expect(tests.every((g) => g.locked && g.date === null)).toBe(true);
+  expect(tests.filter((g) => !isGoalLocked(g, MONDAY))).toHaveLength(2);
   expect(xpOf(d)).toBe(0);
+});
+const none = [0, 0, 0, 0, 0, 0, 0];
+const wish = (perWeek: number) => ({ perWeek, picked: undefined, off: false });
+const half = [wish(2), wish(3), wish(4)];
+it.each([
+  [
+    'spread over an empty week',
+    none,
+    [
+      [0, 2],
+      [1, 3, 4],
+      [0, 1, 2, 4],
+    ],
+  ],
+  ['on what a full Monday to Wednesday leaves', [2, 2, 2, 0, 0, 0, 0], [[3, 4], [3, 4], []]],
+])('puts routines %s', (_, load, days) => {
+  expect(shareDays(load, half, 2).map((x) => x.days)).toEqual(days);
+});
+it('counts the days a family chose before it proposes any', () => {
+  const chosen = { ...wish(2), picked: [0, 1] };
+  const [first, second] = shareDays(none, [wish(5), chosen], 1);
+  expect([first!.days, second!.days, first!.blocked[0]]).toEqual([[2, 3, 4], [0, 1], 'full']);
 });
 it('doubles nothing, brings a subject back and keeps what was there', async () => {
   const [sub] = data().subjects;
@@ -46,7 +72,7 @@ it('doubles nothing, brings a subject back and keeps what was there', async () =
   ];
   await start({ subjects, goals: [mine], ticks: [tick('g', 's', 's-t0')] });
   const before = await load();
-  await adoptPack('p', pack, all(before));
+  await adoptPack('p', pack, all(before), MONDAY);
   const d = await load();
   expect(d.subjects.map((s) => s.name.trim())).toHaveLength(6);
   expect(d.subjects.find((s) => s.id === 'la')!.archived).toBe(false);
@@ -55,15 +81,15 @@ it('doubles nothing, brings a subject back and keeps what was there', async () =
   expect([d.ticks, xpOf(d)]).toEqual([before.ticks, xpOf(before)]);
   const taken = pack.subjects[1]!.goals.every((g) => hasAlready(d.goals, 'ma', g));
   expect(taken).toBe(true);
-  await adoptPack('p', pack, all(d));
+  await adoptPack('p', pack, all(d), MONDAY);
   expect(await load()).toEqual(d);
 });
 it('leaves nothing behind when saving fails halfway', async () => {
   await start({});
   const parts = all(await load());
   const last = parts.at(-1)!;
-  last.goals = [...last.goals, { ...last.goals[0]!, title: 'x'.repeat(501) }];
-  await expect(adoptPack('p', pack, parts)).rejects.toThrow();
+  last.goals = [...last.goals, { goal: { ...last.goals[0]!.goal, title: 'x'.repeat(501) } }];
+  await expect(adoptPack('p', pack, parts, MONDAY)).rejects.toThrow();
   const d = await load();
   expect([d.subjects, d.goals]).toEqual([[], []]);
 });
@@ -80,7 +106,7 @@ it('leaves exactly what was there when nothing was used', async () => {
   await start({ subjects: [{ ...sub!, id: 'la', key: 'la', name: 'Latein', archived: true }] });
   const id = await opened(),
     before = await load();
-  await adoptPack('p', pack, all(before));
+  await adoptPack('p', pack, all(before), MONDAY);
   await ensurePlan('p', '2026-09-01');
   await keepPack(pack); // opening it again keeps what was taken over
   await undoAdoption(id, 'p');
@@ -90,7 +116,7 @@ it('leaves exactly what was there when nothing was used', async () => {
 it('keeps what was ticked or changed, also in a changed subject, and all XP', async () => {
   await start({});
   const id = await opened();
-  await adoptPack('p', pack, all(await load()));
+  await adoptPack('p', pack, all(await load()), MONDAY);
   const { goals, subjects } = await load();
   const ticked = goals[0]!,
     dated = goals.find((g) => g.subjectId !== ticked.subjectId)!;

@@ -1,7 +1,14 @@
 /** Taking over a whole pack, or parts of it. */
 export const adopt = {
   adopt: {
-    rest: 'Jeder Test ruht, bis ihr seinen Termin eintragt.',
+    rest: 'Jeder Test ruht und öffnet drei Wochen vorher. Den Termin tragt ihr ein, sobald ihr ihn kennt.',
+    week1: 'Woche 1 beginnt am',
+    past: 'Diese Woche ist schon vorbei',
+    full: 'Kein Tag ist frei',
+    noDay: 'Kein Tag gewählt',
+    days: (often: string, names: string[]) => `${often}: ${names.join(', ')}`,
+    short: (got: number) =>
+      `Am ${['zweiten', 'dritten', 'vierten', 'fünften', 'sechsten'][got - 1]!} Tag ist kein Platz`,
     already: 'Habt ihr schon',
     create: 'Neu anlegen',
     isNew: 'neu',

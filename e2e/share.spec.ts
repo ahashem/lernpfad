@@ -36,6 +36,8 @@ test('a shared half year shows every step and is taken over after a grown-up con
   await expect(page.getByText('Große Zahlen: in eigenen Worten')).toBeVisible();
   await expect(page.getByRole('button', { name: 'übernehmen' })).toBeHidden();
   await openParents(page);
+  await page.getByText('Mathe: 2 Tests, 1 Routine').click();
+  await expect(page.getByRole('group', { name: '3-mal pro Woche: Di, Do, Fr' })).toBeVisible();
   await page.getByRole('button', { name: '27 Tests und 5 Routinen übernehmen' }).click();
   await page.getByRole('link', { name: 'Meine Ziele' }).click();
   await expect(page.getByText('Klassenarbeit 1: Große Zahlen')).toBeVisible();

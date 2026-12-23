@@ -144,18 +144,31 @@ export const isOwnEntry = (g: Goal): boolean =>
       activeTasks(step).every((task) => task.text === g.title),
   );
 
-/** For each weekday, Monday first, why nothing more can be planned on it. Null if something can. */
+/** The planned entries of each weekday, Monday first. Null on a day without tasks. */
+export const planLoad = (
+  d: Pick<ProfileData, 'goals' | 'subjects' | 'profile'>,
+  today: Day,
+): (number | null)[] => {
+  const entries = activeGoals(d).filter((g) => isPlanEntry(g) && !isOver(g, today));
+  return Array.from({ length: 7 }, (_, i) =>
+    d.profile.tasksByWeekday?.[i] === 0
+      ? null
+      : entries.filter((g) => g.weekdays!.includes(i)).length,
+  );
+};
+
+/** Why nothing more can be planned on a day with these entries. Null if something can. */
+export const dayState = (entries: number | null, perDay: number): 'free' | 'full' | null => {
+  if (entries === null) return 'free';
+  return entries >= perDay ? 'full' : null;
+};
+
+/** For each weekday, Monday first, why nothing more can be planned on it. */
 export const planDays = (
   d: Pick<ProfileData, 'goals' | 'subjects' | 'profile'>,
   today: Day,
   perDay: number,
-): ('free' | 'full' | null)[] => {
-  const entries = activeGoals(d).filter((g) => isPlanEntry(g) && !isOver(g, today));
-  return Array.from({ length: 7 }, (_, i) => {
-    if (d.profile.tasksByWeekday?.[i] === 0) return 'free';
-    return entries.filter((g) => g.weekdays!.includes(i)).length >= perDay ? 'full' : null;
-  });
-};
+) => planLoad(d, today).map((entries) => dayState(entries, perDay));
 
 const strip = ({ goalId, stepId, taskId }: PlanItem): PlanItem => ({ goalId, stepId, taskId });
 export const sameItem = (a: PlanItem, b: PlanItem): boolean =>
