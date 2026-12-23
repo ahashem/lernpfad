@@ -153,7 +153,7 @@ export function nextPathGoal(goals: readonly Goal[], today: Day): Goal | null {
 /** Goals the child is asked to work on: those of an earlier school year or a subject that was put away rest, but their records still count. */
 export function activeGoals(d: Pick<ProfileData, 'goals' | 'subjects'>): Goal[] {
   const archived = new Set(d.subjects.filter((s) => s.archived).map((s) => s.id));
-  return d.goals.filter((g) => !g.shelvedIn && !archived.has(g.subjectId));
+  return d.goals.filter((g) => !g.shelvedIn && !archived.has(g.subjectId ?? ''));
 }
 
 /** Those, and everything of earlier school years, which can still be opened. */

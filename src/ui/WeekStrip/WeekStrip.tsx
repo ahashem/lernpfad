@@ -1,3 +1,4 @@
+import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import IconStarFilled from '@tabler/icons-react/icons/IconStarFilled';
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
@@ -5,6 +6,7 @@ import { fromDay } from '../../domain/dates.ts';
 import { t } from '../../i18n/index.ts';
 import { typeName } from '../Goals/GoalBanner.tsx';
 import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
+import shared from '../shared.module.css';
 import { DayEntries } from './DayEntries.tsx';
 import { useWeek } from './useWeek.ts';
 import { WeekSheet } from './WeekSheet.tsx';
@@ -14,7 +16,7 @@ import s from './WeekStrip.module.css';
  * Learning days, plan, due dates and the next test of this week. Its title changes the week goal.
  * On a phone a tap anywhere opens the week as a sheet.
  */
-export function WeekStrip({ onWeekGoal }: { onWeekGoal: () => void }) {
+export function WeekStrip({ onWeekGoal, onPlan }: { onWeekGoal: () => void; onPlan: () => void }) {
   const { data, stage, ctx, subject } = useApp();
   const { weekGoal } = data.profile,
     { days, next, learnt } = useWeek();
@@ -29,6 +31,10 @@ export function WeekStrip({ onWeekGoal }: { onWeekGoal: () => void }) {
         <span className="sr-only">
           {t.week.title} {t.week.learnt(learnt, weekGoal)}
         </span>
+      </button>
+      <button type="button" className={`${shared.btn} ${s.plan}`} onClick={onPlan}>
+        <IconPlus size={20} aria-hidden />
+        {t.plan.add}
       </button>
       <ol className={s.days}>
         {days.map((d) => (
@@ -51,7 +57,7 @@ export function WeekStrip({ onWeekGoal }: { onWeekGoal: () => void }) {
                 <span className={s.type}>{typeName(g, stage.examWord)}</span>
               </span>
             ))}
-            <div className={s.plan}>
+            <div className={s.entries}>
               <DayEntries entries={d.entries} free={d.free} />
             </div>
           </li>
@@ -76,6 +82,10 @@ export function WeekStrip({ onWeekGoal }: { onWeekGoal: () => void }) {
           onWeekGoal={() => {
             setSheet(false);
             onWeekGoal();
+          }}
+          onPlan={() => {
+            setSheet(false);
+            onPlan();
           }}
         />
       )}

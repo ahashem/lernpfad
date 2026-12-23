@@ -1,3 +1,4 @@
+import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import IconStarFilled from '@tabler/icons-react/icons/IconStarFilled';
 import { useApp } from '../../app/context.ts';
 import { fromDay } from '../../domain/dates.ts';
@@ -17,7 +18,7 @@ import s from './WeekPath.module.css';
 const LINE = { chars: 18, height: 18 };
 
 /** The week as a way of seven days, shown where the path of a test would be. */
-export function WeekPath({ onWeekGoal }: { onWeekGoal: () => void }) {
+export function WeekPath({ onWeekGoal, onPlan }: { onWeekGoal: () => void; onPlan: () => void }) {
   const { data, stage, ctx, subject } = useApp();
   const [ref, width] = useWidth();
   const { weekGoal } = data.profile,
@@ -36,9 +37,15 @@ export function WeekPath({ onWeekGoal }: { onWeekGoal: () => void }) {
           <h2>{t.week.own}</h2>
           <p>{learnt ? t.week.learnt(learnt, weekGoal) : t.week.goal(weekGoal)}</p>
         </div>
-        <button type="button" className={shared.btn} onClick={onWeekGoal}>
-          {t.week.goalButton}
-        </button>
+        <div className={shared.row}>
+          <button type="button" className={shared.btn} onClick={onWeekGoal}>
+            {t.week.goalButton}
+          </button>
+          <button type="button" className={shared.primary} onClick={onPlan}>
+            <IconPlus size={20} aria-hidden />
+            {t.plan.add}
+          </button>
+        </div>
       </div>
       <div
         ref={ref}

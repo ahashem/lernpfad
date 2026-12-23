@@ -32,8 +32,7 @@
   display: none;
 }
 .plan {
-  max-inline-size: 100%;
-  text-align: center;
+  order: 1;
 }
 .days {
   flex: 1 1 560px;
@@ -119,6 +118,7 @@
   }
   .title,
   .plan,
+  .entries,
   .number,
   .next {
     display: none;

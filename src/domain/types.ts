@@ -133,7 +133,8 @@ export interface Section {
 export interface Goal {
   id: ID;
   profileId: ID;
-  subjectId: ID;
+  /** A plan entry may belong to no subject. */
+  subjectId?: ID;
   type: GoalType;
   typeLabel?: string;
   title: string;

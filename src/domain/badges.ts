@@ -46,7 +46,7 @@ export function badgesNow(d: ProfileData, p: Progress, ctx: Ctx): Set<BadgeId> {
     const levels = steps.map((s) => levelOf(p, g.id, s.step.id));
     const ticks = d.ticks.filter((t) => t.goalId === g.id);
     const ratings = d.ratings.filter((r) => r.goalId === g.id);
-    if (ticks.length || ratings.length) subjects.add(g.subjectId);
+    if (g.subjectId && (ticks.length || ratings.length)) subjects.add(g.subjectId);
 
     if (hasFaces(g) && steps.length > 0) {
       add(

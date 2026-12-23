@@ -123,6 +123,25 @@ export const routinesOn = (
   );
 };
 
+/** A plan entry is one small thing every week: a daily routine with one task on chosen weekdays. */
+export const isPlanEntry = (g: Goal): boolean =>
+  g.repeat === 'daily' &&
+  g.weekdays !== undefined &&
+  flatSteps(g).flatMap((f) => activeTasks(f.step)).length === 1;
+
+/** For each weekday, Monday first, why nothing more can be planned on it. Null if something can. */
+export const planDays = (
+  d: Pick<ProfileData, 'goals' | 'subjects' | 'profile'>,
+  today: Day,
+  perDay: number,
+): ('free' | 'full' | null)[] => {
+  const entries = activeGoals(d).filter((g) => isPlanEntry(g) && !isOver(g, today));
+  return Array.from({ length: 7 }, (_, i) => {
+    if (d.profile.tasksByWeekday?.[i] === 0) return 'free';
+    return entries.filter((g) => g.weekdays!.includes(i)).length >= perDay ? 'full' : null;
+  });
+};
+
 const strip = ({ goalId, stepId, taskId }: PlanItem): PlanItem => ({ goalId, stepId, taskId });
 export const sameItem = (a: PlanItem, b: PlanItem): boolean =>
   a.goalId === b.goalId && a.stepId === b.stepId && a.taskId === b.taskId;

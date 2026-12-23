@@ -1,3 +1,4 @@
+import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import { useApp } from '../../app/context.ts';
 import { fromDay } from '../../domain/dates.ts';
 import { t } from '../../i18n/index.ts';
@@ -12,9 +13,11 @@ import s from './WeekSheet.module.css';
 export function WeekSheet({
   onClose,
   onWeekGoal,
+  onPlan,
 }: {
   onClose: () => void;
   onWeekGoal: () => void;
+  onPlan: () => void;
 }) {
   const { data, stage, ctx, subject } = useApp();
   const { days, learnt } = useWeek();
@@ -41,6 +44,10 @@ export function WeekSheet({
           </li>
         ))}
       </ol>
+      <button type="button" className={shared.primary} onClick={onPlan}>
+        <IconPlus size={20} aria-hidden />
+        {t.plan.add}
+      </button>
     </Dialog>
   );
 }
