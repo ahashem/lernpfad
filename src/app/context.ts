@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { EffectiveStage } from '../config/stages.ts';
 import type { Celebration } from '../domain/celebrate.ts';
 import type { Progress } from '../domain/progress.ts';
-import type { Ctx, DayRange, ID, ProfileData, Subject } from '../domain/types.ts';
+import type { Ctx, DayRange, ID, ProfileData, Subject, Suggestions } from '../domain/types.ts';
 
 export interface AppState {
   data: ProfileData;
@@ -17,6 +17,8 @@ export interface AppState {
   /** Students who edit their own goals get neutral wording. */
   neutral: boolean;
   subject: (id: ID | undefined) => Subject | undefined;
+  /** Suggested topics for this child, by subject key. */
+  suggestions: ReadonlyMap<string, Suggestions>;
   /** Runs a child's action and shows its one celebration, with a short note about the action itself. */
   run: (action: Promise<Celebration | null>, note?: string) => Promise<boolean>;
   switchTo: (id: ID | null) => void;

@@ -3,7 +3,7 @@ import { useApp } from '../../app/context.ts';
 import { toast } from '../../app/feedback.ts';
 import { SUBJECTS, type SubjectKey } from '../../config/subjects.ts';
 import { dueDay, isOver } from '../../domain/progress.ts';
-import { suggestionsFor, tickList } from '../../domain/suggestions.ts';
+import { tickList } from '../../domain/suggestions.ts';
 import type { Goal, ID, Subject, Suggestions } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { GoalEditor } from '../../ui/GoalEditor/GoalEditor.tsx';
@@ -62,10 +62,10 @@ function Use({ subject }: { subject: Subject }) {
 }
 
 function SubjectPack({ subjectKey, pack }: { subjectKey: SubjectKey; pack: Suggestions }) {
-  const { data } = useApp();
+  const { data, suggestions } = useApp();
   const subject = data.subjects.find((x) => x.key === subjectKey && !x.archived);
   // Where the child's textbook is known, the lists for other books only get in the way.
-  const chosen = tickList(data.profile, subject ?? { key: subjectKey, books: [] }, 'exam')?.chosen;
+  const chosen = tickList(suggestions, subject ?? { key: subjectKey, books: [] }, 'exam')?.chosen;
   return (
     <details className={s.subject} style={subject && subjectVar(subject.color)}>
       <summary>{subject?.name ?? t.subject[subjectKey][0]}</summary>
@@ -92,9 +92,9 @@ function SubjectPack({ subjectKey, pack }: { subjectKey: SubjectKey; pack: Sugge
 
 /** The suggested topics that fit this child's grade and state. */
 export function OfficialPacks() {
-  const { data } = useApp();
+  const { data, suggestions } = useApp();
   const offered = SUBJECTS.flatMap(({ key }) => {
-    const pack = suggestionsFor(data.profile, key);
+    const pack = suggestions.get(key);
     return pack ? [{ key, pack }] : [];
   });
   if (offered.length === 0) return <p>{t.packsPage.none(data.profile.nickname)}</p>;

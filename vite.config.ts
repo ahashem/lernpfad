@@ -114,7 +114,8 @@ export default defineConfig({
           '**/*-latin-ext-{wght,400}-normal*.woff2',
         ],
         // The format schemas are for outside tools: no family downloads them, and they open as files.
-        globIgnores: ['schemas/**'],
+        // With the year packs switched off, their file is not fetched ahead either.
+        globIgnores: ['schemas/**', ...(process.env.LERNPFAD_PACKS === 'on' ? [] : ['packs/**'])],
         navigateFallbackDenylist: [/\/schemas\//],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
