@@ -14,17 +14,19 @@ function marked(text: string, word: string): ReactNode {
     .split(new RegExp(`(${escaped})`, 'iu'))
     .map((part, i) => (i % 2 ? <mark key={`${i}${part}`}>{part}</mark> : part));
 }
-type Line = (text: string) => ReactNode;
+export type Line = (text: string) => ReactNode;
+/** Plain text, with a word highlighted where the sender looks for it. */
+export const lineWith =
+  (word: string): Line =>
+  (text) =>
+    marked(text, word);
 
-/** Every step and task of one test or routine. */
-function Goal({ goal, open, line }: { goal: PackGoal; open: boolean; line: Line }) {
+/** Every step and task of one test or routine, below its title. */
+export function GoalDetails({ goal, line }: { goal: PackGoal; line: Line }) {
   const { typeLabel, repeat = 'once', week, perWeek } = goal;
   const often = perWeek ? t.packView.perWeek(perWeek) : repeat !== 'once' && t.repeat[repeat];
   return (
-    <details open={open}>
-      <summary className={s.summary}>
-        <b>{line(goal.title)}</b>
-      </summary>
+    <>
       <p className={shared.help}>
         {line(typeLabel || t.goalType[goal.type])}
         {often && `, ${often}`}
@@ -60,57 +62,76 @@ function Goal({ goal, open, line }: { goal: PackGoal; open: boolean; line: Line 
           </ol>
         </section>
       ))}
-    </details>
+    </>
   );
 }
 
-/** Such as "2 Tests, 1 Routine". */
-export function contents({
-  goals,
-  topics,
-}: {
-  goals: PackGoal[];
-  topics?: { books: { topics: string[] }[] } | undefined;
-}): string {
+/** Such as ["2 Tests", "1 Routine"]. */
+export function counted(goals: readonly PackGoal[], titles = 0): string[] {
   const of = (type: PackGoal['type']) => goals.filter((g) => g.type === type).length;
   const projects = of('project'),
     routines = of('routine');
-  const titles = topics?.books.reduce((sum, b) => sum + b.topics.length, 0) ?? 0;
   const parts = [
     [goals.length - projects - routines, t.packView.tests],
     [projects, t.packView.projects],
     [routines, t.packView.routines],
     [titles, t.packView.topics],
   ] as const;
-  return parts.flatMap(([n, say]) => (n ? [say(n)] : [])).join(', ');
+  return parts.flatMap(([n, say]) => (n ? [say(n)] : []));
+}
+
+/** The name of a subject and what it holds. One with only books holds nothing to count. */
+export function SubjectTitle({ subject, line }: { subject: PackSubject; line: Line }) {
+  const { name, topics, goals } = subject;
+  const titles = topics?.books.reduce((sum, b) => sum + b.topics.length, 0);
+  const holds = counted(goals, titles).join(', ');
+  return (
+    <>
+      <b>{name ? line(name) : t.packView.noSubject}</b>
+      {holds && `: ${holds}`}
+    </>
+  );
+}
+
+export function Books({ subject: { books = [] }, line }: { subject: PackSubject; line: Line }) {
+  if (!books.length) return null;
+  return (
+    <p className={shared.help}>
+      {t.packView.books}: {line(books.map((b) => b.title).join(', '))}
+    </p>
+  );
+}
+
+export function Topics({ subject: { topics }, line }: { subject: PackSubject; line: Line }) {
+  return topics?.books.map((book, i) => (
+    <section key={i}>
+      {book.textbook && <h3>{line(book.textbook)}</h3>}
+      <ul className={s.tasks}>
+        {book.topics.map((topic, j) => (
+          <li key={j}>{line(topic)}</li>
+        ))}
+      </ul>
+    </section>
+  ));
 }
 
 function Subject({ subject, open, line }: { subject: PackSubject; open: boolean; line: Line }) {
-  const { name, books = [], topics, goals } = subject;
   return (
     <details open={open}>
       <summary className={s.summary}>
-        <b>{name ? line(name) : t.packView.noSubject}</b>: {contents(subject)}
+        <SubjectTitle subject={subject} line={line} />
       </summary>
       <div className={`${shared.stack} ${s.inside}`}>
-        {books.length > 0 && (
-          <p className={shared.help}>
-            {t.packView.books}: {line(books.map((b) => b.title).join(', '))}
-          </p>
-        )}
-        {goals.map((goal, i) => (
-          <Goal key={i} goal={goal} open={open} line={line} />
+        <Books subject={subject} line={line} />
+        {subject.goals.map((goal, i) => (
+          <details key={i} open={open}>
+            <summary className={s.summary}>
+              <b>{line(goal.title)}</b>
+            </summary>
+            <GoalDetails goal={goal} line={line} />
+          </details>
         ))}
-        {topics?.books.map((book, i) => (
-          <section key={i}>
-            {book.textbook && <h3>{line(book.textbook)}</h3>}
-            <ul className={s.tasks}>
-              {book.topics.map((topic, j) => (
-                <li key={j}>{line(topic)}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <Topics subject={subject} line={line} />
       </div>
     </details>
   );
@@ -119,7 +140,7 @@ function Subject({ subject, open, line }: { subject: PackSubject; open: boolean;
 /** Every line of a pack, as plain text. The sender and the receiver see the same. */
 export function PackPreview({ pack, word = '' }: { pack: Pack; word?: string }) {
   const { grade: forGrade, title, subjects } = pack;
-  const line: Line = (text) => marked(text, word);
+  const line = lineWith(word);
   const single = subjects.reduce((sum, x) => sum + x.goals.length, 0) === 1;
   return (
     <div className={`${shared.panel} ${shared.stack} ${s.preview}`}>

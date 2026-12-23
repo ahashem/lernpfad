@@ -73,12 +73,17 @@ export const matchSubject = (subjects: Subject[], p: PathGoal): ID =>
   '';
 
 /** Always a new goal with new IDs; nothing that exists is overwritten. */
-export function goalFromPath(p: PathGoal, profileId: ID, subjectId: ID, date: Day | null): Goal {
+export function goalFromPath(
+  p: Omit<PathGoal, 'subjectKey' | 'subjectName' | 'grade'>,
+  profileId: ID,
+  subjectId: ID | undefined,
+  date: Day | null,
+): Goal {
   const now = Date.now();
   return {
     id: newId(),
     profileId,
-    subjectId,
+    ...(subjectId ? { subjectId } : {}),
     type: p.type,
     ...(p.typeLabel ? { typeLabel: p.typeLabel } : {}),
     title: p.title,

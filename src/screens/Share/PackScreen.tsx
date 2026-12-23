@@ -29,12 +29,43 @@ async function open(path: string): Promise<Read> {
   );
 }
 
-/** The page a shared link opens: what it holds, and below it what can be done with that. */
-export function PackScreen({
+function Held({
   path,
+  pack,
+  unsaved,
+  replaces,
   children,
 }: {
   path: string;
+  pack: Pack;
+  unsaved: boolean | undefined;
+  replaces: ((pack: Pack) => boolean) | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <p>{t.pack.from}</p>
+      <HomeScreenHint path={path} />
+      {unsaved && (
+        <p className={shared.error} role="alert">
+          {t.shelf.unsaved}
+        </p>
+      )}
+      {!replaces?.(pack) && <PackPreview pack={pack} />}
+      {children}
+    </>
+  );
+}
+
+/** The page a shared link opens: what it holds, and below it what can be done with that. */
+export function PackScreen({
+  path,
+  replaces,
+  children,
+}: {
+  path: string;
+  /** True if what stands below the pack shows its content itself. */
+  replaces?: (pack: Pack) => boolean;
   children: (pack: Pack) => ReactNode;
 }) {
   const [read, setRead] = useState<(Read & { path: string }) | null>(null);
@@ -65,17 +96,9 @@ export function PackScreen({
         </p>
       )}
       {current?.pack && (
-        <>
-          <p>{t.pack.from}</p>
-          <HomeScreenHint path={path} />
-          {current.unsaved && (
-            <p className={shared.error} role="alert">
-              {t.shelf.unsaved}
-            </p>
-          )}
-          <PackPreview pack={current.pack} />
+        <Held path={path} pack={current.pack} unsaved={current.unsaved} replaces={replaces}>
           {children(current.pack)}
-        </>
+        </Held>
       )}
       <a className={shared.btn} href={kept ? `#${SHELF_PATH}` : '#/'}>
         {kept ? t.shelf.back : several ? t.packView.back : t.pack.back}

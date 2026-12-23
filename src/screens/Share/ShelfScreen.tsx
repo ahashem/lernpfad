@@ -4,17 +4,20 @@ import type { Pack } from '../../db/packSchema.ts';
 import { removePack, useKeptPacks, type Kept } from '../../db/shelf.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
-import { contents } from '../../ui/Share/PackPreview.tsx';
+import { counted } from '../../ui/Share/PackPreview.tsx';
 import s from './PackScreen.module.css';
 import { OpenPack } from './OpenPack.tsx';
 
 /** Such as "Klasse 5. 6 Fächer, 27 Tests, 5 Routinen". */
 function summary({ grade, subjects }: Pack): string {
   const names = subjects.flatMap((x) => x.name ?? []);
-  const all = contents({
-    goals: subjects.flatMap((x) => x.goals),
-    topics: { books: subjects.flatMap((x) => x.topics?.books ?? []) },
-  });
+  const titles = subjects
+    .flatMap((x) => x.topics?.books ?? [])
+    .reduce((sum, b) => sum + b.topics.length, 0);
+  const all = counted(
+    subjects.flatMap((x) => x.goals),
+    titles,
+  ).join(', ');
   const which = names.length > 1 ? t.shelf.subjects(names.length) : names[0];
   const rest = [which, all].filter(Boolean).join(', ');
   return grade ? `${t.shelf.klasse(grade)}. ${rest}` : rest;
