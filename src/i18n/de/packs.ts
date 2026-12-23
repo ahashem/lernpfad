@@ -81,16 +81,6 @@ export const PACKS: ReadonlyMap<string, Suggestions> = new Map([
         ],
       ],
       [
-        'Green Line 1 (Klett, Ausgabe um 2019)',
-        [
-          'Sich vorstellen; Zuhause und Familie',
-          'Hobbys, „can“; Schule und Sachen im Klassenraum, „have got“',
-          'Tagesablauf und Uhrzeit; simple present',
-          'Freizeit und den Weg in der Stadt finden; Fragen und Verneinung',
-          'Einkaufen und Essen; present progressive',
-        ],
-      ],
-      [
         'Camden Town 5 (Westermann, Ausgabe 2020)',
         [
           'Ankommen und Leute kennenlernen; „to be“',
