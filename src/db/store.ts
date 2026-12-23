@@ -129,6 +129,8 @@ export class LernpfadDb extends Dexie {
     this.version(6)
       .stores({ shelf: 'id' })
       .upgrade(() => {});
+    // Adds Goal.expectedWeek, which is optional.
+    this.version(7).upgrade(() => {});
   }
 }
 

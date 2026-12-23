@@ -82,12 +82,13 @@ it('a goal for the new year stays when it was entered before the start', async (
     added = [
       goal('september', steps, { ...later, subjectId: undefined }),
       goal('dropped', steps, { ...later, subjectId: 'sub2' }),
+      goal('expected', steps, { expectedWeek: '2027-09-06', subjectId: undefined }),
     ];
   await write((tx) => tx.add('goals', added));
   await startYear('p', next);
   const { goals } = await load();
   const current = goals.filter((g) => !g.shelvedIn).map((g) => g.id);
-  expect(current.sort()).toEqual(['september', 'week']);
+  expect(current.sort()).toEqual(['expected', 'september', 'week']);
   await undoYear('p');
   expect(shelved(await load())).toEqual([]);
 });

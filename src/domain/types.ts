@@ -141,6 +141,8 @@ export interface Goal {
   target: string;
   date: Day | null;
   windowText?: string;
+  /** Monday of the week the test is expected in. Counts only while there is no date. */
+  expectedWeek?: Day;
   locked: boolean;
   provisional: boolean;
   placeholder: boolean;

@@ -1,4 +1,4 @@
-import { mondayOf } from './dates.ts';
+import { addDays, mondayOf } from './dates.ts';
 import type {
   Day,
   Goal,
@@ -124,11 +124,20 @@ export function safeSteps(p: Progress, g: Goal): Count {
 export const isTest = (g: Goal): boolean =>
   g.type === 'exam' || g.type === 'vocab' || g.type === 'test';
 
+/** The day of a test, or the last day of the week it is expected in. */
+export const dueDay = (g: Goal): Day | null =>
+  g.date ?? (g.expectedWeek === undefined ? null : addDays(g.expectedWeek, 6));
+
+/** Holidays and teachers move tests. One without a date stays in view this long after its week. */
+const MOVED_DAYS = 14;
+const lastDay = (g: Goal): Day | null =>
+  g.date ?? (g.expectedWeek === undefined ? null : addDays(g.expectedWeek, 6 + MOVED_DAYS));
+
 /** A goal is over when it was put away with its school year or closed, or when the day of its test has passed. Homework and projects stay open until they are done. */
 export const isOver = (g: Goal, today: Day): boolean =>
   g.shelvedIn !== undefined ||
   g.doneAt !== undefined ||
-  (isTest(g) && g.date !== null && g.date < today);
+  (isTest(g) && (lastDay(g) ?? today) < today);
 
 /** Homework is ticked in the list of today. Everything else is a way with steps. */
 export const hasPath = (g: Goal): boolean => g.type !== 'homework';
@@ -137,7 +146,8 @@ export const hasPath = (g: Goal): boolean => g.type !== 'homework';
 function pathRank(g: Goal, today: Day): [number, string] {
   if (isOver(g, today)) return [3, ''];
   if (!isTest(g) && g.type !== 'project') return [2, ''];
-  return g.date !== null && g.date >= today ? [0, g.date] : [1, ''];
+  const due = dueDay(g);
+  return due !== null && due >= today ? [0, due] : [1, ''];
 }
 
 /** The path shown when the child has not picked one. */
