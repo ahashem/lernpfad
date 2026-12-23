@@ -56,6 +56,10 @@ export const parent = {
       'Für Klasse 5 Gymnasium in Berlin und Brandenburg. Hakt nur an, was für diese Klassenarbeit angekündigt ist.',
     suggestOrder: 'In der Reihenfolge, die viele Schulen nutzen',
     suggestSection: 'Aus den Vorschlägen',
+    bookAsk: (subject: string) => `Welches ${subject}buch habt ihr?`,
+    bookKept: 'Das Buch merkt sich Lernpfad beim Fach, unter Einstellungen bei den Büchern.',
+    bookChange: 'Buch wechseln',
+    bookOther: 'Anderes Buch? Selbst eintragen',
     merge: (k: number, m: number, r: number) =>
       `${count(k, 'Schritt behält', 'Schritte behalten')} ${k === 1 ? 'seinen' : 'ihren'} Fortschritt, ${m} neu, ${r} entfallen`,
     delete: 'Ziel löschen',
