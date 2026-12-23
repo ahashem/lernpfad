@@ -36,7 +36,7 @@ const privacy = (who: Owner): LegalSection[] => [
         'In einer Sicherung steht alles, was du eingetragen hast. Gib die Datei nur Menschen, denen du vertraust.',
         ...(shareOn()
           ? [
-              'Teilst du ein Ziel als Link, steht alles aus dem Ziel im Link. Schick ihn nur Menschen, denen du vertraust.',
+              'Wird ein Ziel oder ein Paket geteilt, gehen die Texte daraus mit. Link und Datei nur an Menschen schicken, denen ihr vertraut.',
             ]
           : []),
         'Du hast eine Frage? Frag deine Eltern.',
@@ -73,12 +73,9 @@ const privacy = (who: Owner): LegalSection[] => [
     title: 'Sicherungen und andere Dateien',
     blocks: [
       'Ihr könnt eine Sicherung als Datei speichern. Sie enthält alle Angaben der ausgewählten Profile und ist nicht verschlüsselt. Bei der Sicherung eines einzelnen Profils steht der Spitzname auch im Dateinamen.',
-      'Ein einzelnes Ziel könnt ihr als Pfad-Datei teilen. Darin stehen Fach, Klassenstufe, Titel, Quelle und die Schritte mit ihren Aufgaben, aber kein Spitzname, kein Termin und kein Fortschritt.',
-      ...(shareOn()
-        ? [
-            'Ein Ziel könnt ihr auch als Link teilen. Sein Inhalt steckt dann im Link selbst: Fach, Klassenstufe, Art, Titel, Quelle und die Schritte mit Aufgaben, Beispielen und Tipps, aber kein Spitzname, kein Termin und kein Fortschritt. Was ihr selbst in diese Texte geschrieben habt, geht mit. Der Teil der Adresse nach dem Zeichen # wird beim Öffnen nicht an den Webhoster übertragen. Wer den Link hat, kann den Inhalt lesen, und je nach App auch der Dienst, über den ihr ihn schickt. Dort gelten dessen Datenschutzregeln. Ein verschickter Link lässt sich nicht zurückholen.',
-          ]
-        : []),
+      shareOn()
+        ? 'Ein Ziel oder ein ganzes Paket könnt ihr als Link oder Datei teilen. Darin stehen Klassenstufe, Fächer mit ihren Büchern, Art, Titel, Quelle und die Schritte mit Aufgaben, Beispielen und Tipps, bei einem Paket auch ungefähre Wochen und die Zahl der Tage in der Woche. Nicht darin stehen Spitzname, genaue Termine, Wochentage und Fortschritt. Was ihr selbst in diese Texte geschrieben habt, geht mit. Der Teil der Adresse nach dem Zeichen # wird beim Öffnen nicht an den Webhoster übertragen. Wer den Link oder die Datei hat, kann den Inhalt lesen, und je nach App auch der Dienst, über den ihr sie schickt. Dort gelten dessen Datenschutzregeln. Was verschickt ist, lässt sich nicht zurückholen.'
+        : 'Ein einzelnes Ziel könnt ihr als Pfad-Datei teilen. Darin stehen Fach, Klassenstufe, Titel, Quelle und die Schritte mit ihren Aufgaben, aber kein Spitzname, kein Termin und kein Fortschritt.',
       'Ihr entscheidet, wo eine Datei liegt und wer sie bekommt. Auf Handys und Tablets öffnet sich dafür das Teilen-Menü des Geräts. Schickt ihr die Datei dort an eine andere App, gelten deren Datenschutzregeln. Dateien, die ihr in die App ladet, werden nur auf eurem Gerät gelesen.',
     ],
   },

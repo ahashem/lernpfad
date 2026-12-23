@@ -6,6 +6,12 @@ import { createProfile } from '../../src/db/profiles.ts';
 import { goalIssue } from '../../src/db/schema.ts';
 import { finishDraft } from '../../src/domain/goalDraft.ts';
 import { isOver } from '../../src/domain/progress.ts';
+import { adoptPack } from '../../src/db/adopt.ts';
+import { makePack } from '../../src/db/makePack.ts';
+import { checkPack } from '../../src/db/pack.ts';
+import type { Pack } from '../../src/db/packSchema.ts';
+import { addDays } from '../../src/domain/dates.ts';
+import { halfYear } from './halfYear.ts';
 import { data, goal, section, step, tick } from './fixtures.ts';
 
 // Without a browser the app runs on its memory store.
@@ -64,4 +70,38 @@ it('saves a week as its Monday and keeps it in a backup', async () => {
   const rest = { title: 'x', template: () => [], touched: true, newId: () => 'n' };
   await restoreBackup([data({ goals: [finishDraft(draft, rest)] })], () => 'replace');
   expect(await restored()).toMatchObject([{ expectedWeek: '2026-09-28' }]);
+});
+
+const sorted = ({ subjects }: Pack) =>
+  subjects.map((s) =>
+    s.goals
+      .map((g) => JSON.stringify(g))
+      .sort()
+      .concat(s.name ?? ''),
+  );
+
+it('gives the same pack after it was taken over, half dated and shared again', async () => {
+  const pack = checkPack(halfYear);
+  const child = data({ subjects: [] });
+  child.profile.grade = 5;
+  await restoreBackup([child], () => 'replace');
+  const parts = pack.subjects.map((entry) => ({
+    entry,
+    subjectId: null,
+    goals: entry.goals.map((goal) => ({ goal })),
+  }));
+  await adoptPack('p', pack, parts, '2026-08-24');
+  // The family picks the days and enters half of the dates.
+  const before = (await exportBackup(['p'])).profiles[0]!;
+  for (const [i, g] of before.goals.entries()) {
+    const name = before.subjects.find((x) => x.id === g.subjectId)?.name;
+    const entry = pack.subjects.find((x) => x.name === name)!;
+    const { perWeek } = entry.goals.find((x) => x.title === g.title)!;
+    if (perWeek) await saveGoal({ ...g, weekdays: [0, 1, 2, 3, 4, 5].slice(0, perWeek) });
+    else if (g.type !== 'routine' && i % 2)
+      await saveGoal({ ...g, date: addDays(g.expectedWeek!, i % 5), resultNote: 'secret' });
+  }
+  const now = (await exportBackup(['p'])).profiles[0]!;
+  const again = checkPack(makePack(now, now.goals, { title: pack.title, start: '2026-08-24' }));
+  expect(sorted(again)).toEqual(sorted(pack));
 });

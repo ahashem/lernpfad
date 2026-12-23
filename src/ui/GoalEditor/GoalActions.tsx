@@ -30,7 +30,7 @@ export function GoalActions({
   const [asking, setAsking] = useState(false),
     [linking, setLinking] = useState(false);
   const closed = goal.doneAt !== undefined || goal.shelvedIn !== undefined;
-  const share = () =>
+  const exportFile = () =>
     void attempt(
       saveFile(
         `${fileSafe(goal.title)}.${APP_NAME.toLowerCase()}.json`,
@@ -43,19 +43,18 @@ export function GoalActions({
         <p className={shared.help}>{neutral ? t.editor.exportNoteNeutral : t.editor.exportNote}</p>
         {changed && <p className={shared.help}>{t.editor.saveFirst}</p>}
         <div className={shared.row}>
-          {shareOn() && goal.type !== 'homework' && (
+          {/* Homework is not part of a pack, so it cannot be shared once packs are on. */}
+          {!(shareOn() && goal.type === 'homework') && (
             <button
               type="button"
               className={shared.btn}
               disabled={changed}
-              onClick={() => setLinking(true)}
+              // With packs on, a file leaves the device only after the same preview as a link.
+              onClick={shareOn() ? () => setLinking(true) : exportFile}
             >
-              {t.share.button}
+              {shareOn() ? t.share.button : t.editor.export}
             </button>
           )}
-          <button type="button" className={shared.btn} disabled={changed} onClick={share}>
-            {t.editor.export}
-          </button>
           <button
             type="button"
             className={shared.btn}
@@ -72,7 +71,7 @@ export function GoalActions({
           </button>
         </div>
       </section>
-      {linking && <ShareDialog goal={goal} subject={subject} onClose={() => setLinking(false)} />}
+      {linking && <ShareDialog goal={goal} onClose={() => setLinking(false)} />}
       {asking && (
         <Dialog title={t.editor.delete} centered onClose={() => setAsking(false)}>
           <p>{t.editor.deleteAsk}</p>

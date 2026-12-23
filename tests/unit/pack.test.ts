@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { expect, it } from 'vitest';
+import { makePack } from '../../src/db/makePack.ts';
 import {
   checkPack,
   linkCode,
-  makePack,
   mentions,
   packLink,
   readPack,
@@ -24,7 +24,7 @@ const mine = goal('secret-id', [section('A', [step('a1'), step('a2', 1, { archiv
   date: '2027-01-20',
   resultNote: 'secret-note',
 });
-const pack = makePack(mine, subjects[0]!, profile);
+const pack = makePack({ profile, subjects }, [mine]);
 const code = (value: unknown) => `1.${deflateSync(JSON.stringify(value)).toString('base64url')}`;
 
 const link = `1.${deflateSync(JSON.stringify(halfYear)).toString('base64url')}`;
@@ -90,7 +90,7 @@ it.each([
 it('does not send what would make too long a link', async () => {
   const hint = () => randomBytes(300).toString('base64');
   const steps = Array.from({ length: 30 }, (_, i) => step(`s${i}`, 1, { hint: hint() }));
-  const long = makePack(goal('g', [section('A', steps)]), subjects[0]!, profile);
+  const long = makePack({ profile, subjects }, [goal('g', [section('A', steps)])]);
   await expect(packLink(long, '')).rejects.toThrow('size');
 });
 it('finds the code of a link inside a pasted message', () => {
@@ -99,5 +99,6 @@ it('finds the code of a link inside a pasted message', () => {
 });
 it('opens an old path file as a pack with its one test', async () => {
   const old = JSON.stringify(exportPath(mine, subjects[0]!, profile));
-  expect(await readPackFile(new Blob([old]))).toEqual(pack);
+  const read = await readPackFile(new Blob([old]));
+  expect(singleGoal(read)).toEqual(singleGoal(pack));
 });

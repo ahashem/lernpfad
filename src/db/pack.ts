@@ -1,33 +1,13 @@
 import { templateSections } from '../config/templates.ts';
-import type { Goal, Profile, Subject } from '../domain/types.ts';
 import { newId } from './newId.ts';
 import { PACK_FORMAT, PACK_VERSION, packSchema, type Pack, type PackGoal } from './packSchema.ts';
-import { exportPath, PATH_FORMAT, PATH_VERSION } from './pathfile.ts';
+import { PATH_FORMAT, PATH_VERSION } from './pathfile.ts';
 import { envelope, FileError, parse, pathGoalSchema, readJson, type PathGoal } from './schema.ts';
 
 /** How a pack is written into a link: zlib, then base64url. */
 const LINK_VERSION = 1;
 /** Messengers may cut long links, so less is sent than is opened. */
 const LIMITS = { sendChars: 8000, codeChars: 32_000, bytes: 200_000 } as const;
-
-/** One goal in one subject. */
-export function makePack(goal: Goal, subject: Subject, profile: Pick<Profile, 'grade'>): Pack {
-  const { subjectKey, subjectName, grade, ...shared } = exportPath(goal, subject, profile).goal;
-  return {
-    format: PACK_FORMAT,
-    version: PACK_VERSION,
-    title: shared.title,
-    grade,
-    subjects: [
-      {
-        ...(subjectKey === 'x' ? {} : { key: subjectKey }),
-        name: subjectName,
-        // Homework is not part of a pack. The check before sending refuses it.
-        goals: [shared as PackGoal],
-      },
-    ],
-  };
-}
 
 /** A Pfad-Datei of earlier versions, as a pack with one goal. */
 function fromPath(raw: unknown): unknown {
@@ -132,6 +112,13 @@ export async function readPack(code: string): Promise<Pack> {
   if (!data) throw new FileError('broken');
   if (Number(version) > LINK_VERSION) throw new FileError('newer');
   return checkPack(await unpack(data));
+}
+
+/** Throws for a pack that could not be opened again as a file. */
+export function checkFile(pack: Pack): void {
+  // Indented as it is saved.
+  if (new Blob([JSON.stringify(pack, null, 1)]).size > LIMITS.bytes) throw new FileError('size');
+  checkPack(pack);
 }
 
 /** Read back before it is handed out, so nothing is sent that cannot be opened. */

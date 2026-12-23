@@ -15,14 +15,39 @@ import type { z } from 'zod';
 export const PATH_FORMAT = 'lernpfad-path';
 export const PATH_VERSION = 1;
 
+const opt = <K extends string, V>(key: K, value: V | undefined | '') =>
+  value ? ({ [key]: value } as Record<K, V>) : {};
+
+/** The checklist that is shared: field by field, and nothing that was archived. */
+export const sharedSections = (goal: Goal): PathGoal['sections'] =>
+  goal.sections
+    .map((s) => ({
+      title: s.title,
+      steps: s.steps
+        .filter((x) => !x.archived)
+        .map((x) => ({
+          title: x.title,
+          kind: x.kind,
+          ...opt('example', x.example),
+          ...opt('hint', x.hint),
+          ...opt('hidden', x.hidden),
+          tasks: x.tasks
+            .filter((k) => !k.archived)
+            .map((k) => ({
+              text: k.text,
+              ...opt('book', k.book),
+              ...opt('minutes', k.minutes),
+            })),
+        })),
+    }))
+    .filter((s) => s.steps.length > 0);
+
 /** Built field by field, so nothing about the child can slip in: no IDs, dates, target, progress or profile. */
 export function exportPath(
   goal: Goal,
   subject: Subject,
   { grade }: Pick<Profile, 'grade'>,
 ): { format: string; version: number; goal: PathGoal } {
-  const opt = <K extends string, V>(key: K, value: V | undefined | '') =>
-    value ? ({ [key]: value } as Record<K, V>) : {};
   return {
     format: PATH_FORMAT,
     version: PATH_VERSION,
@@ -35,27 +60,7 @@ export function exportPath(
       title: goal.title,
       grade,
       source: goal.source,
-      sections: goal.sections
-        .map((s) => ({
-          title: s.title,
-          steps: s.steps
-            .filter((x) => !x.archived)
-            .map((x) => ({
-              title: x.title,
-              kind: x.kind,
-              ...opt('example', x.example),
-              ...opt('hint', x.hint),
-              ...opt('hidden', x.hidden),
-              tasks: x.tasks
-                .filter((k) => !k.archived)
-                .map((k) => ({
-                  text: k.text,
-                  ...opt('book', k.book),
-                  ...opt('minutes', k.minutes),
-                })),
-            })),
-        }))
-        .filter((s) => s.steps.length > 0),
+      sections: sharedSections(goal),
     },
   };
 }
