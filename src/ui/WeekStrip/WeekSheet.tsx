@@ -4,6 +4,7 @@ import { fromDay } from '../../domain/dates.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import { typeName } from '../Goals/GoalBanner.tsx';
+import { PlanButtonLabel } from '../Plan/PlanButtonLabel.tsx';
 import shared from '../shared.module.css';
 import { DayEntries } from './DayEntries.tsx';
 import { useWeek } from './useWeek.ts';
@@ -46,7 +47,7 @@ export function WeekSheet({
       </ol>
       <button type="button" className={shared.primary} onClick={onPlan}>
         <IconPlus size={20} aria-hidden />
-        {t.plan.add}
+        <PlanButtonLabel />
       </button>
     </Dialog>
   );

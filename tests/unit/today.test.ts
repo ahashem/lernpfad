@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { makeGoal, makePlanEntry } from '../../src/db/goals.ts';
 import { buildProgress } from '../../src/domain/progress.ts';
 import {
   buildPlan,
   candidates,
   loadOf,
+  isOwnEntry,
   planDays,
   resolvePlan,
   routinesOn,
@@ -181,4 +183,11 @@ it('closes a weekday for planning once it is full, or has no tasks at all', () =
   d.profile.tasksByWeekday = [2, 2, 2, 2, 2, 2, 0];
   expect(planDays(d, T, 1)).toEqual([null, 'full', null, null, null, null, 'free']);
   expect(planDays(d, T, 2)[1]).toBeNull();
+});
+
+it('lets only entries of the week plan be taken out, not a routine from the goal editor', () => {
+  const entry = makePlanEntry('p', { title: 'Lesen', subjectId: undefined, weekdays: [1] });
+  const core = { profileId: 'p', type: 'routine', title: 'Lesen', date: null } as const;
+  expect(isOwnEntry(entry)).toBe(true);
+  expect(isOwnEntry({ ...makeGoal(core), weekdays: [1] })).toBe(false);
 });
