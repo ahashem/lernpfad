@@ -112,6 +112,8 @@ export class LernpfadDb extends Dexie {
     this.version(3).upgrade(() => {});
     // Goal.subjectId became optional.
     this.version(4).upgrade(() => {});
+    // Adds Goal.offerDismissed, which is optional.
+    this.version(5).upgrade(() => {});
   }
 }
 

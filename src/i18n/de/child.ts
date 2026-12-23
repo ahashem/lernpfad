@@ -300,6 +300,12 @@ export const child = {
     taken: 'Dieser Tag ist inzwischen voll.',
     save: 'In meine Woche',
     fromPlan: 'Aus deinem Wochenplan',
+    written: 'Die Arbeit ist geschrieben.',
+    keep: 'Was möchtest du jede Woche weitermachen?',
+    pick: 'Such dir eine Sache aus.',
+    other: 'Etwas anderes',
+    next: 'Weiter: Tage wählen',
+    notNow: 'Jetzt nicht',
   },
   firstDay: {
     title: 'Was steht als Nächstes an?',

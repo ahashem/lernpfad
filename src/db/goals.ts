@@ -116,6 +116,12 @@ export const setGoalDone = (id: ID, done: boolean): Promise<void> =>
     });
   });
 
+export const dismissOffer = (id: ID): Promise<void> =>
+  write(async (tx) => {
+    const g = await tx.get('goals', id);
+    if (g) await tx.put('goals', { ...g, offerDismissed: true, updatedAt: Date.now() });
+  });
+
 export const deleteGoal = (id: ID): Promise<void> =>
   write(async (tx) => {
     const g = await tx.get('goals', id);

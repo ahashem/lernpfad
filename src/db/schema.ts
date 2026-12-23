@@ -159,6 +159,7 @@ export const goalSchema = z
     shelvedIn: schoolYear.optional(),
     resultNote: text.optional(),
     doneAt: time.optional(),
+    offerDismissed: z.boolean().optional(),
     createdAt: time,
     updatedAt: time,
   })

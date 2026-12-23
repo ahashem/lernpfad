@@ -1,0 +1,7 @@
+.offer {
+  composes: stack from '../shared.module.css';
+  margin: var(--sp-2);
+  padding: var(--sp-4);
+  border: 3px solid var(--c-primary);
+  border-radius: var(--r-panel);
+}

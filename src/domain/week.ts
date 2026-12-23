@@ -1,7 +1,7 @@
 import { addDays, mondayOf } from './dates.ts';
 import { activeGoals, activeTasks, flatSteps, isOver, isTest, taskKey } from './progress.ts';
 import type { Progress } from './progress.ts';
-import { routinesOn } from './today.ts';
+import { isPlanEntry, routinesOn } from './today.ts';
 import type { Day, DayRange, Goal, LearnDay, ProfileData } from './types.ts';
 
 /** Without a test or project that is still open, the week takes the place of the path. */
@@ -24,6 +24,15 @@ export function weekOf(goals: readonly Goal[], learnDays: readonly LearnDay[], t
   });
   const next = ahead.find((g) => isTest(g) && g.date! > addDays(monday, 6)) ?? null;
   return { days, next };
+}
+
+/** The test that was written last, while nothing is planned and its offer was not turned down. */
+export function offerAfter(goals: readonly Goal[], today: Day): Goal | null {
+  if (goals.some((g) => isPlanEntry(g) && !isOver(g, today))) return null;
+  const [last] = goals
+    .filter((g) => isTest(g) && !g.shelvedIn && g.date !== null && g.date < today)
+    .sort((a, b) => b.date!.localeCompare(a.date!));
+  return last && !last.offerDismissed ? last : null;
 }
 
 /** One small thing of the week's plan: a task of a daily routine. */

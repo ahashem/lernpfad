@@ -13,6 +13,10 @@ const KINDS: Partial<Record<string, StepKind>> = {
   'project/2/0': 'review',
 };
 
+/** The routine step that keeps a subject going after a test. */
+export const reviseText = (routine: 'habit' | 'routine'): string =>
+  t.template[routine][0]!.steps[routine === 'habit' ? 0 : 2]!;
+
 export function templateSections(
   type: GoalType,
   newId: () => ID,

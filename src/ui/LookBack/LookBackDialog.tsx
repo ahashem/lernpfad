@@ -7,6 +7,7 @@ import type { Goal, Level, Outcome } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import { Face } from '../Face/Face.tsx';
+import { PlanOffer } from '../PlanOffer/PlanOffer.tsx';
 import shared from '../shared.module.css';
 import s from './LookBackDialog.module.css';
 
@@ -75,6 +76,7 @@ export function LookBackDialog({ goal, onClose }: { goal: Goal; onClose: () => v
       ) : (
         goal.resultNote && <p>{goal.resultNote}</p>
       )}
+      <PlanOffer goalId={goal.id} />
     </Dialog>
   );
 }

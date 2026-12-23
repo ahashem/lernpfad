@@ -4,6 +4,7 @@ import { fromDay } from '../../domain/dates.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import { typeName } from '../Goals/GoalBanner.tsx';
+import { PlanOffer } from '../PlanOffer/PlanOffer.tsx';
 import shared from '../shared.module.css';
 import { DayEntries } from './DayEntries.tsx';
 import { useWeek } from './useWeek.ts';
@@ -29,6 +30,7 @@ export function WeekSheet({
           {t.week.goalButton}
         </button>
       </div>
+      <PlanOffer />
       <ol className={s.days}>
         {days.map((d) => (
           <li key={d.day} aria-current={d.day === ctx.today ? 'date' : undefined}>

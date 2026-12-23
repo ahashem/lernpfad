@@ -9,11 +9,17 @@ import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
 import s from './PlanDialog.module.css';
 
+/** What the form already holds when it opens. */
+export interface PlanStart {
+  title: string;
+  subjectId?: ID;
+}
+
 /** One small thing for every week: what, for which subject, and on which days. */
-export function PlanDialog({ onClose }: { onClose: () => void }) {
+export function PlanDialog({ start, onClose }: { start?: PlanStart; onClose: () => void }) {
   const { data, ctx, stage } = useApp();
-  const [title, setTitle] = useState(''),
-    [subjectId, setSubject] = useState<ID>(),
+  const [title, setTitle] = useState(start?.title ?? ''),
+    [subjectId, setSubject] = useState<ID | undefined>(start?.subjectId),
     [picked, setPicked] = useState<number[]>([]),
     [error, setError] = useState(false),
     [saving, startSaving] = useTransition();
