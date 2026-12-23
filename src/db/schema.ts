@@ -149,6 +149,7 @@ export const goalSchema = z
     // Older versions saved a mistyped year. Such a goal comes back without a date, so the rest of the backup is not lost.
     date: day.nullable().catch(null),
     windowText: text.optional(),
+    expectedWeek: day.optional(),
     locked: z.boolean(),
     provisional: z.boolean(),
     placeholder: z.boolean(),
@@ -178,7 +179,7 @@ export class GoalError extends Error {
 }
 /** What would keep a backup with this goal from being restored. */
 export function goalIssue(g: Goal): GoalIssue | null {
-  const days = [g.date, g.startsOn, ...g.sections.map((s) => s.day)];
+  const days = [g.date, g.expectedWeek, g.startsOn, ...g.sections.map((s) => s.day)];
   if (!days.every((d) => !d || isTypedDay(d))) return 'date';
   return goalSchema.safeParse(g).success ? null : 'size';
 }

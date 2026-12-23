@@ -1,4 +1,5 @@
 import { addDays, firstDayOf, schoolYearOf, toDay } from './dates.ts';
+import { dueDay } from './progress.ts';
 import type { Day, Goal, ID, Profile, ProfileData } from './types.ts';
 
 /** Without a started year, a child is in the school year in which the profile was made. */
@@ -24,6 +25,6 @@ export function goalsToShelve(
     first = firstDayOf(schoolYear);
   const stays = (g: Goal) =>
     (g.subjectId === undefined || goesOn.has(g.subjectId)) &&
-    (g.type === 'routine' ? g.doneAt === undefined : g.date !== null && g.date >= first);
+    (g.type === 'routine' ? g.doneAt === undefined : (dueDay(g) ?? '') >= first);
   return d.goals.filter((g) => !g.shelvedIn && !stays(g));
 }

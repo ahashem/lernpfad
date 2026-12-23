@@ -4,6 +4,7 @@ import { exportBackup, readBackup, restoreBackup } from '../../src/db/backup.ts'
 import { makeHomework, saveGoal, setGoalDone } from '../../src/db/goals.ts';
 import { createProfile } from '../../src/db/profiles.ts';
 import { goalIssue } from '../../src/db/schema.ts';
+import { finishDraft } from '../../src/domain/goalDraft.ts';
 import { isOver } from '../../src/domain/progress.ts';
 import { data, goal, section, step, tick } from './fixtures.ts';
 
@@ -57,4 +58,10 @@ it('opens a single goal again that was put away with its school year', async () 
   await setGoalDone('g', false);
   const [backup] = (await exportBackup(['p'])).profiles;
   expect(isOver(backup!.goals[0]!, '2026-12-22')).toBe(false);
+});
+it('saves a week as its Monday and keeps it in a backup', async () => {
+  const draft = goal('g', [], { expectedWeek: '2026-10-01' });
+  const rest = { title: 'x', template: () => [], touched: true, newId: () => 'n' };
+  await restoreBackup([data({ goals: [finishDraft(draft, rest)] })], () => 'replace');
+  expect(await restored()).toMatchObject([{ expectedWeek: '2026-09-28' }]);
 });

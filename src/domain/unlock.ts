@@ -6,6 +6,7 @@ import {
   complete,
   countSection,
   countStep,
+  dueDay,
   flatSteps,
   levelOf,
   type Progress,
@@ -19,7 +20,8 @@ export function isGoalLocked(g: Goal, today: Day): boolean {
   // A routine has no date that could ever open it.
   if (g.type === 'routine') return g.startsOn !== undefined && today < g.startsOn;
   if (!g.locked) return false;
-  return g.date === null || diffDays(today, g.date) > UNLOCK_DAYS;
+  const due = dueDay(g);
+  return due === null || diffDays(today, due) > UNLOCK_DAYS;
 }
 
 /** Access per step. 'notyet' is only a suggestion: the child may open it anyway. */

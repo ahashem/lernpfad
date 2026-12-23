@@ -3,6 +3,7 @@ import {
   activeGoals,
   activeTasks,
   buildProgress,
+  dueDay,
   flatSteps,
   isOver,
   isTicked,
@@ -62,7 +63,8 @@ const fromGoals: Source = (d, today, progress) => {
     if (g.repeat === 'daily' || isOver(g, today) || isGoalLocked(g, today)) continue;
     const urgent = isUrgent(d, g, today);
     if (g.type === 'homework' && g.date !== null && !urgent) continue;
-    const access = stepAccess(g, progress, d.opened, today);
+    const access = stepAccess(g, progress, d.opened, today),
+      due = dueDay(g);
     for (const { section, step } of flatSteps(g)) {
       if (access.get(step.id) !== 'open') continue;
       const left = activeTasks(step).filter(
@@ -77,10 +79,10 @@ const fromGoals: Source = (d, today, progress) => {
         sort: [
           urgent ? 0 : 1,
           // A project past its date never takes the place of what is still ahead.
-          g.date !== null && g.date < today ? 1 : 0,
+          due !== null && due < today ? 1 : 0,
           dayRank(section.day, today),
           section.day ? diffDays(today, section.day) : Infinity,
-          g.date ? diffDays(today, g.date) : Infinity,
+          due ? diffDays(today, due) : Infinity,
           levelOf(progress, g.id, step.id) ?? UNRATED,
         ],
       }));

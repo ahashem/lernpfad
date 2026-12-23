@@ -6,6 +6,7 @@ import type { FlatStep } from '../../domain/progress.ts';
 import type { Goal } from '../../domain/types.ts';
 import type { StepAccess } from '../../domain/unlock.ts';
 import { t } from '../../i18n/index.ts';
+import { expectedWhen } from '../Goals/expectedWhen.ts';
 import shared from '../shared.module.css';
 import s from './StepPanel.module.css';
 
@@ -24,7 +25,9 @@ export function ClosedStep({
     if (look === 'notyet') return t.map.notyetText;
     if (goal.startsOn && goal.startsOn > ctx.today)
       return t.goals.lockedStart(t.common.date(fromDay(goal.startsOn)));
-    return goal.date ? t.goals.lockedDate : t.goals.lockedNoDate;
+    if (goal.date) return t.goals.lockedDate;
+    const week = expectedWhen(goal, ctx.today);
+    return week ? t.expected.locked(week) : t.goals.lockedNoDate;
   };
   return (
     <>
