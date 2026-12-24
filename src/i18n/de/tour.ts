@@ -1,10 +1,13 @@
+import { weekdayLong } from './format.ts';
+
+type Voice = 'first' | 'reader' | 'teen';
 interface Stop {
   /** The part of the page it points at, by its data-tour mark. A part that is not there is left out. */
   at: string;
   text: string;
 }
 /** "path" and "week" stand in the same place, and so do "tick" and "first". */
-const stops: Record<'first' | 'reader' | 'teen', readonly Stop[]> = {
+const stops: Record<Voice, readonly Stop[]> = {
   first: [
     { at: 'today', text: 'Hier steht, was du heute machst.' },
     { at: 'path', text: 'Das ist dein Weg. Jeder Punkt ist ein Schritt.' },
@@ -43,7 +46,21 @@ const stops: Record<'first' | 'reader' | 'teen', readonly Stop[]> = {
   ],
 };
 
-/** The tour of the app. */
+/** One note at the first face, which comes only after a tick. */
+const face: Record<Voice, string> = {
+  first: 'Sag ehrlich, wie es war. Jedes Gesicht bringt gleich viele XP.',
+  reader: 'Sag ehrlich, wie es war. Jedes Gesicht bringt gleich viele XP.',
+  teen: 'Ehrlich hilft dir mehr. Jedes Gesicht bringt gleich viele XP.',
+};
+/** One note on the first finished day. It says where to look on the next day with something to do. */
+const day: Record<Voice, (when: string) => string> = {
+  first: (when) => `${when} steht hier deine nächste Aufgabe.`,
+  reader: (when) =>
+    `${when} steht unter „Heute“ deine nächste Aufgabe. Schau einfach wieder hier vorbei.`,
+  teen: (when) => `${when} steht unter „Heute“ die nächste Aufgabe.`,
+};
+
+/** The tour of the app, and the two notes for what it cannot show. */
 export const tour = {
   title: 'Rundgang',
   show: 'Rundgang zeigen',
@@ -54,4 +71,11 @@ export const tour = {
   go: 'Los geht’s',
   hello: (name: string) => `Hallo ${name}!`,
   stops,
+  face,
+  day: (voice: Voice, next: { date: Date; tomorrow: boolean } | undefined) =>
+    next
+      ? day[voice](next.tomorrow ? 'Morgen' : `Am ${weekdayLong(next.date)}`)
+      : 'Neue Hausaufgabe? Trag sie bei „Hausaufgabe“ ein.',
+  ok: 'Alles klar',
+  close: 'Hinweise beenden',
 };

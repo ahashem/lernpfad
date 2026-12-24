@@ -151,6 +151,8 @@ export class LernpfadDb extends Dexie {
     this.version(10).upgrade(swapPictures);
     // Adds Profile.schoolType, which is optional.
     this.version(11).upgrade(() => {});
+    // Adds Profile.intro, which is optional.
+    this.version(12).upgrade(() => {});
   }
 }
 

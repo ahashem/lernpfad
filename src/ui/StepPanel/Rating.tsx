@@ -5,6 +5,7 @@ import { levelOf } from '../../domain/progress.ts';
 import type { ID, Level } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
+import { Note } from '../Note/Note.tsx';
 import { Face } from '../Face/Face.tsx';
 import shared from '../shared.module.css';
 import s from './StepPanel.module.css';
@@ -21,7 +22,7 @@ export function Rating({
   stepId: ID;
   onRated?: () => void;
 }) {
-  const { data, progress, ctx, run } = useApp();
+  const { data, progress, stage, ctx, run } = useApp();
   const [asking, setAsking] = useState(false);
   const level = levelOf(progress, goalId, stepId);
   const rate = (to: Level, proof: boolean) => {
@@ -41,6 +42,7 @@ export function Rating({
     <>
       <section className={s.rating} aria-label={t.step.howSafe}>
         <h3>{t.step.howSafe}</h3>
+        <Note part="face" text={t.tour.face[stage.tour]} />
         <div className={s.faces}>
           {LEVELS.map((l) => (
             <button key={l} type="button" aria-pressed={level === l} onClick={() => pick(l)}>

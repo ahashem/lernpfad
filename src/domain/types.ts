@@ -41,6 +41,10 @@ export interface DayRange {
   to: Day;
 }
 
+/** What the app shows a new child once: the tour, a note at the first face and one on the first finished day. */
+export const INTRO = ['tour', 'face', 'day'] as const;
+export type IntroPart = (typeof INTRO)[number];
+
 /** Single stage values that a parent changed (section 5). Missing ones follow the stage. */
 export interface StageOverrides {
   bodyPx?: 16 | 18 | 20;
@@ -74,6 +78,8 @@ export interface Profile {
   overrides?: StageOverrides;
   /** Seven values, Monday first. Missing means tasksPerDay on every day. */
   tasksByWeekday?: DayLoad[];
+  /** What of the introduction is still to come. Missing: nothing, as for every child from before it existed. */
+  intro?: IntroPart[];
   /** When the last backup file was written, for the 14-day reminder. */
   lastBackupAt?: number;
   /** The school year that was started last, and what that start changed. Missing: the year of createdAt. */

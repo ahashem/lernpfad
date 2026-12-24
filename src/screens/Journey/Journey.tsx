@@ -5,8 +5,9 @@ import { LookBackDialog } from '../../ui/LookBack/LookBackDialog.tsx';
 import { SwitcherDialog } from '../../ui/Switcher/SwitcherDialog.tsx';
 import { useRef, useState, type RefObject } from 'react';
 import { useApp } from '../../app/context.ts';
-import { toast } from '../../app/feedback.ts';
+import { attempt, toast } from '../../app/feedback.ts';
 import { go } from '../../app/hooks.ts';
+import { endIntro } from '../../db/profiles.ts';
 import { hasPath } from '../../domain/progress.ts';
 import { weekLeads } from '../../domain/week.ts';
 import type { Goal, ID } from '../../domain/types.ts';
@@ -157,7 +158,7 @@ interface JourneyProps {
 }
 
 export function Journey({ page, fresh, onFreshDone }: JourneyProps) {
-  const { parent, ctx, stage, canEdit } = useApp();
+  const { data, parent, ctx, stage, canEdit } = useApp();
   const selection = useSelection(),
     { goals, goal, pathGoal, step, access, select } = selection;
   const [open, setOpen] = useState<Open>(null),
@@ -198,6 +199,7 @@ export function Journey({ page, fresh, onFreshDone }: JourneyProps) {
   const startTour = () => {
     go('/');
     setTour(true);
+    void attempt(endIntro(data.profile.id, 'tour'));
   };
   const plan = () => (canEdit || stage.childPlans ? setOpen('plan') : toast(t.firstDay.askParent));
   const week = pathGoal?.id !== chosen && weekLeads(goals, ctx.today);
@@ -228,7 +230,7 @@ export function Journey({ page, fresh, onFreshDone }: JourneyProps) {
             <NewYearButton />
             <div className={s.columns}>
               <div className={s.today}>
-                {fresh && <TourOffer onStart={startTour} onDone={onFreshDone} />}
+                <TourOffer onStart={startTour} />
                 {!parent && <InstallReminder />}
                 <TodayCard
                   onShow={show}

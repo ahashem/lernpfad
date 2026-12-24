@@ -132,6 +132,20 @@ export const routinesOn = (
   );
 };
 
+/** The next of the coming six days that has something to do, as things stand today. Each has its own weekday name. */
+export const nextTaskDay = (
+  d: PlanData,
+  holidays: readonly DayRange[],
+  today: Day,
+): Day | undefined =>
+  [1, 2, 3, 4, 5, 6]
+    .map((n) => addDays(today, n))
+    .find(
+      (day) =>
+        routinesOn(d, holidays, day).length > 0 ||
+        (loadOf(d, day) > 0 && candidates(d, day).length > 0),
+    );
+
 /** A plan entry is one small thing every week: a daily routine with one task on chosen weekdays. */
 export const isPlanEntry = (g: Goal): boolean =>
   g.repeat === 'daily' &&

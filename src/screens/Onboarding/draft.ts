@@ -1,6 +1,12 @@
 import { STAGES, stageForGrade } from '../../config/stages.ts';
 import { SUGGESTIONS, type SubjectKey } from '../../config/subjects.ts';
-import type { GoalType, SchoolType, StageId } from '../../domain/types.ts';
+import {
+  INTRO,
+  type GoalType,
+  type IntroPart,
+  type SchoolType,
+  type StageId,
+} from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 
 const FIRST_GRADE = 5;
@@ -22,6 +28,7 @@ export interface Draft {
   /** Name of the chosen subject. Falls back to the first one when it is no longer chosen. */
   subject: string;
   date: string;
+  intro: IntroPart[];
 }
 
 /** A new grade brings the suggestions of its stage. */
@@ -47,6 +54,7 @@ export const startDraft = (): Draft => ({
   own: '',
   subject: '',
   date: '',
+  intro: [...INTRO],
 });
 
 export function chosenSubjects({

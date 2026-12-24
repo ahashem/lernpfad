@@ -2,6 +2,8 @@ import IconArrowsExchange from '@tabler/icons-react/icons/IconArrowsExchange';
 import IconCheck from '@tabler/icons-react/icons/IconCheck';
 import { useApp } from '../../app/context.ts';
 import { firstTap } from '../../app/hooks.ts';
+import { attempt } from '../../app/feedback.ts';
+import { endIntro } from '../../db/profiles.ts';
 import { hasFaces } from '../../domain/progress.ts';
 import type { ResolvedItem } from '../../domain/today.ts';
 import type { PlanItem } from '../../domain/types.ts';
@@ -31,9 +33,13 @@ export function NowCard({
   onTicked: (item: PlanItem) => void;
   onRated: () => void;
 }) {
-  const { stage } = useApp();
+  const { data, stage } = useApp();
   const { sub, text, context, when, tick } = useTask(entry, onTicked);
   const { goal, item, stepTitle, done } = entry;
+  const later = () => {
+    onRated();
+    void attempt(endIntro(data.profile.id, 'face'));
+  };
   return (
     <article
       className={s.now}
@@ -48,7 +54,7 @@ export function NowCard({
             <TodayItem entry={entry} onShow={onShow} onTicked={onTicked} />
           </ul>
           <Rating goalId={goal.id} stepId={item.stepId} onRated={onRated} />
-          <button type="button" className={shared.ghost} onClick={onRated}>
+          <button type="button" className={shared.ghost} onClick={later}>
             {t.today.later}
           </button>
         </>

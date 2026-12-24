@@ -210,6 +210,18 @@
                   ]
                 }
               },
+              "intro": {
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "tour",
+                    "face",
+                    "day"
+                  ]
+                }
+              },
               "lastBackupAt": {
                 "type": "number",
                 "minimum": 0

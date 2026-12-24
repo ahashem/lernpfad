@@ -1,7 +1,16 @@
 import { STAGES } from '../config/stages.ts';
 import type { SubjectKey } from '../config/subjects.ts';
 import { stageValues } from '../domain/newProfile.ts';
-import type { Day, FreeDay, GoalType, ID, Profile, SchoolType, Subject } from '../domain/types.ts';
+import type {
+  Day,
+  FreeDay,
+  GoalType,
+  ID,
+  IntroPart,
+  Profile,
+  SchoolType,
+  Subject,
+} from '../domain/types.ts';
 import { t } from '../i18n/index.ts';
 import { defaultTitle, makeGoal } from './goals.ts';
 import { write } from './index.ts';
@@ -18,6 +27,8 @@ export interface NewProfile {
   region: string | null;
   schoolType?: SchoolType;
   scaleId: string;
+  /** What the child is still to be shown. Missing: a start without the tour and the notes. */
+  intro?: IntroPart[];
   subjects: (SubjectKey | { name: string })[];
   core: readonly SubjectKey[];
   goal: { type: GoalType; subject: number; date: Day | null } | null;
@@ -34,6 +45,7 @@ export async function createProfile(input: NewProfile): Promise<ID> {
     region: input.region,
     ...(input.schoolType ? { schoolType: input.schoolType } : {}),
     scaleId: input.scaleId,
+    ...(input.intro ? { intro: input.intro } : {}),
     createdAt: now,
     updatedAt: now,
   };
@@ -79,6 +91,13 @@ export const updateProfile = (id: ID, patch: Partial<Omit<Profile, 'id'>>): Prom
   write(async (tx) => {
     const p = await tx.get('profiles', id);
     if (p) await tx.put('profiles', { ...p, ...patch, updatedAt: Date.now() });
+  });
+/** This part of the introduction was shown. Without a part, all of it is over. */
+export const endIntro = (id: ID, part?: IntroPart): Promise<void> =>
+  write(async (tx) => {
+    const p = await tx.get('profiles', id);
+    if (p?.intro?.length)
+      await tx.put('profiles', { ...p, intro: part ? p.intro.filter((x) => x !== part) : [] });
   });
 export const deleteProfile = (id: ID): Promise<void> =>
   write(async (tx) => {

@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
 import { addRoutineOnce, makeRoutine } from '../../db/goals.ts';
+import { endIntro } from '../../db/profiles.ts';
 import { useProfiles } from '../../db/index.ts';
 import { activeGoals, isTest } from '../../domain/progress.ts';
 import type { Goal } from '../../domain/types.ts';
@@ -91,7 +92,14 @@ function Ready({ onEdit, onTour, onDone }: Omit<Actions, 'onHomework'>) {
         {t.handover.lock}
       </p>
       {several && <p className={shared.help}>{t.handover.switch}</p>}
-      <button type="button" className={shared.ghost} onClick={handOver}>
+      <button
+        type="button"
+        className={shared.ghost}
+        onClick={() => {
+          handOver();
+          void attempt(endIntro(data.profile.id, 'tour'));
+        }}
+      >
         {t.handover.without}
       </button>
     </section>

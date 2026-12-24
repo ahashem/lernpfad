@@ -39,17 +39,32 @@ test('a parent puts one habit into an empty plan and the tour ends at it', async
   await expect(page.getByRole('button', { name: 'Geschafft: Ranzen packen' })).toBeFocused();
 });
 
-test('from Klasse 7 the tour is offered and starts only on request', async ({ page }) => {
+test('from Klasse 7 the tour is offered once, and two notes follow', async ({ page }) => {
   await page.goto(APP);
   await page.getByRole('button', { name: 'Jetzt starten' }).click();
   await page.getByLabel(/^Spitzname/).fill('Maus');
   await page.getByLabel('Klasse').selectOption('9');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Weiter' }).click();
-  await page.getByRole('button', { name: 'Später' }).click();
-  await page.getByRole('button', { name: 'Rundgang starten' }).click();
+  await page.getByRole('button', { name: 'Los geht es' }).click();
+  const start = page.getByRole('button', { name: 'Rundgang starten' });
+  await expect(start).toBeVisible();
+  await page.reload();
+  await start.click();
   const tour = page.getByRole('dialog', { name: 'Rundgang' });
-  await expect(tour).toContainText('Deine Woche');
+  await expect(tour).toContainText('1 von 5');
   await page.keyboard.press('Escape');
   await expect(tour).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Rundgang starten' })).toBeHidden();
+  await expect(start).toBeHidden();
+
+  const note = page.getByRole('note');
+  await page.getByRole('button', { name: /^Geschafft/ }).click();
+  await expect(note).toContainText('Jedes Gesicht bringt gleich viele XP.');
+  await page.waitForTimeout(550); // two quick taps count as one
+  await page.getByRole('button', { name: 'ganz gut', exact: true }).click();
+  await expect(note).toContainText('Morgen steht unter „Heute“ die nächste Aufgabe.');
+  await page.getByRole('button', { name: 'Alles klar' }).click();
+  await expect(note).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Fertig für heute!' })).toBeVisible();
+  await expect(note).toHaveCount(0);
 });
