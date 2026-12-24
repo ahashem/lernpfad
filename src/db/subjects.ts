@@ -3,6 +3,8 @@ import type { ID, Subject } from '../domain/types.ts';
 import { t } from '../i18n/index.ts';
 import { write } from './index.ts';
 import { newId } from './newId.ts';
+import { LIMITS } from './schema.ts';
+import { SaveError } from './files.ts';
 
 export function makeSubject(
   profileId: ID,
@@ -29,7 +31,12 @@ export function makeSubject(
   };
 }
 
-export const addSubject = (s: Subject): Promise<void> => write((tx) => tx.put('subjects', s));
+export const addSubject = (s: Subject): Promise<void> =>
+  write(async (tx) => {
+    const all = await tx.where('subjects', 'profileId', s.profileId);
+    if (all.length >= LIMITS.subjects) throw new SaveError('subjects');
+    await tx.put('subjects', s);
+  });
 /**
  * Changes only what was touched, on top of what is stored now. The screen may still show the old row:
  * on a touch screen, a tap saves the field it leaves and clicks before the page is drawn again.
@@ -37,7 +44,10 @@ export const addSubject = (s: Subject): Promise<void> => write((tx) => tx.put('s
 export const changeSubject = (id: ID, change: (s: Subject) => Partial<Subject>): Promise<void> =>
   write(async (tx) => {
     const s = await tx.get('subjects', id);
-    if (s) await tx.put('subjects', { ...s, ...change(s) });
+    if (!s) return;
+    const next = { ...s, ...change(s) };
+    if (next.books.length > Math.max(LIMITS.books, s.books.length)) throw new SaveError('books');
+    await tx.put('subjects', next);
   });
 export const moveSubject = (profileId: ID, id: ID, by: -1 | 1): Promise<void> =>
   write(async (tx) => {

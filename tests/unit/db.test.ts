@@ -11,6 +11,7 @@ import {
 } from '../../src/db/goals.ts';
 import { createProfile } from '../../src/db/profiles.ts';
 import { goalIssue } from '../../src/db/goalCheck.ts';
+import { changeSubject } from '../../src/db/subjects.ts';
 import { finishDraft } from '../../src/domain/goalDraft.ts';
 import { isOver } from '../../src/domain/progress.ts';
 import { adoptPack } from '../../src/db/adopt.ts';
@@ -145,9 +146,30 @@ it('gives a routine with one task no day that has filled up in the meantime', as
 
 it('takes over a pack routine next to what a family made under the same name', async () => {
   const child = { nickname: 'n', emoji: 'x', grade: 5, region: null, scaleId: '', core: [] };
-  const id = await createProfile({ ...child, subjects: [], goal: null });
+  const id = await createProfile({ ...child, subjects: [{ name: 'Latein' }], goal: null });
+  const [latein] = (await exportBackup([id])).profiles[0]!.subjects;
   await saveGoal(makePlanEntry(id, { title: 'Lesen', subjectId: undefined, weekdays: [0] }));
-  await saveGoal({ ...makeRoutine(id, 'Lesen', ['Latein']), subjectId: 'la' });
+  await saveGoal({ ...makeRoutine(id, 'Lesen', ['Latein']), subjectId: latein!.id });
   await addRoutineOnce(makeRoutine(id, 'Lesen', ['A']));
   expect((await exportBackup([id])).profiles[0]!.goals).toHaveLength(3);
+});
+
+const withBooks = (count: number) => {
+  const d = data();
+  const books = Array.from({ length: count }, (_, i) => ({ title: `${i}`, kind: '' }));
+  return { ...d, subjects: [{ ...d.subjects[0]!, books }] };
+};
+
+it('hands out no backup that could not be loaded again', async () => {
+  await restoreBackup([withBooks(51)], () => 'replace');
+  await expect(exportBackup(['p'])).rejects.toMatchObject({ code: 'backup' });
+});
+
+it('refuses a book beyond the limit and keeps the others', async () => {
+  const d = withBooks(50);
+  await restoreBackup([d], () => 'replace');
+  const one = { title: 'x', kind: '' };
+  const add = changeSubject(d.subjects[0]!.id, (s) => ({ books: [...s.books, one] }));
+  await expect(add).rejects.toMatchObject({ code: 'books' });
+  expect((await exportBackup(['p'])).profiles[0]!.subjects[0]!.books).toHaveLength(50);
 });

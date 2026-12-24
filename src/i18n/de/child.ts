@@ -29,6 +29,12 @@ export const child = {
     date: 'Bitte prüfe das Datum. Das Jahr hat vier Ziffern.',
     size: 'Die Checkliste ist zu lang.',
   },
+  saveError: {
+    subjects: 'Mehr als 200 Fächer gehen nicht.',
+    books: 'Mehr als 50 Bücher je Fach gehen nicht.',
+    freeDays: 'Mehr als 500 freie Zeiten gehen nicht.',
+    backup: 'Nicht gesichert: Die Datei ließe sich nicht wieder laden.',
+  },
   common: {
     save: 'Speichern',
     cancel: 'Abbrechen',

@@ -1,3 +1,4 @@
+import { fileText } from '../db/files.ts';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { muslimPackOn, packsOn } from '../config/flags.ts';
 import { schoolYearOf, toDay, isDay } from '../domain/dates.ts';
@@ -144,7 +145,7 @@ export function firstTap(key: string): boolean {
 }
 
 export async function saveFile(name: string, content: unknown): Promise<boolean> {
-  const file = new File([JSON.stringify(content, null, 1)], name, { type: 'application/json' });
+  const file = new File([fileText(content)], name, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
     try {
       await navigator.share({ files: [file] });

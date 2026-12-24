@@ -1,15 +1,8 @@
 import { withTask } from '../domain/checklist.ts';
 import type { Day, Goal, ID, Profile, Subject } from '../domain/types.ts';
 import { newId } from './newId.ts';
-import {
-  envelope,
-  FileError,
-  LIMITS,
-  parse,
-  pathGoalSchema,
-  readJson,
-  type PathGoal,
-} from './schema.ts';
+import { envelope, FileError, readJson } from './files.ts';
+import { LIMITS, parse, pathGoalSchema, type PathGoal } from './schema.ts';
 import type * as z from 'zod/mini';
 
 export const PATH_FORMAT = 'lernpfad-path';
