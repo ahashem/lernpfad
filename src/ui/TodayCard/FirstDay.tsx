@@ -1,6 +1,6 @@
 import IconChevronRight from '@tabler/icons-react/icons/IconChevronRight';
 import IconLock from '@tabler/icons-react/icons/IconLock';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { toast } from '../../app/feedback.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
@@ -17,6 +17,7 @@ export function FirstDay({
   onRoutine: () => void;
 }) {
   const { stage, canEdit } = useApp();
+  const words = useWords(t.firstDay);
   const starts = [
     { id: 'homework', open: true, start: onHomework },
     { id: 'test', open: canEdit || stage.childTests, start: onTest },
@@ -24,26 +25,26 @@ export function FirstDay({
   ] as const;
   return (
     <section className={s.card} data-tour="today" aria-label={t.today.region}>
-      <h2 className={s.ask}>{t.firstDay.title}</h2>
-      <p className={shared.help}>{t.firstDay.intro}</p>
+      <h2 className={s.ask}>{words.title}</h2>
+      <p className={shared.help}>{words.intro}</p>
       <ol className={s.starts}>
         {starts.map(({ id, open, start }) => (
           <li key={id}>
             <button
               type="button"
               data-tour={id === 'homework' ? 'first' : undefined}
-              onClick={open ? start : () => toast(t.firstDay.askParent)}
+              onClick={open ? start : () => toast(words.askParent)}
             >
               <span>
-                <b>{t.firstDay[id][0]}</b>
-                <small>{t.firstDay[id][1]}</small>
+                <b>{words[id][0]}</b>
+                <small>{words[id][1]}</small>
               </span>
               {open ? (
                 <IconChevronRight size={24} aria-hidden />
               ) : (
                 <small className={s.locked}>
                   <IconLock size={18} aria-hidden />
-                  {t.firstDay.parents}
+                  {words.parents}
                 </small>
               )}
             </button>

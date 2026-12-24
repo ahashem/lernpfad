@@ -20,7 +20,5 @@ export const packSend = {
     tooBigNeutral: 'Das ist zu viel für einen Link. Teile es als Datei oder wähle weniger aus.',
     tooBigForFile: 'Das ist zu viel für eine Datei. Wählt weniger aus.',
     tooBigForFileNeutral: 'Das ist zu viel für eine Datei. Wähle weniger aus.',
-    impossible: 'Das lässt sich nicht teilen. Wählt weniger aus.',
-    impossibleNeutral: 'Das lässt sich nicht teilen. Wähle weniger aus.',
   },
 } as const;

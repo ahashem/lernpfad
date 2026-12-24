@@ -318,6 +318,7 @@ export const child = {
     intro: 'Trag eine Sache ein. Morgen und an jedem Tag danach steht hier, was du tun kannst.',
     homework: ['Eine Hausaufgabe', 'Was ist zu tun, und bis wann?'],
     test: ['Den nächsten Test', 'Welches Fach, und wann? Die Themen tragt ihr zusammen ein.'],
+    testNeutral: ['Den nächsten Test', 'Welches Fach, und wann? Die Themen trägst du gleich ein.'],
     routine: ['Eine Wochenroutine', 'Kleine Dinge, die jede Woche gleich sind.'],
     parents: 'mit Eltern',
     askParent: 'Frag eine erwachsene Person. Sie hält oben das Schloss kurz gedrückt.',
