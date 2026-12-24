@@ -1,5 +1,5 @@
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { ensurePlan, swapTask } from '../../db/actions.ts';
@@ -56,9 +56,6 @@ export function TodayCard({
     finished = mood === 'done';
   const shown = useRef<PlanItem[]>([]);
   const [ticked, setTicked] = useState<PlanItem | null>(null);
-  useEffect(() => {
-    if (!free && items.length === 0) void attempt(ensurePlan(profile.id, today));
-  }, [free, items.length, data.goals, today, profile.id]);
 
   if (!activeGoals(data).length)
     return <FirstDay onHomework={onHomework} onTest={onTest} onRoutine={onRoutine} />;

@@ -58,7 +58,15 @@ export function Tour({ onEnd }: { onEnd: () => void }) {
   const text =
     stop && (at === 'today' ? `${t.tour.hello(data.profile.nickname)} ${stop.text}` : stop.text);
   return (
-    <dialog ref={ref} className={s.tour} aria-label={t.tour.title} onClose={onEnd}>
+    <dialog
+      ref={ref}
+      className={s.tour}
+      aria-label={t.tour.title}
+      onClose={() => {
+        // StrictMode closes and opens the dialog again on start. The event arrives after that.
+        if (!ref.current?.open) onEnd();
+      }}
+    >
       {/* A tap on the part itself goes on too. The keyboard has the button in the bubble for that. */}
       <button
         type="button"

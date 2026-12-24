@@ -122,25 +122,6 @@
   background: var(--c-sun);
   border: 2px solid var(--c-header-ink);
 }
-.notice {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-2);
-  padding: var(--sp-1) var(--sp-4);
-  background: var(--c-sun);
-  color: var(--c-on-sun);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-label);
-  line-height: var(--lh-snug);
-}
-.notice button {
-  flex: none;
-  min-block-size: var(--tap);
-  padding-inline: var(--sp-2);
-  font-weight: var(--fw-strong);
-  text-decoration: underline;
-}
 .tabs {
   display: flex;
   gap: var(--sp-1);

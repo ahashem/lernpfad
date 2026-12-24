@@ -270,8 +270,6 @@ export const child = {
     hold: 'Für Erwachsene: kurz gedrückt halten.',
     backupDue: 'Sicherung empfohlen',
     settings: 'Einstellungen',
-    parentHint: 'Hier geht es später wieder zum Bearbeiten. Zum Öffnen kurz gedrückt halten.',
-    gotIt: 'Verstanden',
   },
   week: {
     title: 'Diese Woche',

@@ -102,8 +102,8 @@ export function ProfileApp({ data, path, fresh, onFreshDone, switchTo }: Props) 
       ) : (
         <Journey
           page={path === '/ziele' ? 'goals' : 'today'}
-          hint={fresh}
-          onHintDone={onFreshDone}
+          fresh={fresh}
+          onFreshDone={onFreshDone}
         />
       )}
       {event && (
