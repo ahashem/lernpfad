@@ -9,15 +9,15 @@ import {
 import type { Goal, Section } from '../../src/domain/types.ts';
 import { goal } from './fixtures.ts';
 
-it('suggests topics only when switched on, for Klasse 5 in Berlin or Brandenburg', () => {
+it('suggests topics for Klasse 5 in Berlin or Brandenburg unless switched off', () => {
   const found = (grade: number, region: string) => !!suggestionsFor({ grade, region }, 'ma');
-  expect(found(5, 'DE-BB')).toBe(false);
-  vi.stubEnv('LERNPFAD_PACKS', 'on');
   expect([found(5, 'DE-BB'), found(6, 'DE-BB'), found(5, 'DE-BY')]).toEqual([true, false, false]);
+  vi.stubEnv('LERNPFAD_PACKS', 'false');
+  expect(found(5, 'DE-BB')).toBe(false);
+  vi.unstubAllEnvs();
 });
 
 it('lists the topics of an English test once its textbook is chosen, and lets it change', () => {
-  vi.stubEnv('LERNPFAD_PACKS', 'on');
   const list = (books: { title: string; kind: string }[]) =>
     tickList({ grade: 5, region: 'DE-BE' }, { key: 'en', books }, 'exam')!;
   const { textbooks, chosen } = list([]);
@@ -54,7 +54,6 @@ it('gives a topic that is ticked again its saved step, so no progress is lost', 
 });
 
 it('offers topics only on a test ahead that still has the general steps', () => {
-  vi.stubEnv('LERNPFAD_PACKS', 'on');
   const offers = (patch: Partial<Goal>) =>
     offersTopics(
       goal('g', [], { placeholder: true, date: '2027-01-20', ...patch }),

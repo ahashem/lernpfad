@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { child, open, openSettings } from './support.ts';
 
-/** The dev server, which runs with LERNPFAD_PACKS and LERNPFAD_SHARE on. */
+/** The dev server, which runs with LERNPFAD_SHARE on. */
 const APP = 'http://localhost:5173/';
 
-test('a parent finds the official topics in the settings and ticks them for a new test', async ({
+test('a parent finds the suggested topics in the settings and ticks them for a new test', async ({
   page,
 }) => {
   const data = child(5);
