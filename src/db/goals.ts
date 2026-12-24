@@ -63,8 +63,13 @@ export function makePlanEntry(
   };
 }
 
-/** A daily routine without a subject, with one step for each thing to do. */
-export function makeRoutine(profileId: ID, title: string, things: readonly string[]): Goal {
+/** A daily routine without a subject, with one step for each thing to do. Without `days`, every day. */
+export function makeRoutine(
+  profileId: ID,
+  title: string,
+  things: readonly string[],
+  days?: readonly number[],
+): Goal {
   const goal = makeGoal({ profileId, type: 'routine', title, date: null }),
     steps = things.map((text) => ({
       id: newId(),
@@ -72,7 +77,12 @@ export function makeRoutine(profileId: ID, title: string, things: readonly strin
       kind: 'learn' as const,
       tasks: [{ id: newId(), text }],
     }));
-  return { ...goal, placeholder: false, sections: [{ id: newId(), title, steps }] };
+  return {
+    ...goal,
+    ...(days && days.length < 7 ? { weekdays: [...days].sort((a, b) => a - b) } : {}),
+    placeholder: false,
+    sections: [{ id: newId(), title, steps }],
+  };
 }
 
 /** Saves the routine unless one of its name is running, for example after a double tap. */

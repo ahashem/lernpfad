@@ -25,7 +25,7 @@ For everyone who builds or changes a screen. It describes the app as it is, so t
 | Feels like | a path through a forest | a squared exercise book |
 | Font | Nunito | Lexend |
 | Corners: control, panel | 12, 16 px | 6, 8 px |
-| Header | green, with the motto in coloured letters | white, plain motto |
+| Header colour | green | white |
 | Headings | plain | yellow marker (`data-marker`) |
 
 - Look at every new screen in both skins. A family can choose either one in any class.

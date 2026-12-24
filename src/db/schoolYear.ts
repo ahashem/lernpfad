@@ -16,8 +16,8 @@ import { loadAll } from './store.ts';
 export interface YearStart {
   schoolYear: string;
   grade: number;
-  /** Missing: the answer stays as it is. */
-  schoolType?: SchoolType;
+  /** Missing: the answer stays as it is. null: the parent took it back. */
+  schoolType?: SchoolType | null;
   /** Whether the settings follow the stage of the new grade. */
   useStage: boolean;
   /** Subjects that are put away, come back or are new. */
@@ -29,9 +29,10 @@ export interface YearStart {
 }
 
 /** A new answer for the school type, and what undoing it needs. Without one, nothing changes. */
-function schoolChange({ schoolType }: Profile, answer: SchoolType | undefined) {
-  if (!answer || answer === schoolType) return { now: {}, before: {} };
-  return { now: { schoolType: answer }, before: { schoolType: schoolType ?? null } };
+function schoolChange({ schoolType }: Profile, answer: YearStart['schoolType']) {
+  const old = schoolType ?? null;
+  if (answer === undefined || answer === old) return { now: {}, before: {} };
+  return { now: { schoolType: answer ?? undefined }, before: { schoolType: old } };
 }
 /** The school type belongs to the grade, so an undo takes it back with it. */
 const schoolBack = ({ schoolType }: YearBefore): Partial<Profile> =>

@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
+import routines from '../../public/packs/routines.json';
+import { checkPack } from '../../src/db/pack.ts';
 import { buildProgress } from '../../src/domain/progress.ts';
-import { routineRun } from '../../src/domain/routine.ts';
+import { routineDays, routineRun } from '../../src/domain/routine.ts';
 import { at, ctx, goal, section, step, tick } from './fixtures.ts';
 
 const T = '2026-12-22';
@@ -21,4 +23,22 @@ it.each([
     ...days.map((d) => tick('r', 'b', 'bt1', d)),
   ];
   expect(routineRun(g, buildProgress({ ticks, ratings: [] }), ticks, ctx())).toBe(run);
+});
+
+it.each([
+  ['several tasks also on a full day', [0, 1, 2], 2, [0, 2]],
+  ['a single task only where the week plan has room', [0, 1, 2], 1, [2]],
+  ['a routine for every day all of them', [0, 1, 2, 3, 4, 5, 6], 1, [0, 1, 2, 3, 4, 5, 6]],
+])('gives %s', (_, picked, tasks, days) => {
+  const blocked = ['full', 'free', null, null, null, null, null] as const;
+  expect(routineDays(picked, tasks, blocked).days).toEqual(days);
+});
+
+it('ships only daily routines that pass the pack rules and belong to no subject', () => {
+  for (const { days, pack } of routines) {
+    const [subject, ...others] = checkPack(pack).subjects;
+    expect([checkPack(pack), others, subject!.name]).toEqual([pack, [], undefined]);
+    const { type, repeat, perWeek } = subject!.goals[0]!;
+    expect([type, repeat, perWeek]).toEqual(['routine', 'daily', days?.length]);
+  }
 });

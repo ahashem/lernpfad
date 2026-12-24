@@ -2,8 +2,16 @@ import { createContext, useContext } from 'react';
 import type { EffectiveStage } from '../config/stages.ts';
 import type { Celebration } from '../domain/celebrate.ts';
 import type { Progress } from '../domain/progress.ts';
-import { forStudent } from '../domain/wording.ts';
-import type { Ctx, DayRange, ID, ProfileData, Subject, Suggestions } from '../domain/types.ts';
+import type {
+  Ctx,
+  DayRange,
+  ID,
+  ProfileData,
+  RoutinePack,
+  Subject,
+  Suggestions,
+} from '../domain/types.ts';
+import { forStudent, type Voiced } from '../domain/wording.ts';
 
 export interface AppState {
   data: ProfileData;
@@ -20,6 +28,8 @@ export interface AppState {
   subject: (id: ID | undefined) => Subject | undefined;
   /** Suggested topics for this child, by subject key. */
   suggestions: ReadonlyMap<string, Suggestions>;
+  /** The suggested daily routines for this child's stage. */
+  routines: readonly RoutinePack[];
   /** Runs a child's action and shows its one celebration, with a short note about the action itself. */
   run: (action: Promise<Celebration | null>, note?: string) => Promise<boolean>;
   switchTo: (id: ID | null) => void;
@@ -35,7 +45,7 @@ export const AppContext = createContext<AppState | null>(null);
  * A section of texts for whoever reads it: "du" for a student from Klasse 7, else "ihr".
  * Screens without a child are for parents.
  */
-export function useWords<T extends object>(words: T): T {
+export function useWords<T extends Voiced<T>>(words: T): T {
   return useContext(AppContext)?.stage.student ? forStudent(words) : words;
 }
 export function useApp(): AppState {
