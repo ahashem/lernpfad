@@ -1,6 +1,7 @@
 import * as z from 'zod/mini';
 import { isDay } from '../domain/dates.ts';
 import { SWATCHES, WEEK_GOALS, type Goal, type ProfileData } from '../domain/types.ts';
+import { currentEmoji } from '../domain/newProfile.ts';
 
 // Zod would otherwise try to compile code at runtime, which the page's security policy forbids.
 z.config({ jitless: true });
@@ -88,7 +89,7 @@ const subjectIds = z.array(id).check(z.maxLength(200));
 export const profileSchema = z.extend(yearSettings, {
   id,
   nickname: z.string().check(z.minLength(1), z.maxLength(40)),
-  emoji: z.string().check(z.minLength(1), z.maxLength(16)),
+  emoji: z.string().check(z.minLength(1), z.maxLength(16), z.overwrite(currentEmoji)),
   region: z.nullable(z.string().check(z.maxLength(10))),
   overrides: z.optional(
     z.object({

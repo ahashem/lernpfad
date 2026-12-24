@@ -37,6 +37,18 @@ it('restores a backup in which an older version saved a mistyped year', async ()
   await restoreBackup([old], () => 'replace');
   expect(await restored()).toMatchObject([{ id: 'g', date: null }]);
 });
+it.each([
+  ['🦄', '🦒'],
+  ['🎸', '🧩'],
+  ['🍀', '🍓'],
+  ['🦊', '🦊'],
+])('opens a backup with the picture %s as %s', async (saved, shown) => {
+  const d = data();
+  const old = { ...d, profile: { ...d.profile, emoji: saved } };
+  await restoreBackup([old], () => 'replace');
+  const file = new Blob([JSON.stringify(await exportBackup(['p']))]);
+  expect((await readBackup(file))[0]!.profile.emoji).toBe(shown);
+});
 it('restores and edits a goal whose archived steps go beyond the limits', async () => {
   const list = (name: string, steps: number, tasks: number) => [
     section(
