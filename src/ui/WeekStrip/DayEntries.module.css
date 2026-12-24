@@ -1,17 +1,40 @@
-.entries {
+.entries,
+.all {
   max-inline-size: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-label);
   overflow-wrap: anywhere;
   hyphens: auto;
 }
-.entries svg {
+.entries {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+}
+.entries svg,
+.all svg {
   display: inline-block;
   margin-inline-end: 2px;
   vertical-align: middle;
+}
+.fold {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-inline-size: 100%;
+  min-inline-size: var(--tap);
+  min-block-size: var(--tap);
+  padding: var(--sp-1) 2px;
+  border: var(--bw-line) solid var(--c-line-strong);
+  border-radius: var(--r-control);
+  background: var(--c-panel);
+  color: var(--c-ink);
+  font: inherit;
+  text-align: center;
+}
+.count {
+  color: var(--c-ink-soft);
 }
 .free {
   font-size: var(--fs-xs);
