@@ -216,6 +216,6 @@ test('an instruction stays on the screen until the next action', async ({ page }
   // Longer than a short message lives.
   await page.waitForTimeout(2500);
   await expect(hint).toBeAttached();
-  await page.keyboard.press('Tab');
+  await page.getByRole('heading', { name: 'Heute' }).click();
   await expect(hint).toHaveCount(0);
 });
