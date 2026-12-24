@@ -33,11 +33,12 @@ export function StartYearDialog({
     [keep, setKeep] = useState(false),
     [routineIn, setRoutineIn] = useState<ID>(''),
     // After a grade without the question, the child is usually still at the Grundschule.
-    [school, setSchool] = useState<SchoolType | undefined>(
+    // null: "Keine Angabe" was chosen here, which takes an earlier answer back.
+    [school, setSchool] = useState<SchoolType | null | undefined>(
       profile.schoolType ?? (schoolTypes(profile).length ? undefined : 'grundschule'),
     );
   const next = { grade: to, region: profile.region },
-    schoolType = schoolTypes(next).find((x) => x === school);
+    offered = schoolTypes(next).find((x) => x === school);
 
   const isOn = (id: ID, usual: boolean) => picked[id] ?? usual;
   const choices = [
@@ -100,7 +101,7 @@ export function StartYearDialog({
     await startYear(profile.id, {
       schoolYear,
       grade: to,
-      schoolType,
+      schoolType: school === null ? null : offered,
       useStage: !keep,
       archive,
       revive,
@@ -134,7 +135,7 @@ export function StartYearDialog({
           </div>
           {!profile.year && <p className={shared.help}>{t.yearStart.keepHint(t.gradeName(now))}</p>}
         </section>
-        <SchoolTypeField child={next} value={schoolType} onChange={setSchool} />
+        <SchoolTypeField child={next} value={offered} onChange={(x) => setSchool(x ?? null)} />
         <section>
           <h3>{t.yearStart.subjects}</h3>
           {chips(choices.filter((c) => 'subject' in c))}
