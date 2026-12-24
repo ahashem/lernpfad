@@ -1,4 +1,5 @@
 import { hasAlready, type Part } from '../../db/adopt.ts';
+import { sectionsOf } from '../../db/pack.ts';
 import type { Pack, PackGoal } from '../../db/packSchema.ts';
 import { shareDays, weekStart, type Wish } from '../../domain/adopt.ts';
 import { addDays } from '../../domain/dates.ts';
@@ -44,6 +45,7 @@ export function choicesOf(
     perWeek: goal.perWeek!,
     picked: picked[key],
     off: off.has(key),
+    several: sectionsOf(goal).flatMap((x) => x.steps.flatMap((y) => y.tasks)).length !== 1,
   }));
   const shared = shareDays(planLoad(data, today), wishes, perDay);
   return all.map((x) => {
