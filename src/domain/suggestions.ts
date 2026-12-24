@@ -1,5 +1,3 @@
-import { packsOn } from '../config/flags.ts';
-import { PACKS } from '../i18n/de/packs.ts';
 import { isOver } from './progress.ts';
 import type {
   Book,
@@ -7,6 +5,7 @@ import type {
   Goal,
   GoalType,
   ID,
+  OfficialPack,
   Profile,
   Section,
   Step,
@@ -14,14 +13,19 @@ import type {
   Suggestions,
 } from './types.ts';
 
-/** Suggested topics for one subject, or nothing where no pack fits this child. */
+/** Suggested topics by subject key, from the official packs that fit this child. */
 export function suggestionsFor(
+  packs: readonly OfficialPack[],
   { grade, region }: Pick<Profile, 'grade' | 'region'>,
-  subject: string,
-): Suggestions | undefined {
-  // The packs are made from plans of Gymnasium Klasse 5 in these two states only.
-  if (!packsOn() || grade !== 5 || (region !== 'DE-BE' && region !== 'DE-BB')) return;
-  return PACKS.get(subject);
+): ReadonlyMap<string, Suggestions> {
+  const fits = ({ regions, pack }: OfficialPack) =>
+    pack.grade === grade && regions.some((x) => x === region);
+  return new Map(
+    packs
+      .filter(fits)
+      .flatMap(({ pack }) => pack.subjects)
+      .flatMap(({ key, topics }) => (key && topics ? [[key, topics] as const] : [])),
+  );
 }
 
 export interface TickList {
@@ -34,11 +38,11 @@ export interface TickList {
 
 /** The topics to tick for a test. */
 export function tickList(
-  profile: Pick<Profile, 'grade' | 'region'>,
+  suggestions: ReadonlyMap<string, Suggestions>,
   { key, books }: Pick<Subject, 'key' | 'books'>,
   type: GoalType,
 ): TickList | undefined {
-  const pack = type === 'exam' ? suggestionsFor(profile, key) : undefined;
+  const pack = type === 'exam' ? suggestions.get(key) : undefined;
   if (!pack) return;
   return {
     ordered: pack.ordered,
@@ -51,11 +55,12 @@ export function tickList(
 
 /** A test ahead that still has only the general steps, with topics there to tick. */
 export const offersTopics = (
+  suggestions: ReadonlyMap<string, Suggestions>,
   goal: Goal,
-  profile: Pick<Profile, 'grade' | 'region'>,
   subject: Pick<Subject, 'key' | 'books'>,
   today: Day,
-): boolean => goal.placeholder && !isOver(goal, today) && !!tickList(profile, subject, goal.type);
+): boolean =>
+  goal.placeholder && !isOver(goal, today) && !!tickList(suggestions, subject, goal.type);
 
 /** The subject's books with this textbook in place of any other one that could be chosen. */
 export const withTextbook = (

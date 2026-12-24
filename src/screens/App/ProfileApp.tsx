@@ -5,6 +5,7 @@ import { stageOf } from '../../config/stages.ts';
 import type { Celebration } from '../../domain/celebrate.ts';
 import { makeIsFree, weekday } from '../../domain/dates.ts';
 import { buildProgress } from '../../domain/progress.ts';
+import { suggestionsFor } from '../../domain/suggestions.ts';
 import type { Ctx, ID, ProfileData } from '../../domain/types.ts';
 import { Journey } from '../Journey/Journey.tsx';
 import { singleGoal } from '../../db/pack.ts';
@@ -16,7 +17,7 @@ import { packsPageOn, shareOn } from '../../config/flags.ts';
 import { PacksScreen } from '../Settings/PacksScreen.tsx';
 import { CelebrationDialog, partyFor, partyText } from '../../ui/Celebration/Celebration.tsx';
 import { AppContext, type AppState } from '../../app/context.ts';
-import { remember, useCalendar, useToday } from '../../app/hooks.ts';
+import { remember, useCalendar, useOfficialPacks, useToday } from '../../app/hooks.ts';
 
 interface Props {
   data: ProfileData;
@@ -32,7 +33,8 @@ export function ProfileApp({ data, path, fresh, onFreshDone, switchTo }: Props) 
   const [parent, setParent] = useState(fresh && profile.editGate === 'hold'),
     [event, setEvent] = useState<{ event: Celebration; pieces: number } | null>(null);
   const today = useToday(),
-    calendar = useCalendar(profile.region, today);
+    calendar = useCalendar(profile.region, today),
+    packs = useOfficialPacks();
   const stage = stageOf(profile),
     progress = buildProgress(data);
 
@@ -71,6 +73,7 @@ export function ProfileApp({ data, path, fresh, onFreshDone, switchTo }: Props) 
     canEdit: parent || profile.editGate === 'none',
     neutral: profile.editGate === 'none',
     subject: (id) => data.subjects.find((x) => x.id === id),
+    suggestions: suggestionsFor(packs, profile),
     run: (action, note) => attempt(action.then((c) => celebrate(c, note))),
     switchTo,
     calendar,

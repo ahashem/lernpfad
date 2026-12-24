@@ -261,3 +261,8 @@ export interface Suggestions {
   ordered: boolean;
   books: { textbook: string | null; topics: string[] }[];
 }
+/** An entry of the file with the official topics: a pack and the states it is made for. */
+export interface OfficialPack {
+  regions: string[];
+  pack: { grade?: number; subjects: { key?: string; topics?: Suggestions }[] };
+}
