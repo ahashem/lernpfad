@@ -15,14 +15,14 @@ export function useTask(
 ) {
   const { data, ctx, subject, run } = useApp();
   const key = taskKey(item.goalId, item.stepId, item.taskId),
+    sub = subject(goal.subjectId),
     when = goal.date && goal.date >= ctx.today ? t.time.left(diffDays(ctx.today, goal.date)) : '';
   return {
-    sub: subject(goal.subjectId),
+    sub,
     text: task.book ? `${task.book}: ${task.text}` : task.text,
-    // A plan entry is named after its one task, so its second line is the subject.
-    context: [goal.title === task.text ? subject(goal.subjectId)?.name : goal.title, when]
-      .filter(Boolean)
-      .join(', '),
+    // Homework and plan entries are named after their one task, so only the subject says more.
+    context: goal.title === task.text ? [sub?.name] : [sub?.name, goal.title],
+    when,
     tick: () => {
       if (!firstTap(key)) return;
       if (!done) onTicked(item);

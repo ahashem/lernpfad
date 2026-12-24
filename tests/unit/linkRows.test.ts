@@ -136,5 +136,5 @@ it("leaves out the app's standard steps and sends edited ones", async () => {
 it('notices a change of the standard steps that sent links leave out', () => {
   const types = ['exam', 'vocab', 'test', 'project'] as const;
   const all = JSON.stringify(types.map((type) => templateSections(type, () => '')));
-  expect(createHash('sha256').update(all).digest('hex').slice(0, 16)).toBe('45bc0af0391c89f2');
+  expect(createHash('sha256').update(all).digest('hex').slice(0, 16)).toBe('84a4810fb0825c13');
 });

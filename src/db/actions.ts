@@ -1,7 +1,7 @@
 import { badgesNow } from '../domain/badges.ts';
 import { celebrate, type Celebration } from '../domain/celebrate.ts';
 import { buildProgress, complete, countGoal, samePeriod } from '../domain/progress.ts';
-import { buildPlan, loadOf, resolvePlan, swapItem } from '../domain/today.ts';
+import { buildPlan, loadOf, resolvePlan, sameItem, swapItem, tasksOf } from '../domain/today.ts';
 import type {
   Ctx,
   Day,
@@ -173,6 +173,17 @@ export const addHomework = (goal: Goal, today: Day): Promise<void> =>
     if (!plan || loadOf(d, today) === 0) return;
     const fresh = buildPlan({ ...d, goals: [goal] }, today, 0);
     if (fresh.length) await tx.put('plans', { ...plan, items: [...plan.items, ...fresh] });
+  });
+
+/** The child begins homework that could still wait: what is left of it joins the tasks of today. */
+export const startHomework = (goal: Goal, today: Day): Promise<void> =>
+  write(async (tx) => {
+    const d = await loadProfile(tx, goal.profileId);
+    if (!d) return;
+    const items = d.plans.find((p) => p.day === today)?.items ?? [];
+    const left = resolvePlan(d, tasksOf(goal), today, buildProgress(d)).filter((r) => !r.done);
+    const fresh = left.map((r) => r.item).filter((x) => !items.some((y) => sameItem(x, y)));
+    await tx.put('plans', { profileId: d.profile.id, day: today, items: [...items, ...fresh] });
   });
 
 /** False if there is nothing to swap in. */

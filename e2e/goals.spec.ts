@@ -112,6 +112,22 @@ test('before anything is entered the day is never called free', async ({ page })
   await expect(page.getByLabel('Was ist zu tun?')).toBeVisible();
 });
 
+test('homework for a later day can be started today', async ({ page }) => {
+  const d = child(6);
+  d.goals = [];
+  await open(page, [d]);
+  const today = page.getByRole('region', { name: 'Aufgaben für heute' });
+  await today.getByRole('button', { name: /^Eine Hausaufgabe/ }).click();
+  await page.getByLabel('Was ist zu tun?').fill('Arbeitsblatt');
+  await page.getByLabel('Bis wann?').fill('2026-12-25');
+  await page.getByRole('button', { name: 'Eintragen' }).click();
+  await expect(today).toContainText('„Arbeitsblatt“ hat noch Zeit bis Fr., 25. Dezember.');
+  await today.getByRole('button', { name: 'Schon heute anfangen' }).click();
+  await expect(today).toContainText('Fach 1, in 3 Tagen');
+  await today.getByRole('button', { name: 'Geschafft: Arbeitsblatt' }).click();
+  await expect(today.getByRole('heading', { name: 'Fertig für heute!' })).toBeVisible();
+});
+
 test('from Klasse 5 a child plans the week alone, up to two things a day', async ({
   page,
   isMobile,

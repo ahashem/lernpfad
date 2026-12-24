@@ -15,6 +15,7 @@ import { Head } from './Head.tsx';
 import { Routines } from './Routines.tsx';
 import s from './TodayCard.module.css';
 import { TodayItem } from './TodayItem.tsx';
+import { WaitingHomework } from './WaitingHomework.tsx';
 import { useDay } from './useDay.ts';
 
 /** A parent throws away today's tasks and lets the app pick again. */
@@ -51,7 +52,7 @@ export function TodayCard({
   const { data, ctx } = useApp();
   const { profile } = data,
     today = ctx.today;
-  const { free, items, mood, rows } = useDay(),
+  const { free, items, mood, rows, waiting } = useDay(),
     finished = mood === 'done';
   const shown = useRef<PlanItem[]>([]);
   const [ticked, setTicked] = useState<PlanItem | null>(null);
@@ -95,6 +96,7 @@ export function TodayCard({
         </Head>
       )}
       {!celebrating && list(items.filter((r) => r.done && r !== now))}
+      {waiting && <WaitingHomework goal={waiting} />}
       {now && (
         <NowCard
           key={keyOf(now)}

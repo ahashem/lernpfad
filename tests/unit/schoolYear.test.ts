@@ -64,6 +64,14 @@ it('a change of school is undone with the grade, also in a restored copy', async
   await undoYear(copy!);
   expect((await load(copy)).profile.schoolType).toBeUndefined();
 });
+it('taking the school type back at a new year clears it, and undo restores it', async () => {
+  await seed();
+  await updateProfile('p', { schoolType: 'gymnasium' });
+  await startYear('p', { ...next, schoolType: null });
+  expect((await load()).profile.schoolType).toBeUndefined();
+  await undoYear('p');
+  expect((await load()).profile.schoolType).toBe('gymnasium');
+});
 it('undo covers only the latest start, and the same stage keeps the motto', async () => {
   await seed();
   await startYear('p', next);
