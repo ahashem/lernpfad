@@ -4,7 +4,7 @@ export const packsPage = {
     title: 'Pakete',
     open: 'Pakete ansehen',
     official: 'Themenvorschläge',
-    officialFor: 'Für Klasse 5 Gymnasium in Berlin und Brandenburg.',
+    officialFor: 'Passend zur Klassenstufe, für das Gymnasium in Berlin und Brandenburg.',
     none: (nickname: string) => `Für ${nickname} haben wir noch keine Themenvorschläge.`,
     pick: 'Themen für eine Klassenarbeit wählen',
     addSubject: 'Legt das Fach in den Einstellungen an, um die Themen zu nutzen.',
