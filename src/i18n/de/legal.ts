@@ -57,13 +57,13 @@ const privacy = (who: Owner): LegalSection[] => [
       [
         'Profil: Spitzname, Emoji, Klassenstufe, Schuljahr, Bundesland und Schulart (falls angegeben), Motto und Einstellungen',
         'Lernen: Fächer, Bücher, Ziele mit Terminen, Aufgaben und eigene Texte',
-        'Fortschritt: erledigte Aufgaben und Selbsteinschätzungen (mit Zeitpunkt, auch wenn ihr sie zurücknehmt), Ergebnisse mit Notizen, Lerntage, freie Tage, Abzeichen und der Plan für den Tag',
+        'Fortschritt: erledigte Aufgaben und Selbsteinschätzungen (mit Zeitpunkt, auch wenn ihr sie zurücknehmt), Ergebnisse mit Notizen, Lerntage, freie Tage, Abzeichen, vorzeitig geöffnete Abschnitte und der Plan für den Tag',
         ...(shareOn()
           ? [
               'Fundstücke: Pakete, deren Link oder Datei ihr geöffnet habt, wann das war und was ihr daraus übernommen habt. Höchstens 30 bleiben. Jedes könnt ihr einzeln entfernen.',
             ]
           : []),
-        'Technik: welches Profil zuletzt offen war, welche Hinweise zur App ein Kind noch nicht gesehen hat, das gewählte Aussehen, der Zeitpunkt der letzten Sicherung und die Dateien der App, damit sie ohne Internet funktioniert',
+        'Technik: welches Profil zuletzt offen war, welche Hinweise zur App ein Kind noch nicht gesehen hat, das gewählte Aussehen, der Zeitpunkt der letzten Sicherung, der Tag, an dem ihr die Erinnerung zum Installieren geschlossen habt, und die Dateien der App, damit sie ohne Internet funktioniert',
       ],
       'Ich habe keinen Zugriff auf diese Daten. Die Speicherung ist unbedingt erforderlich, damit die App das tun kann, wofür ihr sie öffnet (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies setzt die App nicht.',
       'Die Daten bleiben gespeichert, bis ihr sie löscht oder der Browser sie entfernt. Ein einzelnes Profil löscht ihr in den Einstellungen der App. Alles zusammen löscht ihr in den Einstellungen des Browsers unter den Website-Daten.',
