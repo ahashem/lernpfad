@@ -73,7 +73,12 @@ export function TodayCard({
   // The last task may still wait for its face. The day is celebrated after that.
   const celebrating = finished && !now;
   const homework = (
-    <button type="button" className={`${shared.btn} ${s.homework}`} onClick={onHomework}>
+    <button
+      type="button"
+      className={`${shared.btn} ${s.homework}`}
+      data-tour="homework"
+      onClick={onHomework}
+    >
       <IconPlus size={20} aria-hidden />
       {t.homework.add}
     </button>
@@ -87,7 +92,12 @@ export function TodayCard({
       </ol>
     );
   return (
-    <section className={s.card} data-finished={finished || undefined} aria-label={t.today.region}>
+    <section
+      className={s.card}
+      data-tour="today"
+      data-finished={finished || undefined}
+      aria-label={t.today.region}
+    >
       {celebrating ? (
         <DoneDay count={items.length}>{list(items)}</DoneDay>
       ) : (

@@ -1,0 +1,91 @@
+.tour {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--c-ink);
+}
+.tour::backdrop {
+  background: none;
+}
+/* Its shadow darkens everything else. */
+.light {
+  position: absolute;
+  inset-block-start: var(--top);
+  inset-inline-start: var(--left);
+  inline-size: var(--width);
+  block-size: var(--height);
+  border: var(--bw-select) solid var(--c-sun);
+  border-radius: var(--r-panel);
+  box-shadow: 0 0 0 200vmax var(--c-scrim);
+}
+.arrow {
+  position: absolute;
+  inset-block-start: var(--edge);
+  inset-inline-start: var(--center);
+  inline-size: 20px;
+  block-size: 20px;
+  background: var(--c-panel);
+  transform: translate(-50%, -30%) rotate(45deg);
+}
+.tour[data-above] .arrow {
+  transform: translate(-50%, -70%) rotate(45deg);
+}
+.bubble {
+  position: absolute;
+  inset-block-start: var(--edge);
+  inset-inline-start: var(--bubble);
+  inline-size: min(420px, 100vw - var(--sp-6));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border-radius: var(--r-panel);
+  background: var(--c-panel);
+  transform: translateX(-50%);
+}
+.tour[data-above] .bubble {
+  transform: translate(-50%, -100%);
+}
+.text {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-weight: var(--fw-label);
+}
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  margin-block-start: calc(-1 * var(--sp-3));
+  margin-inline-end: calc(-1 * var(--sp-3));
+}
+.count {
+  margin-inline-end: auto;
+  color: var(--c-ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
+}
+.offer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-panel);
+  background: var(--c-sun);
+  color: var(--c-on-sun);
+  font-weight: var(--fw-label);
+}
+.offer .no {
+  color: inherit;
+  padding-inline: var(--sp-3);
+}

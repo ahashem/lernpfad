@@ -71,6 +71,7 @@ export function NowCard({
             <button
               type="button"
               className={`${shared.primary} ${s.doneButton}`}
+              data-tour="tick"
               aria-label={t.today.doneLabel(text)}
               onClick={tick}
             >

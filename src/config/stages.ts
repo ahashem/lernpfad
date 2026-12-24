@@ -5,6 +5,8 @@ export type CelebrationMode = 'full' | 'reduced' | 'toast';
 
 export interface Stage {
   id: StageId;
+  /** Which stops the tour of the app has, and how it speaks. */
+  tour: 'first' | 'reader' | 'teen';
   grades: readonly [number, number];
   skin: Skin;
   bodyPx: 16 | 18 | 20;
@@ -33,6 +35,7 @@ export interface Stage {
 export const STAGES: Record<StageId, Stage> = {
   S1: {
     id: 'S1',
+    tour: 'first',
     grades: [1, 2],
     skin: 'wald',
     bodyPx: 20,
@@ -53,6 +56,7 @@ export const STAGES: Record<StageId, Stage> = {
   },
   S2: {
     id: 'S2',
+    tour: 'first',
     grades: [3, 4],
     skin: 'wald',
     bodyPx: 18,
@@ -73,6 +77,7 @@ export const STAGES: Record<StageId, Stage> = {
   },
   S3: {
     id: 'S3',
+    tour: 'reader',
     grades: [5, 6],
     skin: 'wald',
     bodyPx: 16,
@@ -93,6 +98,7 @@ export const STAGES: Record<StageId, Stage> = {
   },
   S4: {
     id: 'S4',
+    tour: 'teen',
     grades: [7, 10],
     skin: 'heft',
     bodyPx: 16,
@@ -113,6 +119,7 @@ export const STAGES: Record<StageId, Stage> = {
   },
   S5: {
     id: 'S5',
+    tour: 'teen',
     grades: [11, 13],
     skin: 'heft',
     bodyPx: 16,
