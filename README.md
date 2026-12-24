@@ -44,11 +44,11 @@ Every merge into `main` publishes it once the checks have passed. For that, the 
 
 Only the settings differ from production: staging has no `LERNPFAD_OWNER`. So the imprint and the privacy page say that the details are missing, and a `noindex` tag asks search engines not to list the site. It is still open to everyone who has the address, so do not give it to other families.
 
-**Year packs:** suggested topics for Klasse 5 to 10 Gymnasium, Klasse 5 and 6 Grundschule, and Klasse 7 to 10 ISS (Berlin) and Oberschule or Gesamtschule (Brandenburg) are on in every build. Settings has a page “Pakete” that lists them. The same page offers up to four daily routines (“Alltag”) for each Klasse; they are in `public/packs/routines.json`. To switch both off, set `LERNPFAD_PACKS` to `false`: for staging as a repository variable under Settings > Secrets and variables > Actions > Variables, followed by “Re-run all jobs” on the latest “Publish staging” run; on Cloudflare as a build variable.
+**Year packs:** suggested topics for Klasse 5 to 10 Gymnasium, Klasse 5 and 6 Grundschule, and Klasse 7 to 10 ISS (Berlin) and Oberschule or Gesamtschule (Brandenburg) are on in every build. Settings has a page “Pakete” that lists them. The same page offers up to four daily routines (“Alltag”) for each Klasse; they are in `public/packs/routines.json`. To switch the year packs and these routines off, set `LERNPFAD_PACKS` to `false`: for staging as a repository variable under Settings > Secrets and variables > Actions > Variables, followed by “Re-run all jobs” on the latest “Publish staging” run; on Cloudflare as a build variable.
 
 **Trying sharing by link:** off by default. To switch it on, set the repository variable `LERNPFAD_SHARE` to `true` in the same place, or locally with `LERNPFAD_SHARE=true npm run dev`. It adds “Als Link teilen” to a saved goal, opens such links, and adds its paragraph to the privacy text.
 
-**Trying the Muslim daily routine pack:** off by default, and switched the same way with `LERNPFAD_MUSLIM_PACK`. It then stands with the other daily routines on the page “Pakete”. The lists are in `public/packs/muslim.json`.
+**Muslim daily routine pack:** on in every build. It stands with the other daily routines on the page “Pakete”, and nothing is added to a child until a parent takes it over. The lists are in `public/packs/muslim.json`. It has its own switch: set `LERNPFAD_MUSLIM_PACK` to `false` in the same places. `LERNPFAD_PACKS` does not switch it off.
 
 **What GitHub cannot do:** it ignores `dist/_headers`. The page itself still sets the content security policy and the referrer rule. Lost are `frame-ancestors` (other sites can show the app in a frame), `nosniff`, our own `Strict-Transport-Security` and the long caching.
 
