@@ -33,3 +33,16 @@ for (const grade of [1, 9])
     await openSettings(page);
     await check();
   });
+
+test('keeps the suggested topics without a network', async ({ page, context }) => {
+  const data = child(5);
+  data.profile.region = 'DE-BE';
+  await open(page, [data]);
+  await page.evaluate(async () => navigator.serviceWorker.ready);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Aufgaben für heute' })).toBeVisible();
+  await openSettings(page);
+  await page.getByRole('link', { name: 'Pakete ansehen' }).click();
+  await expect(page.getByText('Mathe', { exact: true })).toBeVisible();
+});

@@ -3,9 +3,9 @@ export const packsPage = {
   packsPage: {
     title: 'Pakete',
     open: 'Pakete ansehen',
-    official: 'Offizielle Pakete',
+    official: 'Themenvorschläge',
     officialFor: 'Für Klasse 5 Gymnasium in Berlin und Brandenburg.',
-    none: (nickname: string) => `Für ${nickname} haben wir noch kein offizielles Paket.`,
+    none: (nickname: string) => `Für ${nickname} haben wir noch keine Themenvorschläge.`,
     pick: 'Themen für eine Klassenarbeit wählen',
     addSubject: 'Legt das Fach in den Einstellungen an, um die Themen zu nutzen.',
     saved: 'Gespeichert.',
