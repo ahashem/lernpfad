@@ -1,5 +1,5 @@
 import { useState, useTransition } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { adoptPack, hasAlready, ownSubject } from '../../db/adopt.ts';
 import type { Pack, PackSubject } from '../../db/packSchema.ts';
@@ -34,6 +34,7 @@ export function AdoptPack({ pack, onDone }: { pack: Pack; onDone: () => void }) 
     [days, setDays] = useState<Record<string, number[]>>({}),
     [start, setStart] = useState(ctx.today),
     [saving, startSaving] = useTransition();
+  const words = useWords(t.adopt);
   /** Undefined for what belongs to no subject, null for a new subject. */
   const target = (entry: PackSubject, i: number): ID | null | undefined => {
     if (!entry.name) return undefined;
@@ -47,7 +48,7 @@ export function AdoptPack({ pack, onDone }: { pack: Pack; onDone: () => void }) 
     pack,
     data,
     { off, picked: days, start: week1, targets },
-    { today: ctx.today, perDay: stage.planPerDay },
+    { today: ctx.today, perDay: stage.planPerDay, already: words.already },
   );
   const parts = partsOf(pack, targets, choices);
   const choiceAt = (i: number, j: number) => choices.find((c) => c.key === keyOf(i, j))!;
@@ -97,7 +98,7 @@ export function AdoptPack({ pack, onDone }: { pack: Pack; onDone: () => void }) 
 
   return (
     <>
-      <p className={shared.help}>{t.adopt.rest}</p>
+      <p className={shared.help}>{words.rest}</p>
       {choices.some((c) => c.monday && !c.already && !off.has(c.key)) && (
         <label className={shared.field}>
           {t.adopt.week1}

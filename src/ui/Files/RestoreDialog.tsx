@@ -1,3 +1,4 @@
+import { useWords } from '../../app/context.ts';
 import { useState, useTransition } from 'react';
 import { attempt } from '../../app/feedback.ts';
 import { readBackup, restoreBackup, type RestoreChoice } from '../../db/backup.ts';
@@ -23,13 +24,14 @@ export function RestoreDialog({
   onDone: (ids: ID[]) => void;
 }) {
   const known = new Set((useProfiles() ?? []).map((p) => p.id));
+  const words = useWords(t.restore);
   const [list, setList] = useState<ProfileData[] | null>(null),
     [choices, setChoices] = useState<Record<ID, RestoreChoice>>({}),
     [error, setError] = useState(''),
     [saving, startSaving] = useTransition();
   const apply = async () => {
     if (list!.some((d) => known.has(d.profile.id) && !choices[d.profile.id])) {
-      setError(t.restore.needPick);
+      setError(words.needPick);
       return;
     }
     onDone(await restoreBackup(list!, (id) => (known.has(id) ? choices[id]! : 'add')));

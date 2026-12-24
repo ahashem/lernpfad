@@ -1,3 +1,4 @@
+import { useWords } from '../../app/context.ts';
 import { useState } from 'react';
 import { newId } from '../../db/newId.ts';
 import { LIMITS, withinLimits } from '../../db/schema.ts';
@@ -20,6 +21,7 @@ export function PasteEditor({
 }) {
   // The checklist as it was before pasting: every new version of the text is matched against it.
   const [before] = useState(sections);
+  const words = useWords(t.editor);
   const read = (text: string) => {
     const { sections: parsed, asides } = parseChecklist(text, books, newId);
     return { text, asides, merge: mergeChecklist(before, parsed) };
@@ -32,10 +34,10 @@ export function PasteEditor({
   };
   return (
     <div className={shared.stack}>
-      <p className={shared.help}>{t.editor.pasteHelp}</p>
+      <p className={shared.help}>{words.pasteHelp}</p>
       <details>
         <summary>{t.editor.pasteFormat}</summary>
-        <p className={shared.help}>{t.editor.pasteFormatHelp}</p>
+        <p className={shared.help}>{words.pasteFormatHelp}</p>
       </details>
       <label className={shared.field}>
         {t.editor.pasteLabel}

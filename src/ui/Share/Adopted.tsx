@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { previewUndo, undoAdoption, type UndoPreview } from '../../db/adopt.ts';
 import type { Goal, ID, Profile } from '../../domain/types.ts';
@@ -27,6 +27,7 @@ function Lines({ title, lines }: { title: string; lines: string[] }) {
 
 function Effects({ preview }: { preview: UndoPreview }) {
   const { gone, kept, removed, shelved, subjects } = preview;
+  const words = useWords(t.undo);
   const named = (g: Goal) => {
     const subject = subjects.find((x) => x.id === g.subjectId);
     return subject ? `${subject.name}: ${g.title}` : g.title;
@@ -42,7 +43,7 @@ function Effects({ preview }: { preview: UndoPreview }) {
     <>
       {goes.length === 0 && <p>{t.undo.nothing}</p>}
       <Lines title={t.undo.goes} lines={goes} />
-      <Lines title={t.undo.stays} lines={sorted(kept)} />
+      <Lines title={words.stays} lines={sorted(kept)} />
     </>
   );
 }

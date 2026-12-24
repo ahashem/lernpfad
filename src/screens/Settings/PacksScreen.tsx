@@ -1,5 +1,5 @@
 import IconArrowLeft from '@tabler/icons-react/icons/IconArrowLeft';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { muslimPackOn, packsOn, shareOn } from '../../config/flags.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
@@ -10,6 +10,7 @@ import s from './Settings.module.css';
 
 export function PacksScreen() {
   const { canEdit } = useApp();
+  const words = useWords(t.settings);
   return (
     <main className={s.page}>
       <header className={shared.row}>
@@ -19,7 +20,7 @@ export function PacksScreen() {
         </a>
         <h1>{canEdit ? t.packsPage.title : t.settings.gateTitle}</h1>
       </header>
-      {!canEdit && <p>{t.settings.gateText}</p>}
+      {!canEdit && <p>{words.gateText}</p>}
       {canEdit && packsOn() && (
         <section className={shared.stack} aria-label={t.packsPage.official}>
           <h2>{t.packsPage.official}</h2>

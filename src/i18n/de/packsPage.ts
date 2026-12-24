@@ -9,8 +9,11 @@ export const packsPage = {
     none: (nickname: string) => `Für ${nickname} haben wir noch keine Themenvorschläge.`,
     unanswered:
       'Kein Gymnasium? Wählt die Schulart in den Einstellungen, damit nichts Falsches vorgeschlagen wird.',
+    unansweredNeutral:
+      'Kein Gymnasium? Wähle die Schulart in den Einstellungen, damit nichts Falsches vorgeschlagen wird.',
     pick: 'Themen für eine Klassenarbeit wählen',
     addSubject: 'Legt das Fach in den Einstellungen an, um die Themen zu nutzen.',
+    addSubjectNeutral: 'Lege das Fach in den Einstellungen an, um die Themen zu nutzen.',
     saved: 'Gespeichert.',
     back: 'Zurück zu den Einstellungen',
   },

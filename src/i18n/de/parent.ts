@@ -40,11 +40,17 @@ export const parent = {
     addTask: 'Aufgabe hinzufügen',
     details: 'Mehr Angaben',
     emptyList:
+      'Ihr habt eine Nachricht oder eine Themenliste? Wählt „Text einfügen“. Ohne Eintrag gilt die allgemeine Vorlage.',
+    emptyListNeutral:
       'Du hast eine Nachricht oder eine Themenliste? Wähle „Text einfügen“. Ohne Eintrag gilt die allgemeine Vorlage.',
     pasteHelp:
+      'Fügt ein, was ihr schon habt: eine Nachricht aus dem Klassenchat, die Liste der Lehrkraft oder Text, den euer Handy aus einem Foto kopiert hat. Jedes Thema in eine eigene Zeile.',
+    pasteHelpNeutral:
       'Füge ein, was du schon hast: eine Nachricht aus dem Klassenchat, die Liste der Lehrkraft oder Text, den dein Handy aus einem Foto kopiert hat. Jedes Thema in eine eigene Zeile.',
     pasteFormat: 'Genauer eintragen',
     pasteFormatHelp:
+      'Mit # beginnt ein Abschnitt. So trennt ihr: Schritt | Aufgabe; Aufgabe | Beispiel. Eine Zeile mit | wird genau so übernommen. Ohne Aufgabe zählt der Schritt selbst als Aufgabe.',
+    pasteFormatHelpNeutral:
       'Mit # beginnt ein Abschnitt. So trennst du: Schritt | Aufgabe; Aufgabe | Beispiel. Eine Zeile mit | wird genau so übernommen. Ohne Aufgabe zählt der Schritt selbst als Aufgabe.',
     asides: 'Nicht als Schritt erkannt',
     takeLine: 'Als Schritt übernehmen',
@@ -52,11 +58,15 @@ export const parent = {
     preview: 'Vorschau',
     suggest: 'Vorschläge',
     suggestFrom: `Vorschläge von ${APP_NAME}, nicht von eurer Schule.`,
+    suggestFromNeutral: `Vorschläge von ${APP_NAME}, nicht von deiner Schule.`,
     suggestFor: (school: string) =>
       `Passend zur Klassenstufe, für ${school} in Berlin und Brandenburg. Hakt nur an, was für diese Klassenarbeit angekündigt ist.`,
+    suggestForNeutral: (school: string) =>
+      `Passend zur Klassenstufe, für ${school} in Berlin und Brandenburg. Hake nur an, was für diese Klassenarbeit angekündigt ist.`,
     suggestOrder: 'In der Reihenfolge, die viele Schulen nutzen',
     suggestSection: 'Aus den Vorschlägen',
     bookAsk: (subject: string) => `Welches ${subject}buch habt ihr?`,
+    bookAskNeutral: (subject: string) => `Welches ${subject}buch hast du?`,
     bookKept: `Das Buch merkt sich ${APP_NAME} beim Fach, unter Einstellungen bei den Büchern.`,
     bookChange: 'Buch wechseln',
     bookOther: 'Anderes Buch? Selbst eintragen',
@@ -72,7 +82,7 @@ export const parent = {
     saveFirst: 'Zum Teilen oder Ablegen bitte erst die Änderungen speichern.',
     export: 'Als Pfad-Datei teilen',
     exportNote:
-      'Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht. Es werden keine Daten deines Kindes weitergegeben.',
+      'Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht. Es werden keine Daten eures Kindes weitergegeben.',
     exportNoteNeutral:
       'Seitenangaben sind in Ordnung, abgeschriebener Buchtext nicht. Dein Fortschritt wird nicht weitergegeben.',
     which: (what: string, name: string) => `${what}: ${name}`,
@@ -80,7 +90,7 @@ export const parent = {
   intro: {
     title: 'Mit kleinen Schritten zum nächsten Test',
     lead: (from: number, to: number) =>
-      `Für Schulkinder von Klasse ${from} bis ${to}: Dein Kind sieht jeden Tag, was dran ist, hakt es ab und kommt auf seinem Weg voran.`,
+      `Für Schulkinder von Klasse ${from} bis ${to}: Euer Kind sieht jeden Tag, was dran ist, hakt es ab und kommt auf seinem Weg voran.`,
     facts: ['Kostenlos', 'Ohne Konto und Anmeldung', 'Alle Daten bleiben auf diesem Gerät'],
     start: 'Jetzt starten',
     sample:
@@ -100,18 +110,18 @@ export const parent = {
     gradeField: 'Klasse',
     school: 'Ferien und Noten',
     region: 'Bundesland',
-    regionHint: 'Für die Ferien und die Themenvorschläge. Du kannst das auslassen.',
+    regionHint: 'Für die Ferien und die Themenvorschläge. Ihr könnt das auslassen.',
     scale: 'Noten',
     subjects: 'Fächer',
-    subjectsHint: 'Vorschläge. Wähle, was auf dem Stundenplan steht.',
+    subjectsHint: 'Vorschläge. Wählt, was auf dem Stundenplan steht.',
     custom: 'Eigenes Fach',
     customAdd: 'Fach hinzufügen',
     firstGoal: 'Das erste Ziel',
     finish: 'Los geht es',
-    needName: 'Bitte gib einen Spitznamen ein.',
-    needSubject: 'Bitte wähle mindestens ein Fach.',
+    needName: 'Bitte gebt einen Spitznamen ein.',
+    needSubject: 'Bitte wählt mindestens ein Fach.',
     installFirst:
-      'Auf dem iPhone oder iPad: Lege die Seite zuerst auf den Home-Bildschirm und richte sie dort ein.',
+      'Auf dem iPhone oder iPad: Legt die Seite zuerst auf den Home-Bildschirm und richtet sie dort ein.',
   },
   install: {
     short: 'Daten in Safari sichern',
@@ -119,12 +129,24 @@ export const parent = {
     title: 'Auf den Home-Bildschirm legen',
     why: 'Safari löscht Daten von Webseiten, die sieben Tage lang nicht benutzt werden. Als App auf dem Home-Bildschirm bleiben sie erhalten.',
     steps: [
+      'Tippt auf „Teilen“.',
+      'Wählt „Zum Home-Bildschirm“.',
+      `Öffnet ${APP_NAME} ab jetzt dort.`,
+    ],
+    stepsNeutral: [
       'Tippe auf „Teilen“.',
       'Wähle „Zum Home-Bildschirm“.',
       `Öffne ${APP_NAME} ab jetzt dort.`,
     ],
-    move: 'Die App hat einen eigenen Speicher. Nimm vorhandene Daten mit einer Sicherung mit.',
+    move: 'Die App hat einen eigenen Speicher. Nehmt vorhandene Daten mit einer Sicherung mit.',
+    moveNeutral:
+      'Die App hat einen eigenen Speicher. Nimm vorhandene Daten mit einer Sicherung mit.',
     macSteps: [
+      'Öffnet das Menü „Ablage“.',
+      'Wählt „Zum Dock hinzufügen“.',
+      `Öffnet ${APP_NAME} ab jetzt dort.`,
+    ],
+    macStepsNeutral: [
       'Öffne das Menü „Ablage“.',
       'Wähle „Zum Dock hinzufügen“.',
       `Öffne ${APP_NAME} ab jetzt dort.`,
@@ -134,7 +156,8 @@ export const parent = {
     title: 'Einstellungen',
     back: 'Zurück zum Pfad',
     gateTitle: 'Nur für Erwachsene',
-    gateText: 'Halte „Eltern“ auf der Startseite kurz gedrückt.',
+    gateText: 'Haltet „Eltern“ auf der Startseite kurz gedrückt.',
+    gateTextNeutral: 'Halte „Eltern“ auf der Startseite kurz gedrückt.',
     profile: 'Profil',
     stage: 'Stufe',
     stageHint: 'Die Stufe bestimmt Schriftgröße, Aufgabenlänge und Feiern.',
@@ -176,14 +199,20 @@ export const parent = {
     bookTitle: 'Buchtitel',
     addBook: 'Buch hinzufügen',
     pause:
+      'Tragt hier Pausen ein, zum Beispiel für eine Reise oder eine Krankheit. An diesen Tagen gibt es keine Aufgaben, und keine Serie endet.',
+    pauseNeutral:
       'Trage hier Pausen ein, zum Beispiel für eine Reise oder eine Krankheit. An diesen Tagen gibt es keine Aufgaben, und keine Serie endet.',
     holidays: 'Ferien und freie Tage',
     holidayFrom: 'von',
     holidayTo: 'bis',
     addFree: 'Freie Tage hinzufügen',
     noCalendar:
+      'Für dieses Schuljahr gibt es keine Feriendaten. Frei sind nur Sonntage und die Tage, die ihr hier eintragt.',
+    noCalendarNeutral:
       'Für dieses Schuljahr gibt es keine Feriendaten. Frei sind nur Sonntage und die Tage, die du hier einträgst.',
     noRegion:
+      'Kein Bundesland gewählt. Frei sind nur Sonntage und die Tage, die ihr hier eintragt.',
+    noRegionNeutral:
       'Kein Bundesland gewählt. Frei sind nur Sonntage und die Tage, die du hier einträgst.',
     calendarFrom: (y: string, src: string, d: string) =>
       `Feriendaten ${y}. Quelle: ${src}, Stand ${d}.`,
@@ -202,7 +231,7 @@ export const parent = {
     backupAll: 'Sicherung für alle Kinder',
     allName: 'alle',
     files: 'Pfad-Dateien',
-    filesText: 'Eine Pfad-Datei enthält eine Checkliste ohne Daten deines Kindes.',
+    filesText: 'Eine Pfad-Datei enthält eine Checkliste ohne Daten eures Kindes.',
     filesTextNeutral: 'Eine Pfad-Datei enthält eine Checkliste ohne deinen Fortschritt.',
     importPath: 'Pfad-Datei laden',
     year: 'Neues Schuljahr',
@@ -213,11 +242,13 @@ export const parent = {
     deleteProfile: 'Profil löschen',
     deleteText: (x: string) =>
       `Alle Daten von ${x} werden gelöscht. Das lässt sich nicht rückgängig machen.`,
-    deleteType: (x: string) => `Gib zur Bestätigung „${x}“ ein`,
+    deleteType: (x: string) => `Gebt zur Bestätigung „${x}“ ein`,
+    deleteTypeNeutral: (x: string) => `Gib zur Bestätigung „${x}“ ein`,
   },
   schoolType: {
     label: 'Schulart',
-    hint: 'Nur für die Themenvorschläge. Du kannst das auslassen.',
+    hint: 'Nur für die Themenvorschläge. Ihr könnt das auslassen.',
+    hintNeutral: 'Nur für die Themenvorschläge. Du kannst das auslassen.',
     unanswered: 'Keine Angabe',
     names: { grundschule: 'Grundschule', gymnasium: 'Gymnasium', other: 'Andere Schule' },
     /** As in "für das Gymnasium". */
@@ -257,7 +288,8 @@ export const parent = {
     confirm: 'Jetzt laden',
     done: 'Die Sicherung ist geladen.',
     pick: 'Was soll passieren?',
-    needPick: 'Bitte wähle für jedes vorhandene Profil, was passieren soll.',
+    needPick: 'Bitte wählt für jedes vorhandene Profil, was passieren soll.',
+    needPickNeutral: 'Bitte wähle für jedes vorhandene Profil, was passieren soll.',
     none: 'Diese Sicherung enthält kein Profil.',
   },
   importPath: {
@@ -272,7 +304,8 @@ export const parent = {
     json: 'Diese Datei ist keine gültige JSON-Datei.',
     size: 'Diese Datei ist zu groß.',
     format: `Diese Datei passt nicht zu ${APP_NAME}.`,
-    newer: 'Diese Datei stammt aus einer neueren Version. Aktualisiere zuerst diese Seite.',
+    newer: 'Diese Datei stammt aus einer neueren Version. Aktualisiert zuerst diese Seite.',
+    newerNeutral: 'Diese Datei stammt aus einer neueren Version. Aktualisiere zuerst diese Seite.',
     limits: 'Diese Datei enthält zu viele oder zu lange Einträge.',
     broken: 'Diese Datei ist beschädigt. Es wurde nichts geändert.',
   },

@@ -3,6 +3,7 @@ import { readPack, singleGoal } from '../../db/pack.ts';
 import type { Pack } from '../../db/packSchema.ts';
 import { FileError } from '../../db/schema.ts';
 import { keepPack, keptPack } from '../../db/shelf.ts';
+import { useWords } from '../../app/context.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 import { PackPreview } from '../../ui/Share/PackPreview.tsx';
@@ -15,11 +16,11 @@ const KEPT = `${SHELF_PATH}/`;
 /** A shared link, or a pack that was kept from one. */
 export const isPackPath = (path: string): boolean => path.startsWith(LINK) || path.startsWith(KEPT);
 
-type Read = { pack?: Pack; error?: string; unsaved?: boolean };
+type Read = { pack?: Pack; gone?: boolean; failed?: FileError['code']; unsaved?: boolean };
 async function open(path: string): Promise<Read> {
   if (path.startsWith(KEPT)) {
     const pack = await keptPack(path.slice(KEPT.length));
-    return pack ? { pack } : { error: t.shelf.gone };
+    return pack ? { pack } : { gone: true };
   }
   const pack = await readPack(path.slice(LINK.length));
   // The preview stays usable when the pack cannot be kept.
@@ -42,9 +43,10 @@ function Held({
   replaces: ((pack: Pack) => boolean) | undefined;
   children: ReactNode;
 }) {
+  const { from } = useWords(t.pack);
   return (
     <>
-      <p>{t.pack.from}</p>
+      <p>{from}</p>
       <HomeScreenHint path={path} />
       {unsaved && (
         <p className={shared.error} role="alert">
@@ -55,6 +57,13 @@ function Held({
       {children}
     </>
   );
+}
+
+/** Why there is no pack to show. */
+function useFailure(read: Read | null): string | undefined {
+  const errors = useWords(t.pack.error);
+  if (read?.gone) return t.shelf.gone;
+  return read?.failed && errors[read.failed];
 }
 
 /** The page a shared link opens: what it holds, and below it what can be done with that. */
@@ -75,23 +84,23 @@ export function PackScreen({
       if (live) setRead({ path, ...result });
     };
     open(path).then(show, (e: unknown) => {
-      const code = e instanceof FileError ? e.code : 'broken';
-      show({ error: t.pack.error[code] });
+      show({ failed: e instanceof FileError ? e.code : 'broken' });
     });
     return () => {
       live = false;
     };
   }, [path]);
   const current = read?.path === path ? read : null;
+  const error = useFailure(current);
   const several = current?.pack && !singleGoal(current.pack);
   const kept = path.startsWith(KEPT);
   return (
     <main className={`${shared.stack} ${s.page}`}>
       <h1>{several ? t.packView.title : t.pack.title}</h1>
       {!current && <p role="status">{t.pack.reading}</p>}
-      {current?.error && (
+      {error && (
         <p className={shared.error} role="alert">
-          {current.error}
+          {error}
         </p>
       )}
       {current?.pack && (

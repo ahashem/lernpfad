@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
 import { fileSafe, saveFile } from '../../app/hooks.ts';
 import { deleteGoal, setGoalDone } from '../../db/goals.ts';
@@ -26,7 +26,8 @@ export function GoalActions({
   changed: boolean;
   onClose: (saved?: ID) => void;
 }) {
-  const { data, neutral } = useApp();
+  const { data } = useApp();
+  const words = useWords(t.editor);
   const [asking, setAsking] = useState(false),
     [linking, setLinking] = useState(false);
   const closed = goal.doneAt !== undefined || goal.shelvedIn !== undefined;
@@ -40,7 +41,7 @@ export function GoalActions({
   return (
     <>
       <section className={s.more}>
-        <p className={shared.help}>{neutral ? t.editor.exportNoteNeutral : t.editor.exportNote}</p>
+        <p className={shared.help}>{words.exportNote}</p>
         {changed && <p className={shared.help}>{t.editor.saveFirst}</p>}
         <div className={shared.row}>
           {/* Homework is not part of a pack, so it cannot be shared once packs are on. */}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
 import { newId } from '../../db/newId.ts';
 import { saveSubject } from '../../db/subjects.ts';
@@ -28,6 +28,7 @@ export function SuggestionList({
 }) {
   const { profile } = useApp().data,
     [changing, setChanging] = useState(false);
+  const words = useWords(t.editor);
   const choose = async (title: string) => {
     const books = withTextbook(subject.books, textbooks, title);
     if (await attempt(saveSubject({ ...subject, books }))) setChanging(false);
@@ -35,7 +36,7 @@ export function SuggestionList({
   if (!chosen || changing)
     return (
       <div className={shared.stack}>
-        <h4>{t.editor.bookAsk(subject.name)}</h4>
+        <h4>{words.bookAsk(subject.name)}</h4>
         {textbooks.map((title) => (
           <button
             key={title}
@@ -57,8 +58,7 @@ export function SuggestionList({
   return (
     <div className={shared.stack}>
       <p className={s.preview}>
-        <b>{t.editor.suggestFrom}</b>{' '}
-        {t.editor.suggestFor(t.schoolType.forTopics[schoolTypeOf(profile)])}
+        <b>{words.suggestFrom}</b> {words.suggestFor(t.schoolType.forTopics[schoolTypeOf(profile)])}
       </p>
       {textbook && (
         <div className={shared.row}>

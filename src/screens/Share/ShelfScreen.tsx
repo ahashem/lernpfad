@@ -5,6 +5,7 @@ import { useProfiles } from '../../db/index.ts';
 import type { Pack } from '../../db/packSchema.ts';
 import { removePack, useKeptPacks, type Kept } from '../../db/shelf.ts';
 import type { Profile } from '../../domain/types.ts';
+import { useWords } from '../../app/context.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../../ui/Dialog/Dialog.tsx';
 import { Adopted } from '../../ui/Share/Adopted.tsx';
@@ -42,6 +43,7 @@ function Entry({ kept: { row, pack, title }, profiles, Heading }: EntryProps) {
     return profile ? [{ profile, at }] : [];
   });
   const remove = () => void attempt(removePack(row));
+  const { removeNote } = useWords(t.undo);
   return (
     <li className={`${shared.panel} ${shared.stack} ${s.entry}`}>
       <Heading>{name}</Heading>
@@ -71,7 +73,7 @@ function Entry({ kept: { row, pack, title }, profiles, Heading }: EntryProps) {
       </div>
       {removing && (
         <Dialog title={t.undo.remove} onClose={() => setRemoving(false)}>
-          <p>{t.undo.removeNote}</p>
+          <p>{removeNote}</p>
           <div className={shared.end}>
             <button type="button" className={shared.primary} onClick={remove}>
               {t.shelf.remove}
@@ -87,17 +89,18 @@ function Entry({ kept: { row, pack, title }, profiles, Heading }: EntryProps) {
 export function Shelf({ heading }: { heading: 'h2' | 'h3' }) {
   const kept = useKeptPacks();
   const profiles = useProfiles() ?? [];
+  const words = useWords(t.shelf);
   return (
     <>
-      <p>{t.shelf.intro}</p>
+      <p>{words.intro}</p>
       <OpenPack />
-      {kept?.length === 0 && <p>{t.shelf.empty}</p>}
+      {kept?.length === 0 && <p>{words.empty}</p>}
       <ul className={shared.stack}>
         {kept?.map((k) => (
           <Entry key={k.row.id} kept={k} profiles={profiles} Heading={heading} />
         ))}
       </ul>
-      <p className={shared.help}>{t.shelf.note}</p>
+      <p className={shared.help}>{words.note}</p>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { useWords } from '../../app/context.ts';
 import { schoolTypes } from '../../domain/schoolType.ts';
 import type { Profile, SchoolType } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -13,6 +14,7 @@ export function SchoolTypeField({
   value: SchoolType | undefined;
   onChange: (value: SchoolType | undefined) => void;
 }) {
+  const words = useWords(t.schoolType);
   const offered = schoolTypes(child);
   if (!offered.length) return null;
   return (
@@ -29,7 +31,7 @@ export function SchoolTypeField({
           </option>
         ))}
       </select>
-      <span className={shared.help}>{t.schoolType.hint}</span>
+      <span className={shared.help}>{words.hint}</span>
     </label>
   );
 }

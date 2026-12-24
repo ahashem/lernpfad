@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import type { EffectiveStage } from '../config/stages.ts';
 import type { Celebration } from '../domain/celebrate.ts';
 import type { Progress } from '../domain/progress.ts';
+import { forStudent } from '../domain/wording.ts';
 import type { Ctx, DayRange, ID, ProfileData, Subject, Suggestions } from '../domain/types.ts';
 
 export interface AppState {
@@ -14,7 +15,7 @@ export interface AppState {
   setParent: (on: boolean) => void;
   /** Editing is allowed: parent mode, or a profile without a gate. */
   canEdit: boolean;
-  /** Students who edit their own goals get neutral wording. */
+  /** No lock: the child edits the goals and opens the settings. */
   neutral: boolean;
   subject: (id: ID | undefined) => Subject | undefined;
   /** Suggested topics for this child, by subject key. */
@@ -30,6 +31,13 @@ export interface AppState {
   };
 }
 export const AppContext = createContext<AppState | null>(null);
+/**
+ * A section of texts for whoever reads it: "du" for a student from Klasse 7, else "ihr".
+ * Screens without a child are for parents.
+ */
+export function useWords<T extends object>(words: T): T {
+  return useContext(AppContext)?.stage.student ? forStudent(words) : words;
+}
 export function useApp(): AppState {
   const v = useContext(AppContext);
   if (!v) throw new Error('AppContext is missing');

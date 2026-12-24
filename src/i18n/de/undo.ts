@@ -10,11 +10,14 @@ export const undo = {
     goes: 'Das wird entfernt:',
     nothing: 'Es wird nichts entfernt.',
     stays: 'Das bleibt, weil ihr damit gearbeitet oder etwas geändert habt:',
+    staysNeutral: 'Das bleibt, weil du damit gearbeitet oder etwas geändert hast:',
     subject: (name: string) => `Fach ${name}`,
     shelved: (name: string) => `Fach ${name} wird wieder abgelegt`,
     done: 'Rückgängig gemacht.',
     remove: 'Aus den Fundstücken entfernen?',
     removeNote:
       'Die übernommenen Tests und Routinen bleiben. Ihr könnt sie danach nicht mehr zusammen zurücknehmen.',
+    removeNoteNeutral:
+      'Die übernommenen Tests und Routinen bleiben. Du kannst sie danach nicht mehr zusammen zurücknehmen.',
   },
 } as const;

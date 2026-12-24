@@ -1,4 +1,4 @@
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { makePack } from '../../db/makePack.ts';
 import type { Goal } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -11,13 +11,14 @@ import { SendPack } from './SendPack.tsx';
 export function ShareDialog({ goal, onClose }: { goal: Goal; onClose: () => void }) {
   const { data } = useApp();
   const { nickname } = data.profile;
+  const words = useWords(t.share);
   const pack = makePack(data, [goal]);
   return (
     <Dialog title={t.share.title} onClose={onClose}>
-      <p>{t.share.check}</p>
+      <p>{words.check}</p>
       <p className={shared.help}>{t.share.rights}</p>
       <PackPreview pack={pack} word={nickname} />
-      <SendPack pack={pack} nickname={nickname} tooBig={t.share.tooBig} />
+      <SendPack pack={pack} nickname={nickname} tooBig={words.tooBig} />
     </Dialog>
   );
 }
