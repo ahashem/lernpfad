@@ -5,6 +5,7 @@ import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
 import s from './SwitcherDialog.module.css';
+import { ProfilePicture } from '../ProfilePicture/ProfilePicture.tsx';
 
 export function SwitcherDialog({ onClose }: { onClose: () => void }) {
   const { data, switchTo } = useApp();
@@ -24,7 +25,7 @@ export function SwitcherDialog({ onClose }: { onClose: () => void }) {
               }}
             >
               <span className={s.emoji} aria-hidden="true">
-                {p.emoji}
+                <ProfilePicture emoji={p.emoji} />
               </span>
               <b>{p.nickname}</b>
               <small>{t.header.level(levels?.[p.id] ?? 1)}</small>
