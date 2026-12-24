@@ -587,12 +587,12 @@
                 "textbook": null,
                 "topics": [
                   "Terme mit Variablen und Gleichungen",
-                  "Lineare Funktionen",
+                  "Lineare Funktionen und ihre Geraden",
                   "Gleichungssysteme mit zwei Unbekannten",
-                  "Zufall und Wahrscheinlichkeit",
+                  "Wahrscheinlichkeiten bei Zufallsversuchen",
                   "Rechtwinklige Dreiecke: Satz des Pythagoras und Ähnlichkeit",
                   "Kreise und Körper: Flächen und Volumen",
-                  "Wurzeln und Potenzen"
+                  "Mit Wurzeln und Potenzen rechnen"
                 ]
               }
             ]
@@ -719,7 +719,7 @@
                   "Ernährung und Verdauung",
                   "Herz, Blutkreislauf und Atmung",
                   "Lebensräume: wer wie voneinander abhängt",
-                  "Pubertät, Fortpflanzung und Entwicklung"
+                  "Pubertät und wie neues Leben entsteht"
                 ]
               }
             ]
@@ -836,8 +836,8 @@
                 "textbook": null,
                 "topics": [
                   "Wurzeln und reelle Zahlen",
-                  "Satz des Pythagoras",
-                  "Quadratische Funktionen und Gleichungen",
+                  "Rechtwinklige Dreiecke und der Satz des Pythagoras",
+                  "Parabeln und quadratische Gleichungen",
                   "Ähnliche Figuren und Strahlensätze",
                   "Potenzen und Potenzfunktionen",
                   "Trigonometrie: Seiten und Winkel im Dreieck berechnen",
@@ -932,8 +932,8 @@
               {
                 "textbook": null,
                 "topics": [
-                  "Gesundheit und Krankheit, auch Immunsystem",
-                  "Nervensystem: Aufbau und Funktion"
+                  "Gesund und krank: wie das Immunsystem schützt",
+                  "Wie das Nervensystem arbeitet"
                 ]
               }
             ]
@@ -950,7 +950,7 @@
                 "textbook": null,
                 "topics": [
                   "Bewegungen beschreiben: gleichförmig und beschleunigt",
-                  "Kräfte ändern Bewegungen",
+                  "Was Kräfte mit Bewegungen machen",
                   "Magnetfelder und elektromagnetische Induktion",
                   "Verzweigte Stromkreise und elektrische Leistung",
                   "Energie umwandeln und bereitstellen",
@@ -970,7 +970,7 @@
               {
                 "textbook": null,
                 "topics": [
-                  "Säuren und Laugen",
+                  "Saure und alkalische Lösungen",
                   "Salze und Ionen",
                   "Rechnen mit Stoffmengen und Massen"
                 ]
@@ -990,7 +990,7 @@
                 "topics": [
                   "Der Erste Weltkrieg",
                   "Die Weimarer Republik",
-                  "Herrschaft und Ideologie des Nationalsozialismus",
+                  "Der Nationalsozialismus: Diktatur und Weltbild",
                   "Zweiter Weltkrieg und Holocaust"
                 ]
               }
@@ -1006,7 +1006,11 @@
             "books": [
               {
                 "textbook": null,
-                "topics": ["Rohstoffe und Energie nutzen", "Klimawandel und Klimaschutz", "Europa"]
+                "topics": [
+                  "Rohstoffe und Energie nutzen",
+                  "Wie der Mensch das Klima verändert und schützt",
+                  "Europa"
+                ]
               }
             ]
           }
@@ -1021,7 +1025,7 @@
               {
                 "textbook": null,
                 "topics": [
-                  "Demokratie in Deutschland: Staat, Wahlen und Parteien",
+                  "Wahlen, Parteien und Staat in unserer Demokratie",
                   "Europa und seine Rolle in der Welt"
                 ]
               }
@@ -1132,7 +1136,7 @@
                 "textbook": "Cursus A (C.C. Buchner), Latin from Klasse 7",
                 "topics": [
                   "Lektion 29: Konstantin und der Aufstieg des Christentums",
-                  "Lektion 30: Cicero und die Kunst der Rede",
+                  "Lektion 30: Cicero als Redner",
                   "Lektion 31: Vorbilder und antike Werte",
                   "Lektion 32: Philosophie in Athen",
                   "Lektion 33: Martials kurze Spottgedichte",
@@ -1164,8 +1168,8 @@
                 "textbook": "¡Vamos! ¡Adelante! Curso intensivo 2 (Klett)",
                 "topics": [
                   "Digitale und klassische Medien im Alltag",
-                  "Schule, Ausbildung und Arbeit",
-                  "Städte, Regionen und Sehenswürdigkeiten",
+                  "Nach der Schule: Ausbildung, Praktikum und Beruf",
+                  "Sehenswerte Städte und Gegenden vorstellen",
                   "Leben in der Stadt und auf dem Land"
                 ]
               }
