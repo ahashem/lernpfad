@@ -43,7 +43,7 @@
                 "topics": [
                   "Sinne und Messen",
                   "Stoffe: Eigenschaften, ordnen und trennen",
-                  "Pflanzen und Tiere: wo und wie sie leben",
+                  "Wie Pflanzen und Tiere an ihre Umgebung angepasst sind",
                   "Sonne, Licht, Wetter und Jahreszeiten",
                   "Ganz groß und ganz klein: Sonnensystem, Auge und Mikroskop"
                 ]
@@ -156,7 +156,7 @@
                   "Flächen und Körper berechnen",
                   "Zuordnungen und Dreisatz",
                   "Geometrie: Winkel, Dreiecke und Kreis",
-                  "Daten auswerten und Zufall"
+                  "Umfragen und Zufallsversuche auswerten"
                 ]
               }
             ]
@@ -172,10 +172,10 @@
               {
                 "textbook": null,
                 "topics": [
-                  "Bewegung zu Land, im Wasser und in der Luft",
+                  "Wie Tiere, Menschen und Fahrzeuge vorankommen",
                   "Gesund bleiben: Knochen und Muskeln, Ernährung, Verdauung, Schutz vor Sucht",
                   "Erwachsen werden: Pubertät und Sexualerziehung",
-                  "Technik im Alltag: Geräte, Maschinen und Stromkreis",
+                  "Wie Werkzeuge, Maschinen und Stromkreise funktionieren",
                   "Sonne, Licht, Wetter und Jahreszeiten",
                   "Ganz groß und ganz klein: Sonnensystem, Auge und Mikroskop"
                 ]
@@ -193,7 +193,7 @@
               {
                 "textbook": null,
                 "topics": [
-                  "Mitbestimmen: Demokratie früher und heute",
+                  "Wer darf mitentscheiden? Von Athen bis zu uns",
                   "Städte früher und heute",
                   "Europa: Kontinent, Römisches Reich und Europäische Union"
                 ]
@@ -558,7 +558,7 @@
                   "Wie sich Menschen und Tiere bewegen: zu Land, im Wasser, in der Luft",
                   "Der menschliche Körper: Bewegungsapparat, Ernährung und Verdauung",
                   "Erwachsen werden: Pubertät und Sexualerziehung",
-                  "Technik im Alltag: Geräte, Maschinen und Stromkreis"
+                  "Wie Werkzeuge, Maschinen und Stromkreise funktionieren"
                 ]
               }
             ]
@@ -578,7 +578,7 @@
                   "Das Römische Reich",
                   "Die Europäische Union",
                   "Reisen und Verkehr: wie wir unterwegs sind und was das bewirkt",
-                  "Mitbestimmen: Demokratie früher und heute"
+                  "Wer darf mitentscheiden? Von Athen bis zu uns"
                 ]
               }
             ]
@@ -853,12 +853,12 @@
                 "textbook": null,
                 "topics": [
                   "Terme mit Variablen und Gleichungen",
-                  "Lineare Funktionen",
+                  "Lineare Funktionen und ihre Geraden",
                   "Gleichungssysteme mit zwei Unbekannten",
-                  "Zufall und Wahrscheinlichkeit",
+                  "Wahrscheinlichkeiten bei Zufallsversuchen",
                   "Rechtwinklige Dreiecke: Satz des Pythagoras und Ähnlichkeit",
                   "Kreise und Körper: Flächen und Volumen",
-                  "Wurzeln und Potenzen"
+                  "Mit Wurzeln und Potenzen rechnen"
                 ]
               }
             ]
@@ -985,7 +985,7 @@
                   "Ernährung und Verdauung",
                   "Herz, Blutkreislauf und Atmung",
                   "Lebensräume: wer wie voneinander abhängt",
-                  "Pubertät, Fortpflanzung und Entwicklung"
+                  "Pubertät und wie neues Leben entsteht"
                 ]
               }
             ]
@@ -1103,8 +1103,8 @@
                 "textbook": null,
                 "topics": [
                   "Wurzeln und reelle Zahlen",
-                  "Satz des Pythagoras",
-                  "Quadratische Funktionen und Gleichungen",
+                  "Rechtwinklige Dreiecke und der Satz des Pythagoras",
+                  "Parabeln und quadratische Gleichungen",
                   "Ähnliche Figuren und Strahlensätze",
                   "Potenzen und Potenzfunktionen",
                   "Trigonometrie: Seiten und Winkel im Dreieck berechnen",
@@ -1199,8 +1199,8 @@
               {
                 "textbook": null,
                 "topics": [
-                  "Gesundheit und Krankheit, auch Immunsystem",
-                  "Nervensystem: Aufbau und Funktion"
+                  "Gesund und krank: wie das Immunsystem schützt",
+                  "Wie das Nervensystem arbeitet"
                 ]
               }
             ]
@@ -1217,7 +1217,7 @@
                 "textbook": null,
                 "topics": [
                   "Bewegungen beschreiben: gleichförmig und beschleunigt",
-                  "Kräfte ändern Bewegungen",
+                  "Was Kräfte mit Bewegungen machen",
                   "Magnetfelder und elektromagnetische Induktion",
                   "Verzweigte Stromkreise und elektrische Leistung",
                   "Energie umwandeln und bereitstellen",
@@ -1237,7 +1237,7 @@
               {
                 "textbook": null,
                 "topics": [
-                  "Säuren und Laugen",
+                  "Saure und alkalische Lösungen",
                   "Salze und Ionen",
                   "Rechnen mit Stoffmengen und Massen"
                 ]
@@ -1257,7 +1257,7 @@
                 "topics": [
                   "Der Erste Weltkrieg",
                   "Die Weimarer Republik",
-                  "Herrschaft und Ideologie des Nationalsozialismus",
+                  "Der Nationalsozialismus: Diktatur und Weltbild",
                   "Zweiter Weltkrieg und Holocaust"
                 ]
               }
@@ -1273,7 +1273,11 @@
             "books": [
               {
                 "textbook": null,
-                "topics": ["Rohstoffe und Energie nutzen", "Klimawandel und Klimaschutz", "Europa"]
+                "topics": [
+                  "Rohstoffe und Energie nutzen",
+                  "Wie der Mensch das Klima verändert und schützt",
+                  "Europa"
+                ]
               }
             ]
           }
@@ -1288,7 +1292,7 @@
               {
                 "textbook": null,
                 "topics": [
-                  "Demokratie in Deutschland: Staat, Wahlen und Parteien",
+                  "Wahlen, Parteien und Staat in unserer Demokratie",
                   "Europa und seine Rolle in der Welt"
                 ]
               }
@@ -1400,7 +1404,7 @@
                 "textbook": "Cursus A (C.C. Buchner), Latin from Klasse 7",
                 "topics": [
                   "Lektion 29: Konstantin und der Aufstieg des Christentums",
-                  "Lektion 30: Cicero und die Kunst der Rede",
+                  "Lektion 30: Cicero als Redner",
                   "Lektion 31: Vorbilder und antike Werte",
                   "Lektion 32: Philosophie in Athen",
                   "Lektion 33: Martials kurze Spottgedichte",
@@ -1432,8 +1436,8 @@
                 "textbook": "¡Vamos! ¡Adelante! Curso intensivo 2 (Klett)",
                 "topics": [
                   "Digitale und klassische Medien im Alltag",
-                  "Schule, Ausbildung und Arbeit",
-                  "Städte, Regionen und Sehenswürdigkeiten",
+                  "Nach der Schule: Ausbildung, Praktikum und Beruf",
+                  "Sehenswerte Städte und Gegenden vorstellen",
                   "Leben in der Stadt und auf dem Land"
                 ]
               }

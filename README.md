@@ -21,6 +21,8 @@ npm run size       # checks dist/: 200 KB of JavaScript for the first screen, 50
 npm run e2e        # browser tests against dist/, so build first
 ```
 
+To set the build variables on your own machine, copy [.env.example](.env.example) to `.env` and remove the `#` before what you want to change. Git ignores `.env`. A variable set in the shell, on GitHub or on Cloudflare wins over the file. `npm run dev` and `npm run build` read it; restart `npm run dev` after a change. The unit tests do not read it, but the browser tests run the app with it.
+
 The browser tests need `npx playwright install chromium webkit` once. To use a Chromium that is already installed, set `CHROMIUM_PATH` and add `-- --project=chromium`. GitHub runs them for every pull request, in Chromium and in WebKit, the engine of Safari.
 
 ## Publishing
