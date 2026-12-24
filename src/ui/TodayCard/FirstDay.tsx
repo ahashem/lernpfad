@@ -23,13 +23,17 @@ export function FirstDay({
     { id: 'routine', open: canEdit || stage.childPlans, start: onRoutine },
   ] as const;
   return (
-    <section className={s.card} aria-label={t.today.region}>
+    <section className={s.card} data-tour="today" aria-label={t.today.region}>
       <h2 className={s.ask}>{t.firstDay.title}</h2>
       <p className={shared.help}>{t.firstDay.intro}</p>
       <ol className={s.starts}>
         {starts.map(({ id, open, start }) => (
           <li key={id}>
-            <button type="button" onClick={open ? start : () => toast(t.firstDay.askParent)}>
+            <button
+              type="button"
+              data-tour={id === 'homework' ? 'first' : undefined}
+              onClick={open ? start : () => toast(t.firstDay.askParent)}
+            >
               <span>
                 <b>{t.firstDay[id][0]}</b>
                 <small>{t.firstDay[id][1]}</small>

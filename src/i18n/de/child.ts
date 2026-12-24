@@ -272,7 +272,6 @@ export const child = {
     settings: 'Einstellungen',
     parentHint: 'Hier geht es später wieder zum Bearbeiten. Zum Öffnen kurz gedrückt halten.',
     gotIt: 'Verstanden',
-    editHint: 'Hier kannst du deine Ziele jederzeit bearbeiten.',
   },
   week: {
     title: 'Diese Woche',

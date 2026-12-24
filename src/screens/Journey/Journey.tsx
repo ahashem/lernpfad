@@ -23,6 +23,8 @@ import { PathMap } from '../../ui/PathMap/PathMap.tsx';
 import { NewYearButton } from '../../ui/SchoolYear/NewYearButton.tsx';
 import { StepPanel } from '../../ui/StepPanel/StepPanel.tsx';
 import { TodayCard } from '../../ui/TodayCard/TodayCard.tsx';
+import { Tour } from '../../ui/Tour/Tour.tsx';
+import { TourOffer } from '../../ui/Tour/TourOffer.tsx';
 import { WeekGoalDialog } from '../../ui/WeekGoal/WeekGoalDialog.tsx';
 import { WeekPath } from '../../ui/WeekStrip/WeekPath.tsx';
 import { WeekStrip } from '../../ui/WeekStrip/WeekStrip.tsx';
@@ -46,14 +48,15 @@ interface DialogProps {
   goal: Goal | null;
   subjectId: ID | null;
   onClose: () => void;
+  onTour: () => void;
   onSaved: (id?: ID) => void;
 }
-function Dialogs({ open, goal, subjectId, onClose, onSaved }: DialogProps) {
+function Dialogs({ open, goal, subjectId, onClose, onTour, onSaved }: DialogProps) {
   const { canEdit } = useApp();
   return (
     <>
       {open === 'badges' && <BadgesDialog onClose={onClose} />}
-      {open === 'switch' && <SwitcherDialog onClose={onClose} />}
+      {open === 'switch' && <SwitcherDialog onClose={onClose} onTour={onTour} />}
       {open === 'week' && <WeekGoalDialog onClose={onClose} />}
       {open === 'homework' && <HomeworkDialog subjectId={subjectId} onClose={onSaved} />}
       {open === 'new' &&
@@ -123,6 +126,7 @@ function PathView({
       {homework}
       <section
         className={s.path}
+        data-tour="path"
         ref={(el) => {
           if (!el || !revealRef.current) return;
           revealRef.current = false;
@@ -157,6 +161,7 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
     { goals, goal, pathGoal, step, access, select } = selection;
   const [open, setOpen] = useState<Open>(null),
     [sheet, setSheet] = useState(false),
+    [tour, setTour] = useState(false),
     [filter, setFilter] = useState<ID | null>(null),
     // A path picked on the other page shows even while the week leads.
     [chosen, setChosen] = useState<ID | null>(null),
@@ -189,6 +194,10 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
     close();
     if (id) select({ goalId: id, stepId: null });
   };
+  const startTour = () => {
+    go('/');
+    setTour(true);
+  };
   const plan = () => (canEdit || stage.childPlans ? setOpen('plan') : toast(t.firstDay.askParent));
   const week = pathGoal?.id !== chosen && weekLeads(goals, ctx.today);
   const panel =
@@ -214,6 +223,7 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
             <NewYearButton />
             <div className={s.columns}>
               <div className={s.today}>
+                {hint && <TourOffer onStart={startTour} onDone={onHintDone} />}
                 {!parent && <InstallReminder />}
                 <TodayCard
                   onShow={show}
@@ -235,6 +245,7 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
             </div>
             {!week && <WeekStrip onWeekGoal={() => setOpen('week')} onPlan={plan} />}
             {parent && <InstallCard />}
+            {tour && <Tour onEnd={() => setTour(false)} />}
           </>
         ) : (
           <>
@@ -258,6 +269,7 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
           goal={goal}
           subjectId={page === 'goals' ? filter : null}
           onClose={close}
+          onTour={startTour}
           onSaved={saved}
         />
       </main>

@@ -106,7 +106,7 @@ function LevelButton({ onClick }: { onClick: () => void }) {
   const badges = data.earned.length + cups;
   const rank = t.rank[info.rank]!; // levelInfo keeps the rank inside the list
   return (
-    <button type="button" className={`${s.btn} ${s.level}`} onClick={onClick}>
+    <button type="button" data-tour="level" className={`${s.btn} ${s.level}`} onClick={onClick}>
       <span className={s.ring}>
         <span className="sr-only">{t.header.levelWord} </span>
         {info.level}
@@ -148,11 +148,16 @@ function Tabs({ page, onToday, onHomework }: TabsProps) {
         <IconSun size={22} aria-hidden />
         {t.today.planTitle}
       </a>
-      <button type="button" onClick={onHomework}>
+      <button type="button" data-tour="homework" onClick={onHomework}>
         <IconPlus size={22} aria-hidden />
         {t.homework.add}
       </button>
-      <a href="#/ziele" aria-current={page === 'goals' ? 'page' : undefined} onClick={toTop}>
+      <a
+        href="#/ziele"
+        data-tour="goals"
+        aria-current={page === 'goals' ? 'page' : undefined}
+        onClick={toTop}
+      >
         <IconListCheck size={22} aria-hidden />
         {t.goals.title}
       </a>
@@ -204,6 +209,7 @@ export function Header({
           <button
             type="button"
             className={s.btn}
+            data-tour="settings"
             onClick={() => go('/settings')}
             aria-label={
               neutral && due ? `${t.header.settings}. ${t.header.backupDue}` : t.header.settings
@@ -215,9 +221,9 @@ export function Header({
         )}
         {!neutral && <ParentButton dot={due} />}
       </header>
-      {hint && (
+      {hint && !neutral && (
         <p className={s.notice} role="note">
-          {neutral ? t.header.editHint : t.header.parentHint}
+          {t.header.parentHint}
           <button type="button" onClick={onHintDone}>
             {t.header.gotIt}
           </button>

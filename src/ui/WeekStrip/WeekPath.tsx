@@ -43,7 +43,7 @@ export function WeekPath({ onWeekGoal, onPlan }: { onWeekGoal: () => void; onPla
     summit = layout.pos[days.length]!,
     won = learnt >= weekGoal;
   return (
-    <section className={s.week} aria-label={t.week.own}>
+    <section className={s.week} data-tour="week" aria-label={t.week.own}>
       <div className={s.head}>
         <div>
           <h2>{t.week.own}</h2>

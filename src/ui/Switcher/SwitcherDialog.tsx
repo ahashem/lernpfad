@@ -6,7 +6,7 @@ import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
 import s from './SwitcherDialog.module.css';
 
-export function SwitcherDialog({ onClose }: { onClose: () => void }) {
+export function SwitcherDialog({ onClose, onTour }: { onClose: () => void; onTour: () => void }) {
   const { data, switchTo } = useApp();
   const profiles = useProfiles() ?? [];
   const levels = useLevels();
@@ -33,6 +33,16 @@ export function SwitcherDialog({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        className={shared.btn}
+        onClick={() => {
+          onClose();
+          onTour();
+        }}
+      >
+        {t.tour.show}
+      </button>
       <button
         type="button"
         className={shared.btn}
