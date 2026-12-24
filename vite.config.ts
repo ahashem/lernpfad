@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -8,8 +10,10 @@ import { APP_NAME } from './src/i18n/appName.ts';
 import type * as OnboardingModule from './src/screens/Onboarding/Onboarding.tsx';
 import { packsOn } from './src/config/flags.ts';
 
-const CSP =
-  "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'";
+const BOOT = readFileSync(new URL('src/boot.js', import.meta.url), 'utf8');
+/** The one inline script the policy allows, by its exact text. */
+const BOOT_HASH = createHash('sha256').update(BOOT).digest('base64');
+const CSP = `default-src 'self'; script-src 'self' 'sha256-${BOOT_HASH}'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'`;
 
 /** Only in the build: the dev server needs inline scripts for hot reload. */
 const csp = (): Plugin => ({
@@ -27,9 +31,31 @@ const title = (): Plugin => ({
   name: 'lernpfad-title',
   transformIndexHtml: () => [{ tag: 'title', children: APP_NAME, injectTo: 'head' }],
 });
+/** In the page itself, because each file before the first paint costs a slow phone half a second. */
+const boot = (): Plugin => ({
+  name: 'lernpfad-boot',
+  transformIndexHtml: () => [{ tag: 'script', children: BOOT, injectTo: 'head' }],
+});
+/** Moves the styles into the page, for the same reason. */
+const inlineStyles = (): Plugin => ({
+  name: 'lernpfad-inline-styles',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html, { bundle = {} }) =>
+      html.replace(/<link rel="stylesheet"[^>]*\/(assets\/[^"]+)">/g, (_, file: string) => {
+        const sheet = bundle[file];
+        if (sheet?.type !== 'asset') throw new Error(`${file} is not in the build.`);
+        delete bundle[file];
+        // Addresses in a style sheet start at its folder, in the page at the page's.
+        const css = String(sheet.source).replaceAll('url(./', 'url(./assets/');
+        return `<style>${css}</style>`;
+      }),
+  },
+});
 /**
  * Writes the page a new family sees into index.html, so it shows before the app has loaded.
- * public/boot.js decides who sees it, and the app removes it. Its buttons are off until then.
+ * src/boot.js decides who sees it, and the app removes it. Its buttons are off until then.
  */
 const startPage = (): Plugin => ({
   name: 'lernpfad-start-page',
@@ -128,6 +154,8 @@ export default defineConfig({
     react(),
     csp(),
     title(),
+    boot(),
+    inlineStyles(),
     startPage(),
     headers(),
     noindex(),
