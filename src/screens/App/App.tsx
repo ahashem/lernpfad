@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { attempt, toast, useToast } from '../../app/feedback.ts';
 import { useProfileData, useProfiles, useStoreKind } from '../../db/index.ts';
@@ -9,7 +9,7 @@ import { Onboarding } from '../Onboarding/Onboarding.tsx';
 import { Toast } from '../../ui/Toast/Toast.tsx';
 import s from './App.module.css';
 import { Crash } from './Crash.tsx';
-import { go, recall, remember, useHash } from '../../app/hooks.ts';
+import { go, recall, remember, removeStartPage, useHash } from '../../app/hooks.ts';
 import { ProfileApp } from './ProfileApp.tsx';
 import { isPackPath, PackScreen } from '../Share/PackScreen.tsx';
 import { SHELF_PATH } from '../../config/paths.ts';
@@ -67,6 +67,12 @@ function Start({ path, first, adding, setAdding, onCreated, onRestored }: StartP
   );
 }
 
+/** The start page in index.html stays until the first real screen is there, so nothing flashes. */
+function Loading() {
+  useLayoutEffect(() => removeStartPage, []);
+  return <p className={s.loading}>{t.app.loading}</p>;
+}
+
 function Screen() {
   const path = useHash(),
     kind = useStoreKind(),
@@ -95,7 +101,7 @@ function Screen() {
     );
   const legal = LEGAL[path];
   if (legal) return <Legal page={legal} />;
-  if (!profiles) return <p className={s.loading}>{t.app.loading}</p>;
+  if (!profiles) return <Loading />;
   if (adding || profiles.length === 0) {
     const created = (id: ID) => {
       switchTo(id);
@@ -115,7 +121,7 @@ function Screen() {
       />
     );
   }
-  if (!data) return <p className={s.loading}>{t.app.loading}</p>;
+  if (!data) return <Loading />;
   return (
     <ProfileApp
       key={data.profile.id}
