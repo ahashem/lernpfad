@@ -16,7 +16,6 @@ import { t } from '../../i18n/index.ts';
 import { WordArt } from '../WordArt/WordArt.tsx';
 import { needsInstall } from '../Install/InstallCard.tsx';
 import s from './Header.module.css';
-import { ProfilePicture } from '../ProfilePicture/ProfilePicture.tsx';
 
 const HOLD_MS = 1500;
 
@@ -197,7 +196,7 @@ export function Header({
           aria-label={t.header.profile(profile.nickname)}
         >
           <span className={s.emoji} aria-hidden="true">
-            <ProfilePicture emoji={profile.emoji} />
+            {profile.emoji}
           </span>
           <span className={`${s.label} ${s.name}`}>{profile.nickname}</span>
         </button>

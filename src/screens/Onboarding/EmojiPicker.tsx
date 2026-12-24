@@ -1,7 +1,6 @@
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 import s from './Onboarding.module.css';
-import { ProfilePicture } from '../../ui/ProfilePicture/ProfilePicture.tsx';
 
 const EMOJI = [
   '🦊',
@@ -21,7 +20,7 @@ const EMOJI = [
   '🐯',
   '🐳',
   '🚀',
-  '🌈',
+  '☀️',
   '⚽',
   '🧩',
   '🌻',
@@ -49,7 +48,7 @@ export function EmojiPicker({
             aria-label={`${t.start.emojiOption(i + 1)} ${e}`}
             onClick={() => onChange(e)}
           >
-            <ProfilePicture emoji={e} />
+            {e}
           </button>
         ))}
       </div>

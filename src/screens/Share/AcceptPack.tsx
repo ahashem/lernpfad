@@ -40,7 +40,7 @@ export function AcceptPack({ pack, path }: { pack: Pack; path: string }) {
           <select value={data.profile.id} onChange={(e) => choose(e.target.value)}>
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.nickname}
+                {p.emoji} {p.nickname}
               </option>
             ))}
           </select>

@@ -8,7 +8,6 @@ import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
 import { FilePick } from './FilePick.tsx';
-import { ProfilePicture } from '../ProfilePicture/ProfilePicture.tsx';
 
 const EXISTING: { choice: RestoreChoice; label: string }[] = [
   { choice: 'replace', label: t.restore.replace },
@@ -57,7 +56,7 @@ export function RestoreDialog({
             <li key={profile.id} className={shared.panel}>
               <p>
                 <b>
-                  <ProfilePicture emoji={profile.emoji} /> {profile.nickname}
+                  {profile.emoji} {profile.nickname}
                 </b>
                 , {t.gradeName(grade)}, {t.restore.goals(goals.length)},{' '}
                 {last ? t.restore.lastDay(t.common.dateShort(fromDay(last))) : t.restore.noDay}
