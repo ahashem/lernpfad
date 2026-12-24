@@ -271,5 +271,5 @@ export interface Suggestions {
 export interface OfficialPack {
   regions: string[];
   schoolType: string;
-  pack: { grade?: number; subjects: { key?: string; topics?: Suggestions }[] };
+  pack: { title: string; grade?: number; subjects: { key?: string; topics?: Suggestions }[] };
 }

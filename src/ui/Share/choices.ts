@@ -1,4 +1,4 @@
-import { hasAlready } from '../../db/adopt.ts';
+import { hasAlready, type Part } from '../../db/adopt.ts';
 import type { Pack, PackGoal } from '../../db/packSchema.ts';
 import { shareDays, weekStart, type Wish } from '../../domain/adopt.ts';
 import { addDays } from '../../domain/dates.ts';
@@ -58,3 +58,13 @@ export function choicesOf(
   });
 }
 export type Choices = ReturnType<typeof choicesOf>;
+
+/** What is taken over with these ticks. */
+export const partsOf = (pack: Pack, targets: Ticks['targets'], choices: Choices): Part[] =>
+  pack.subjects.map((entry, i) => ({
+    entry,
+    subjectId: targets[i] ?? null,
+    goals: choices
+      .filter((c) => c.subject === i && c.taken)
+      .map(({ goal, plan }) => ({ goal, ...(plan ? { weekdays: plan.days } : {}) })),
+  }));
