@@ -4,6 +4,10 @@
   justify-content: space-between;
   gap: var(--sp-3);
 }
+/* The text beside it wraps instead: the button's one word must not break. */
+.head button {
+  flex: none;
+}
 .days {
   display: flex;
   flex-direction: column;

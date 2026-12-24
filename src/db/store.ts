@@ -1,4 +1,4 @@
-import Dexie, { type Table } from 'dexie';
+import Dexie, { type Table, type Transaction } from 'dexie';
 import { currentEmoji } from '../domain/newProfile.ts';
 import { liveOnly } from '../domain/progress.ts';
 import type {
@@ -104,6 +104,14 @@ export interface Store {
 
 /* ---------- IndexedDB ---------- */
 
+const swapPictures = (tx: Transaction) =>
+  tx
+    .table<Profile>('profiles')
+    .toCollection()
+    .modify((p) => {
+      p.emoji = currentEmoji(p.emoji);
+    });
+
 export class LernpfadDb extends Dexie {
   constructor(name = 'lernpfad') {
     super(name);
@@ -138,14 +146,9 @@ export class LernpfadDb extends Dexie {
     // Adds ShelfRow.adopted, which is optional.
     this.version(8).upgrade(() => {});
     // Swaps the pictures the app no longer offers. Nothing else in a profile changes.
-    this.version(9).upgrade((tx) =>
-      tx
-        .table<Profile>('profiles')
-        .toCollection()
-        .modify((p) => {
-          p.emoji = currentEmoji(p.emoji);
-        }),
-    );
+    this.version(9).upgrade(swapPictures);
+    // The rainbow emoji joins them.
+    this.version(10).upgrade(swapPictures);
   }
 }
 

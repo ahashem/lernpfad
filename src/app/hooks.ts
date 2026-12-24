@@ -21,6 +21,9 @@ export const go = (path: string) => {
   location.hash = path;
 };
 
+/** The build writes the page for a new family into index.html. The app takes its place. */
+export const removeStartPage = () => document.getElementById('start')?.remove();
+
 /** The local day. Moves on at midnight while the page stays open. */
 export function useToday(): Day {
   const [day, setDay] = useState(() => toDay(new Date()));
