@@ -1,7 +1,7 @@
 import type { Day, ID, ProfileData, Tick } from './types.ts';
 
 const XP_PER_TICK = 5;
-/** What all daily routines together bring in a day, so that they never outweigh learning. */
+/** What daily routines without a subject bring in a day together. They never outweigh learning. */
 const ROUTINE_XP_PER_DAY = 15;
 /** Days before keep all their XP, so that no child sees less than before. */
 const LIMITED_SINCE: Day = '2026-12-28';
@@ -13,11 +13,13 @@ export const RANK_COUNT = 8;
 export function xpOf(
   d: Pick<ProfileData, 'goals' | 'ratings'> & { ticks: readonly Pick<Tick, 'goalId' | 'day'>[] },
 ): number {
-  const daily = new Set(d.goals.filter((g) => g.repeat === 'daily').map((g) => g.id));
+  const habits = new Set(
+    d.goals.filter((g) => g.repeat === 'daily' && !g.subjectId).map((g) => g.id),
+  );
   const routines = new Map<Day, number>();
   let ticked = 0;
   for (const { goalId, day } of d.ticks)
-    if (day >= LIMITED_SINCE && daily.has(goalId))
+    if (day >= LIMITED_SINCE && habits.has(goalId))
       routines.set(day, Math.min((routines.get(day) ?? 0) + XP_PER_TICK, ROUTINE_XP_PER_DAY));
     else ticked += XP_PER_TICK;
   for (const xp of routines.values()) ticked += xp;

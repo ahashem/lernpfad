@@ -23,10 +23,12 @@ it('computes levels and stays at the last rank', () => {
   expect(levelInfo(150 * 50)).toMatchObject({ level: 51, rank: 7 });
 });
 
-it('gives at most 15 a day for all daily routines together, and the full 5 for the rest', () => {
+it('gives at most 15 a day for all routines without a subject, and the full 5 for learning', () => {
   const on = (day: string, goals: string[]) => goals.map((g, i) => tick(g, 's', `t${i}`, day));
-  const [r1, r2] = ['r1', 'r2'].map((id) => goal(id, [], { type: 'routine', repeat: 'daily' }));
-  const d = (ticks: ProfileData['ticks']) => data({ goals: [r1!, r2!, goal('g', [])], ticks });
+  const habit = { repeat: 'daily', subjectId: undefined } as const;
+  const habits = [goal('r1', [], habit), goal('r2', [], habit)];
+  const maths = goal('g', [], { type: 'routine', repeat: 'daily' });
+  const d = (ticks: ProfileData['ticks']) => data({ goals: [...habits, maths], ticks });
   const five = ['r1', 'r1', 'r1', 'r2', 'r2'];
   expect(xpOf(d(on('2026-12-28', [...five, 'g', 'g'])))).toBe(25);
   expect(xpOf(d([...on('2026-12-28', five), ...on('2026-12-29', ['r1'])]))).toBe(20);
