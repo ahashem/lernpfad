@@ -1,15 +1,21 @@
 import { useApp } from '../../app/context.ts';
 import { complete } from '../../domain/progress.ts';
-import { loadOf, resolvePlan } from '../../domain/today.ts';
-import { dailyRoutines, tasksOf } from './Routines.tsx';
+import { loadOf, resolvePlan, tasksOf, waitingHomework } from '../../domain/today.ts';
+import type { Goal } from '../../domain/types.ts';
+import { dailyRoutines } from './Routines.tsx';
 
-export type Mood = 'plan' | 'done' | 'off' | 'routine' | 'empty';
+export type Mood = 'plan' | 'done' | 'off' | 'routine' | 'waiting' | 'empty';
 /** Without tasks for today, the daily routines are what there is to do. */
-function moodOf(tasks: readonly boolean[], routines: readonly boolean[], free: boolean): Mood {
+function moodOf(
+  tasks: readonly boolean[],
+  routines: readonly boolean[],
+  free: boolean,
+  waiting: Goal | undefined,
+): Mood {
   if (tasks.length) return tasks.every(Boolean) ? 'done' : 'plan';
   if (free) return 'off';
   if (routines.length) return routines.every(Boolean) ? 'done' : 'routine';
-  return 'empty';
+  return waiting ? 'waiting' : 'empty';
 }
 
 /** The tasks of today, and what they make of the day. */
@@ -20,13 +26,15 @@ export function useDay() {
   const plan = data.plans.find((p) => p.day === today);
   const items = free ? [] : resolvePlan(data, plan?.items ?? [], today, progress);
   const routines = dailyRoutines(data, progress, calendar.ranges, today);
+  const waiting = waitingHomework(data, today);
   const mood = moodOf(
     items.map((r) => r.done),
     routines.map((r) => complete(r.count)),
     free,
+    waiting,
   );
   const habits = routines.flatMap((r) => tasksOf(r.goal));
   /** What the big card goes through, one after the other. */
   const rows = mood === 'routine' ? resolvePlan(data, habits, today, progress) : items;
-  return { free, items, mood, rows };
+  return { free, items, mood, rows, waiting: mood === 'waiting' ? waiting : undefined };
 }

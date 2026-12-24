@@ -350,6 +350,10 @@ export const child = {
     offTitle: 'Heute frei',
     offText: 'Heute ist Pause.',
     routineTitle: 'Heute',
+    waitingTitle: 'Heute',
+    waitingText: (title: string, day: string) =>
+      `„${title}“ hat noch Zeit bis ${day}. Rechtzeitig vorher steht es von selbst hier.`,
+    startNow: 'Schon heute anfangen',
     emptyTitle: 'Heute frei',
     emptyText: 'Gerade ist nichts offen.',
     done: 'Geschafft',

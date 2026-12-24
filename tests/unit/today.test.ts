@@ -11,6 +11,7 @@ import {
   routinesOn,
   swapItem,
   taskMinutes,
+  waitingHomework,
 } from '../../src/domain/today.ts';
 import type { DayRange, FreeDay } from '../../src/domain/types.ts';
 import { data, goal, rate, section, step, tick } from './fixtures.ts';
@@ -160,6 +161,7 @@ describe('today plan', () => {
     const exam = goal('e', [section('E', steps('e', 1), { day: T })], { date: '2026-12-23' });
     const d = data({ goals: [exam, work('soon', '2026-12-23'), work('late', '2026-12-30')] });
     expect(candidates(d, T).map((c) => c.goalId)).toEqual(['soon', 'e']);
+    expect(waitingHomework(d, T)?.id).toBe('late');
     d.goals.push(work('second', '2026-12-23'));
     expect(buildPlan(d, T, 1).map((i) => i.goalId)).toEqual(['soon', 'second']);
   });

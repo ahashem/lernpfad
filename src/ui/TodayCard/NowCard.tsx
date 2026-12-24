@@ -32,7 +32,7 @@ export function NowCard({
   onRated: () => void;
 }) {
   const { stage } = useApp();
-  const { sub, text, context, tick } = useTask(entry, onTicked);
+  const { sub, text, context, when, tick } = useTask(entry, onTicked);
   const { goal, item, stepTitle, done } = entry;
   return (
     <article
@@ -56,7 +56,7 @@ export function NowCard({
         <>
           <p className={s.context}>
             <SubjectIcon icon={sub?.icon ?? ''} />
-            {sub?.name} · {context}
+            {[context.filter(Boolean).join(' · '), when].filter(Boolean).join(', ')}
           </p>
           <h3>
             <button type="button" onClick={onShow}>
