@@ -1,8 +1,11 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer, defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { siteConfig } from './site.config.ts';
 import { APP_NAME } from './src/i18n/appName.ts';
+import type * as OnboardingModule from './src/screens/Onboarding/Onboarding.tsx';
 
 const CSP =
   "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'";
@@ -22,6 +25,40 @@ const csp = (): Plugin => ({
 const title = (): Plugin => ({
   name: 'lernpfad-title',
   transformIndexHtml: () => [{ tag: 'title', children: APP_NAME, injectTo: 'head' }],
+});
+/**
+ * Writes the page a new family sees into index.html, so it shows before the app has loaded.
+ * public/boot.js decides who sees it, and the app removes it. Its buttons are off until then.
+ */
+const startPage = (): Plugin => ({
+  name: 'lernpfad-start-page',
+  apply: 'build',
+  async transformIndexHtml() {
+    const vite = await createServer({
+      configFile: false,
+      logLevel: 'error',
+      plugins: [react()],
+      server: { middlewareMode: true, ws: false, watch: null },
+      optimizeDeps: { noDiscovery: true },
+    });
+    try {
+      const { Onboarding } = (await vite.ssrLoadModule(
+        '/src/screens/Onboarding/Onboarding.tsx',
+      )) as typeof OnboardingModule;
+      const ignore = () => undefined;
+      const page = createElement(Onboarding, { onCreated: ignore, onRestored: ignore });
+      return [
+        {
+          tag: 'fieldset',
+          attrs: { id: 'start', disabled: true },
+          children: renderToStaticMarkup(page),
+          injectTo: 'body-prepend',
+        },
+      ];
+    } finally {
+      await vite.close();
+    }
+  },
 });
 /**
  * Response headers in the format of Cloudflare's static hosting. Pages keep its default there:
@@ -90,6 +127,7 @@ export default defineConfig({
     react(),
     csp(),
     title(),
+    startPage(),
     headers(),
     noindex(),
     legalWarning(),
