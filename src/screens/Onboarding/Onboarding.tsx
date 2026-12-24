@@ -25,7 +25,7 @@ function problemOf(step: number, draft: Draft): string {
   return '';
 }
 
-function save(draft: Draft, withGoal: boolean): Promise<ID> {
+export function save(draft: Draft, withGoal: boolean): Promise<ID> {
   const { nickname, emoji, grade, scaleId, type, date, stage } = draft,
     subjects = chosenSubjects(draft);
   return createProfile({
