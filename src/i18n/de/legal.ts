@@ -55,7 +55,7 @@ const privacy = (who: Owner): LegalSection[] => [
     blocks: [
       'Die App speichert im Browser, was sie zum Arbeiten braucht:',
       [
-        'Profil: Spitzname, Emoji, Klassenstufe, Schuljahr, Bundesland (falls angegeben), Motto und Einstellungen',
+        'Profil: Spitzname, Emoji, Klassenstufe, Schuljahr, Bundesland und Schulart (falls angegeben), Motto und Einstellungen',
         'Lernen: Fächer, Bücher, Ziele mit Terminen, Aufgaben und eigene Texte',
         'Fortschritt: erledigte Aufgaben und Selbsteinschätzungen (mit Zeitpunkt, auch wenn ihr sie zurücknehmt), Ergebnisse mit Notizen, Lerntage, freie Tage, Abzeichen und der Plan für den Tag',
         ...(shareOn()
@@ -74,8 +74,8 @@ const privacy = (who: Owner): LegalSection[] => [
     blocks: [
       'Ihr könnt eine Sicherung als Datei speichern. Sie enthält alle Angaben der ausgewählten Profile und ist nicht verschlüsselt. Bei der Sicherung eines einzelnen Profils steht der Spitzname auch im Dateinamen.',
       shareOn()
-        ? 'Ein Ziel oder ein ganzes Paket könnt ihr als Link oder Datei teilen. Darin stehen Klassenstufe, Fächer mit ihren Büchern, Art, Titel, Quelle und die Schritte mit Aufgaben, Beispielen und Tipps, bei einem Paket auch ungefähre Wochen und die Zahl der Tage in der Woche. Nicht darin stehen Spitzname, genaue Termine, Wochentage und Fortschritt. Was ihr selbst in diese Texte geschrieben habt, geht mit. Der Teil der Adresse nach dem Zeichen # wird beim Öffnen nicht an den Webhoster übertragen. Wer den Link oder die Datei hat, kann den Inhalt lesen, und je nach App auch der Dienst, über den ihr sie schickt. Dort gelten dessen Datenschutzregeln. Was verschickt ist, lässt sich nicht zurückholen.'
-        : 'Ein einzelnes Ziel könnt ihr als Pfad-Datei teilen. Darin stehen Fach, Klassenstufe, Titel, Quelle und die Schritte mit ihren Aufgaben, aber kein Spitzname, kein Termin und kein Fortschritt.',
+        ? 'Ein Ziel oder ein ganzes Paket könnt ihr als Link oder Datei teilen. Darin stehen Klassenstufe, Fächer mit ihren Büchern, Art, Titel, Quelle und die Schritte mit Aufgaben, Beispielen und Tipps, bei einem Paket auch ungefähre Wochen und die Zahl der Tage in der Woche. Nicht darin stehen Spitzname, Schulart, genaue Termine, Wochentage und Fortschritt. Was ihr selbst in diese Texte geschrieben habt, geht mit. Der Teil der Adresse nach dem Zeichen # wird beim Öffnen nicht an den Webhoster übertragen. Wer den Link oder die Datei hat, kann den Inhalt lesen, und je nach App auch der Dienst, über den ihr sie schickt. Dort gelten dessen Datenschutzregeln. Was verschickt ist, lässt sich nicht zurückholen.'
+        : 'Ein einzelnes Ziel könnt ihr als Pfad-Datei teilen. Darin stehen Fach, Klassenstufe, Titel, Quelle und die Schritte mit ihren Aufgaben, aber kein Spitzname, keine Schulart, kein Termin und kein Fortschritt.',
       'Ihr entscheidet, wo eine Datei liegt und wer sie bekommt. Auf Handys und Tablets öffnet sich dafür das Teilen-Menü des Geräts. Schickt ihr die Datei dort an eine andere App, gelten deren Datenschutzregeln. Dateien, die ihr in die App ladet, werden nur auf eurem Gerät gelesen.',
     ],
   },

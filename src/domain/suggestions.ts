@@ -1,4 +1,5 @@
 import { isOver } from './progress.ts';
+import { schoolTypeOf } from './schoolType.ts';
 import type {
   Book,
   Day,
@@ -16,10 +17,12 @@ import type {
 /** Suggested topics by subject key, from the official packs that fit this child. */
 export function suggestionsFor(
   packs: readonly OfficialPack[],
-  { grade, region }: Pick<Profile, 'grade' | 'region'>,
+  child: Pick<Profile, 'grade' | 'region' | 'schoolType'>,
 ): ReadonlyMap<string, Suggestions> {
-  const fits = ({ regions, pack }: OfficialPack) =>
-    pack.grade === grade && regions.some((x) => x === region);
+  const fits = ({ regions, schoolType, pack }: OfficialPack) =>
+    pack.grade === child.grade &&
+    schoolType === schoolTypeOf(child) &&
+    regions.some((x) => x === child.region);
   return new Map(
     packs
       .filter(fits)

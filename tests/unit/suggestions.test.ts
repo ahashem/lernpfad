@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import official from '../../public/packs/official.json';
 import { checkPack } from '../../src/db/pack.ts';
+import { schoolTypes } from '../../src/domain/schoolType.ts';
 import {
   offersTopics,
   suggestionsFor,
@@ -8,7 +9,7 @@ import {
   toggleTopic,
   withTextbook,
 } from '../../src/domain/suggestions.ts';
-import type { Goal, Section } from '../../src/domain/types.ts';
+import { SCHOOL_TYPES, type Goal, type SchoolType, type Section } from '../../src/domain/types.ts';
 import { goal } from './fixtures.ts';
 
 const topics = (grade: number, region: string) => suggestionsFor(official, { grade, region });
@@ -28,8 +29,23 @@ it('suggests each child in Berlin or Brandenburg the topics of its own Klasse', 
   expect([firstMaths(11, 'DE-BE'), firstMaths(8, 'DE-BY')]).toEqual([undefined, undefined]);
 });
 
+it('shows Gymnasium topics to Gymnasium children and to those without an answer', () => {
+  const count = (schoolType?: SchoolType) =>
+    suggestionsFor(official, { grade: 6, region: 'DE-BB', schoolType }).size > 0;
+  const found = [undefined, 'gymnasium', 'grundschule', 'other'] as const;
+  expect(found.map(count)).toEqual([true, true, false, false]);
+});
+
+it('offers the Grundschule up to Klasse 6 in Berlin and Brandenburg, and to Klasse 4 elsewhere', () => {
+  const offered = (grade: number, region: string | null) =>
+    schoolTypes({ grade, region }).includes('grundschule');
+  expect([offered(6, 'DE-BE'), offered(6, null), offered(7, 'DE-BB')]).toEqual([true, true, false]);
+  expect([offered(5, 'DE-BY'), schoolTypes({ grade: 4, region: 'DE-BY' })]).toEqual([false, []]);
+});
+
 it('ships only entries that pass the pack rules, with topics and no tests or routines', () => {
-  for (const { pack } of official) {
+  for (const { schoolType, pack } of official) {
+    expect(SCHOOL_TYPES).toContain(schoolType);
     const subjects = pack.subjects.map((x) => ({ ...x, goals: [] }));
     // Equal, so that no misspelt field is dropped unnoticed.
     expect(checkPack(pack)).toEqual({ ...pack, subjects });

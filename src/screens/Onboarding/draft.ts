@@ -1,6 +1,6 @@
 import { STAGES, stageForGrade } from '../../config/stages.ts';
 import { SUGGESTIONS, type SubjectKey } from '../../config/subjects.ts';
-import type { GoalType, StageId } from '../../domain/types.ts';
+import type { GoalType, SchoolType, StageId } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 
 const FIRST_GRADE = 5;
@@ -12,6 +12,7 @@ export interface Draft {
   grade: number;
   stage: StageId;
   region: string;
+  schoolType?: SchoolType;
   scaleId: string;
   keys: readonly SubjectKey[];
   custom: readonly string[];

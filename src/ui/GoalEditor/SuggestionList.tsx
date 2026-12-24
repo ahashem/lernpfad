@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useApp } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
 import { newId } from '../../db/newId.ts';
 import { saveSubject } from '../../db/subjects.ts';
+import { schoolTypeOf } from '../../domain/schoolType.ts';
 import { isTicked, toggleTopic, withTextbook, type TickList } from '../../domain/suggestions.ts';
 import type { Section, Subject } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -24,7 +26,8 @@ export function SuggestionList({
   onChange: (s: Section[]) => void;
   onOwn: () => void;
 }) {
-  const [changing, setChanging] = useState(false);
+  const { profile } = useApp().data,
+    [changing, setChanging] = useState(false);
   const choose = async (title: string) => {
     const books = withTextbook(subject.books, textbooks, title);
     if (await attempt(saveSubject({ ...subject, books }))) setChanging(false);
@@ -54,7 +57,8 @@ export function SuggestionList({
   return (
     <div className={shared.stack}>
       <p className={s.preview}>
-        <b>{t.editor.suggestFrom}</b> {t.editor.suggestFor}
+        <b>{t.editor.suggestFrom}</b>{' '}
+        {t.editor.suggestFor(t.schoolType.forTopics[schoolTypeOf(profile)])}
       </p>
       {textbook && (
         <div className={shared.row}>
