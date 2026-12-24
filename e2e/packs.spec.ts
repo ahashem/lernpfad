@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { APP, child, open, openSettings } from './support.ts';
+import { APP, child, open, openParents, openSettings } from './support.ts';
 
 /** The dev server, which runs with LERNPFAD_SHARE on. */
 const DEV = 'http://localhost:5173/';
@@ -24,10 +24,14 @@ test('a parent finds the suggested topics in the settings and ticks them for a n
 
 test('a parent takes over part of a daily routine and the child finds it on Heute', async ({
   page,
+  isMobile,
 }) => {
   await open(page, [child(5)]);
-  await openSettings(page);
-  await page.getByRole('link', { name: 'Pakete ansehen' }).click();
+  await openParents(page);
+  // On a phone the button sits in the week's sheet.
+  if (isMobile) await page.getByRole('button', { name: /^Diese Woche/ }).click();
+  await page.getByRole('button', { name: 'Etwas dazunehmen' }).click();
+  await page.getByRole('link', { name: 'Fertige Routinen ansehen' }).click();
   const routines = page.getByRole('region', { name: 'Alltag' });
   await routines.getByText('Abend').click();
   await routines.getByRole('checkbox', { name: /^Handy/ }).uncheck();
