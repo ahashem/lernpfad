@@ -29,11 +29,14 @@ it('suggests each child in Berlin or Brandenburg the topics of its own Klasse', 
   expect([firstMaths(11, 'DE-BE'), firstMaths(8, 'DE-BY')]).toEqual([undefined, undefined]);
 });
 
-it('shows Gymnasium topics to Gymnasium children and to those without an answer', () => {
-  const count = (schoolType?: SchoolType) =>
-    suggestionsFor(official, { grade: 6, region: 'DE-BB', schoolType }).size > 0;
+it('shows Gymnasium topics without an answer, and Grundschule children their own', () => {
+  const maths = (schoolType?: SchoolType) =>
+    suggestionsFor(official, { grade: 6, region: 'DE-BB', schoolType }).get('ma')?.books[0]!
+      .topics[0];
+  const gym = 'Brüche vergleichen, addieren und subtrahieren';
+  const primary = 'Brüche erweitern, kürzen, vergleichen, addieren und subtrahieren';
   const found = [undefined, 'gymnasium', 'grundschule', 'other'] as const;
-  expect(found.map(count)).toEqual([true, true, false, false]);
+  expect(found.map(maths)).toEqual([gym, gym, primary, undefined]);
 });
 
 it('offers the Grundschule up to Klasse 6 in Berlin and Brandenburg, and to Klasse 4 elsewhere', () => {

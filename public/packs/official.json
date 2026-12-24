@@ -1,6 +1,268 @@
 [
   {
     "regions": ["DE-BE", "DE-BB"],
+    "schoolType": "grundschule",
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 5 Grundschule 2026/27",
+      "grade": 5,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Große Zahlen, Runden und Schätzen",
+                  "Addieren und Subtrahieren, auch geschickt und mit großen Zahlen",
+                  "Multiplizieren, Dividieren und Rechenregeln mit Klammern",
+                  "Daten sammeln, darstellen und Zufallsversuche",
+                  "Figuren, Körper und ihre Lage im Raum",
+                  "Längen, Umfang und Flächeninhalt",
+                  "Brüche kennenlernen und darstellen",
+                  "Winkel und Kreis"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "nawi",
+          "name": "Naturwissenschaften",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Sinne und Messen",
+                  "Stoffe: Eigenschaften, ordnen und trennen",
+                  "Wie Pflanzen und Tiere an ihre Umgebung angepasst sind",
+                  "Sonne, Licht, Wetter und Jahreszeiten",
+                  "Ganz groß und ganz klein: Sonnensystem, Auge und Mikroskop"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "gewi",
+          "name": "Gesellschaftswissenschaften",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Essen und satt werden: von der Steinzeit bis heute",
+                  "Wasser: Landschaften, das alte Ägypten und Streit um Wasser",
+                  "Reisen und Verkehr: wie wir unterwegs sind"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Erzählen: eine spannende Geschichte schreiben",
+                  "Wortarten, Satzglieder und Rechtschreibung",
+                  "Beschreiben: Personen, Tiere, Dinge oder Vorgänge",
+                  "Märchen lesen und selbst schreiben",
+                  "Jugendbuch lesen und vorstellen",
+                  "Fabeln lesen und selbst eine schreiben",
+                  "Zeitformen, Satzgefüge und Rechtschreibung",
+                  "Sachlich berichten",
+                  "Briefe schreiben und die eigene Meinung begründen",
+                  "Gedichte und Balladen verstehen und gestalten",
+                  "Sagen lesen und nacherzählen",
+                  "Sachtexte, Zeitung und Interview"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "en",
+          "name": "Englisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "Camden Market 5 (Westermann)",
+                "topics": [
+                  "Neu in Camden: sich vorstellen, die neue Klasse; to be, have got",
+                  "Guter Start: Morgen, Uhrzeit, Schule; Aufforderungen, simple present",
+                  "Zuhause: Zimmer und Aufgaben im Haushalt; can, Präpositionen",
+                  "Freizeit: Hobbys und Tiere; like + -ing",
+                  "Geburtstag feiern; present progressive, Genitiv",
+                  "Ferien planen; simple past von to be, Wetter und Kleidung"
+                ]
+              },
+              {
+                "textbook": "Lighthouse 1 (Cornelsen)",
+                "topics": [
+                  "Meine neue Schule; a/an, Mehrzahl, to be",
+                  "Familie und Zuhause; there is/are, Fragewörter, Genitiv",
+                  "Mein Tag; simple present, Häufigkeit, Uhrzeit und Datum",
+                  "Wo ich wohne; Verneinung und Fragen mit do/does",
+                  "Spaß und Freizeit; present progressive, much/many"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "regions": ["DE-BE", "DE-BB"],
+    "schoolType": "grundschule",
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 6 Grundschule 2026/27",
+      "grade": 6,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Brüche erweitern, kürzen, vergleichen, addieren und subtrahieren",
+                  "Brüche multiplizieren und dividieren",
+                  "Dezimalzahlen: vergleichen und damit rechnen",
+                  "Symmetrie und deckungsgleiche Figuren",
+                  "Flächen und Körper berechnen",
+                  "Zuordnungen und Dreisatz",
+                  "Geometrie: Winkel, Dreiecke und Kreis",
+                  "Umfragen und Zufallsversuche auswerten"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "nawi",
+          "name": "Naturwissenschaften",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Wie Tiere, Menschen und Fahrzeuge vorankommen",
+                  "Gesund bleiben: Knochen und Muskeln, Ernährung, Verdauung, Schutz vor Sucht",
+                  "Erwachsen werden: Pubertät und Sexualerziehung",
+                  "Wie Werkzeuge, Maschinen und Stromkreise funktionieren",
+                  "Sonne, Licht, Wetter und Jahreszeiten",
+                  "Ganz groß und ganz klein: Sonnensystem, Auge und Mikroskop"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "gewi",
+          "name": "Gesellschaftswissenschaften",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Wer darf mitentscheiden? Von Athen bis zu uns",
+                  "Städte früher und heute",
+                  "Europa: Kontinent, Römisches Reich und Europäische Union"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Erzählen: eine spannende Geschichte schreiben",
+                  "Wortarten, Satzglieder und Rechtschreibung",
+                  "Beschreiben: Personen, Tiere, Dinge oder Vorgänge",
+                  "Märchen lesen und selbst schreiben",
+                  "Jugendbuch lesen und vorstellen",
+                  "Fabeln lesen und selbst eine schreiben",
+                  "Zeitformen, Satzgefüge und Rechtschreibung",
+                  "Sachlich berichten",
+                  "Briefe schreiben und die eigene Meinung begründen",
+                  "Gedichte und Balladen verstehen und gestalten",
+                  "Sagen lesen und nacherzählen",
+                  "Sachtexte, Zeitung und Interview"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "en",
+          "name": "Englisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "Camden Market 6 (Westermann)",
+                "topics": [
+                  "Nach den Ferien zurück in die Schule; simple present und simple past",
+                  "Unterwegs in London: Sehenswürdigkeiten, Wege, Zoo",
+                  "Träume und Vorbilder; will-future",
+                  "Feste und Geburtstage; going to, Steigerung, some/any",
+                  "Regeln zu Hause und in der Schule; Modalverben, if-Sätze Typ 1",
+                  "Unterwegs in die Ferien; present perfect, past progressive"
+                ]
+              },
+              {
+                "textbook": "Lighthouse 2 (Cornelsen)",
+                "topics": [
+                  "Wieder zusammen; Modalverben, simple past",
+                  "Nachbarn; some/any, Fragen im simple past",
+                  "Worüber Jugendliche reden; Steigerung, going-to future",
+                  "Ausflug nach Dartmoor; Adverbien, will-future"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "regions": ["DE-BE", "DE-BB"],
     "schoolType": "gymnasium",
     "pack": {
       "format": "tagesetappe-pack",
