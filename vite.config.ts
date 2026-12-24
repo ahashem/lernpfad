@@ -1,6 +1,7 @@
 import './localEnv.ts';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -11,6 +12,11 @@ import { APP_NAME } from './src/i18n/appName.ts';
 import type * as OnboardingModule from './src/screens/Onboarding/Onboarding.tsx';
 import { muslimPackOn, packsOn } from './src/config/flags.ts';
 
+/** Files of packs that are switched off: not fetched ahead, and not in the build at all. */
+const PACKS_OFF = [
+  ...(packsOn() ? [] : ['packs/official.json', 'packs/routines.json']),
+  ...(muslimPackOn() ? [] : ['packs/muslim.json']),
+];
 const BOOT = readFileSync(new URL('src/boot.js', import.meta.url), 'utf8');
 /** The one inline script the policy allows, by its exact text. */
 const BOOT_HASH = createHash('sha256').update(BOOT).digest('base64');
@@ -126,6 +132,18 @@ const noindex = (): Plugin => ({
       ? []
       : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' }],
 });
+/** Vite copies all of public/ into the build. */
+const dropPacksOff = (): Plugin => {
+  let out = '';
+  return {
+    name: 'lernpfad-packs-off',
+    apply: 'build',
+    configResolved: ({ root, build }) => {
+      out = resolve(root, build.outDir);
+    },
+    closeBundle: () => PACKS_OFF.forEach((file) => rmSync(resolve(out, file), { force: true })),
+  };
+};
 const legalWarning = (): Plugin => ({
   name: 'lernpfad-legal',
   apply: 'build',
@@ -172,6 +190,7 @@ export default defineConfig({
     headers(),
     noindex(),
     legalWarning(),
+    dropPacksOff(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
@@ -211,11 +230,7 @@ export default defineConfig({
         ],
         // The format schemas are for outside tools: no family downloads them, and they open as files.
         // The files of packs that are switched off are not fetched ahead either.
-        globIgnores: [
-          'schemas/**',
-          ...(packsOn() ? [] : ['packs/official.json', 'packs/routines.json']),
-          ...(muslimPackOn() ? [] : ['packs/muslim.json']),
-        ],
+        globIgnores: ['schemas/**', ...PACKS_OFF],
         // Schemas and the license file open as themselves, not as the app.
         navigateFallbackDenylist: [/\/schemas\//, /\/third-party-licenses\.txt$/],
         cleanupOutdatedCaches: true,

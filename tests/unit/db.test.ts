@@ -4,6 +4,7 @@ import { exportBackup, readBackup, restoreBackup } from '../../src/db/backup.ts'
 import {
   addRoutineOnce,
   makeHomework,
+  makePlanEntry,
   makeRoutine,
   saveGoal,
   setGoalDone,
@@ -132,4 +133,21 @@ it('takes over a pack routine only once', async () => {
   await Promise.all([take(), take()]);
   const goals = (await exportBackup(['p'])).profiles[0]!.goals;
   expect(goals.filter((g) => g.title === 'Once')).toHaveLength(1);
+});
+
+it('gives a routine with one task no day that has filled up in the meantime', async () => {
+  const child = { nickname: 'n', emoji: 'x', grade: 1, region: null, scaleId: '', core: [] };
+  const id = await createProfile({ ...child, subjects: [], goal: null });
+  const room = { today: '2026-12-21', perDay: 1 };
+  const take = (title: string) => addRoutineOnce(makeRoutine(id, title, ['A'], [0]), room);
+  expect([await take('First'), await take('Second')]).toEqual([true, false]);
+});
+
+it('takes over a pack routine next to what a family made under the same name', async () => {
+  const child = { nickname: 'n', emoji: 'x', grade: 5, region: null, scaleId: '', core: [] };
+  const id = await createProfile({ ...child, subjects: [], goal: null });
+  await saveGoal(makePlanEntry(id, { title: 'Lesen', subjectId: undefined, weekdays: [0] }));
+  await saveGoal({ ...makeRoutine(id, 'Lesen', ['Latein']), subjectId: 'la' });
+  await addRoutineOnce(makeRoutine(id, 'Lesen', ['A']));
+  expect((await exportBackup([id])).profiles[0]!.goals).toHaveLength(3);
 });

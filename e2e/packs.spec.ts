@@ -27,6 +27,9 @@ test('a parent takes over part of a daily routine and the child finds it on Heut
   isMobile,
 }) => {
   await open(page, [child(5)]);
+  // A build without its switch holds no file of the Muslim pack.
+  const file = await page.request.get(`${APP}packs/muslim.json`);
+  expect(file.headers()['content-type']).not.toContain('json');
   await openParents(page);
   // On a phone the button sits in the week's sheet.
   if (isMobile) await page.getByRole('button', { name: /^Diese Woche/ }).click();

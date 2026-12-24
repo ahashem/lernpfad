@@ -35,10 +35,10 @@ it.each([
   expect(routineDays(picked, tasks, blocked).days).toEqual(days);
 });
 
-it('ships only daily routines that pass the pack rules', () => {
+it('ships only daily routines that pass the pack rules and belong to no subject', () => {
   for (const { days, pack } of [...routines, ...muslim] as typeof routines) {
     const { type, repeat, perWeek } = checkPack(pack).subjects[0]!.goals[0]!;
     expect([type, repeat, perWeek]).toEqual(['routine', 'daily', days?.length]);
-    expect(checkPack(pack)).toEqual(pack);
+    expect([checkPack(pack), checkPack(pack).subjects[0]!.name]).toEqual([pack, undefined]);
   }
 });
