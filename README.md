@@ -25,7 +25,7 @@ To set the build variables on your own machine, copy [.env.example](.env.example
 
 ### Test children
 
-Run `npm run dev` and open http://localhost:5173/#/dev/start. Each button there starts the app with a new test child: with an official pack, with a half year already taken over, by school type, or for Klasse 1 to 13. Test children carry the picture 🧪. The next button replaces them, and “Testkinder löschen” removes them. Children with any other picture stay. The buttons for official packs are missing while `LERNPFAD_PACKS` is off. The page exists only under `npm run dev`, never in a build.
+Run `npm run dev` and open http://localhost:5173/#/dev/start. Each button there starts the app with a new test child: with an official pack, with a half year already taken over, by school type, or for Klasse 1 to 13. Test children carry the picture 🧪. With “Mit Rundgang und Hinweisen” ticked, the new child is offered the tour and sees the two notes. The next button replaces them, and “Testkinder löschen” removes them. Children with any other picture stay. The buttons for official packs are missing while `LERNPFAD_PACKS` is off. The page exists only under `npm run dev`, never in a build.
 
 The browser tests need `npx playwright install chromium webkit` once. To use a Chromium that is already installed, set `CHROMIUM_PATH` and add `-- --project=chromium`. GitHub runs them for every pull request, in Chromium and in WebKit, the engine of Safari.
 

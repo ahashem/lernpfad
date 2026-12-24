@@ -39,6 +39,33 @@ test('a parent puts one habit into an empty plan and the tour ends at it', async
   await expect(page.getByRole('button', { name: 'Geschafft: Ranzen packen' })).toBeFocused();
 });
 
+test('leaving the page with Back ends the tour', async ({ page }) => {
+  await open(page, [child(6)]);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await page.getByRole('link', { name: 'Heute' }).click();
+  await page.getByRole('button', { name: /^Profil wechseln/ }).click();
+  await page.getByRole('button', { name: 'Rundgang zeigen' }).click();
+  const tour = page.getByRole('dialog', { name: 'Rundgang' });
+  await expect(tour).toBeVisible();
+  await page.goBack();
+  await expect(tour).toBeHidden();
+  await page.goForward();
+  await expect(page.getByRole('region', { name: 'Aufgaben für heute' })).toBeVisible();
+  await expect(tour).toBeHidden();
+});
+
+test('a tour asked for during the handover starts at once', async ({ page }) => {
+  await page.goto(APP);
+  await page.getByRole('button', { name: 'Jetzt starten' }).click();
+  await page.getByLabel(/^Spitzname/).fill('Mia');
+  await page.getByLabel('Klasse').selectOption('2');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Weiter' }).click();
+  await page.getByRole('button', { name: 'Los geht es' }).click();
+  await page.getByRole('button', { name: /^Profil wechseln/ }).click();
+  await page.getByRole('button', { name: 'Rundgang zeigen' }).click();
+  await expect(page.getByRole('dialog', { name: 'Rundgang' })).toBeVisible();
+});
+
 test('from Klasse 7 the tour is offered once, and two notes follow', async ({ page }) => {
   await page.goto(APP);
   await page.getByRole('button', { name: 'Jetzt starten' }).click();
