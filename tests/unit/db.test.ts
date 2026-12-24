@@ -41,6 +41,7 @@ it.each([
   ['🦄', '🦒'],
   ['🎸', '🧩'],
   ['🍀', '🍓'],
+  ['🌈', '☀️'],
   ['🦊', '🦊'],
 ])('opens a backup with the picture %s as %s', async (saved, shown) => {
   const d = data();
