@@ -15,7 +15,7 @@ export function TodayItem({
   onShow: () => void;
   onTicked: (item: PlanItem) => void;
 }) {
-  const { sub, text, context, tick } = useTask(entry, onTicked);
+  const { sub, text, context, when, tick } = useTask(entry, onTicked);
   return (
     <li className={s.item} style={subjectVar(sub?.color)} data-done={entry.done || undefined}>
       <button
@@ -32,7 +32,7 @@ export function TodayItem({
         <SubjectIcon icon={sub?.icon ?? ''} />
         <span>
           <b>{text}</b>
-          {!entry.done && <small>{context}</small>}
+          {!entry.done && <small>{[context.at(-1), when].filter(Boolean).join(', ')}</small>}
         </span>
       </button>
     </li>

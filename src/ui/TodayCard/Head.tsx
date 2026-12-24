@@ -30,6 +30,7 @@ export function Head({
     routine: left,
     done: t.today.doneText,
     off: t.today.offText,
+    waiting: '',
     empty: t.today.emptyText,
   }[mood];
   return (
@@ -37,7 +38,7 @@ export function Head({
       <h2>
         <span>{t.today[`${mood}Title`]}</span>
       </h2>
-      <p className={shared.help}>{text}</p>
+      {text && <p className={shared.help}>{text}</p>}
       {children}
     </div>
   );

@@ -56,6 +56,13 @@ const isUrgent = (d: PlanData, g: Goal, today: Day): boolean => {
   return true;
 };
 
+/** The open homework that is due next and that no plan has asked for yet. */
+export const waitingHomework = (d: PlanData, today: Day): Goal | undefined =>
+  activeGoals(d)
+    .filter((g) => g.type === 'homework' && g.date !== null)
+    .filter((g) => !isOver(g, today) && !isUrgent(d, g, today))
+    .sort((a, b) => a.date!.localeCompare(b.date!))[0];
+
 /** One candidate per open, unfinished step: its first unticked task. Urgent homework brings all of them. */
 const fromGoals: Source = (d, today, progress) => {
   const out: Candidate[] = [];
@@ -173,6 +180,12 @@ export const planDays = (
 const strip = ({ goalId, stepId, taskId }: PlanItem): PlanItem => ({ goalId, stepId, taskId });
 export const sameItem = (a: PlanItem, b: PlanItem): boolean =>
   a.goalId === b.goalId && a.stepId === b.stepId && a.taskId === b.taskId;
+
+/** Every task of a goal, as a plan names it. */
+export const tasksOf = (goal: Goal): PlanItem[] =>
+  flatSteps(goal).flatMap(({ step }) =>
+    activeTasks(step).map((task) => ({ goalId: goal.id, stepId: step.id, taskId: task.id })),
+  );
 
 /** Urgent homework is always part of the plan, even if that makes it longer than usual. */
 export function buildPlan(d: PlanData, today: Day, tasksPerDay: number): PlanItem[] {

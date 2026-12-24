@@ -1,20 +1,14 @@
 import { useApp } from '../../app/context.ts';
-import {
-  activeTasks,
-  complete,
-  countGoal,
-  flatSteps,
-  type Count,
-  type Progress,
-} from '../../domain/progress.ts';
+import { complete, countGoal, type Count, type Progress } from '../../domain/progress.ts';
 import {
   isPlanEntry,
   resolvePlan,
   routinesOn,
   sameItem,
+  tasksOf,
   type ResolvedItem,
 } from '../../domain/today.ts';
-import type { Day, DayRange, Goal, ID, PlanItem, ProfileData } from '../../domain/types.ts';
+import type { Day, DayRange, Goal, ID, ProfileData } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
 import shared from '../shared.module.css';
@@ -31,11 +25,6 @@ export const dailyRoutines = (
     goal,
     count: countGoal(progress, goal, today),
   }));
-
-export const tasksOf = (goal: Goal): PlanItem[] =>
-  flatSteps(goal).flatMap(({ step }) =>
-    activeTasks(step).map((task) => ({ goalId: goal.id, stepId: step.id, taskId: task.id })),
-  );
 
 /** The routines of today as small chips, beside the tasks of the day. */
 export function Routines({
