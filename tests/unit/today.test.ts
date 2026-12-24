@@ -5,6 +5,7 @@ import {
   buildPlan,
   candidates,
   loadOf,
+  nextTaskDay,
   isOwnEntry,
   planDays,
   resolvePlan,
@@ -140,6 +141,18 @@ describe('today plan', () => {
       { goalId: 'x', stepId: 'a1', taskId: 'a1t1' },
     ];
     expect(resolvePlan(d, items, T, buildProgress(d)).map((r) => r.done)).toEqual([true]);
+  });
+  it.each([
+    ['tomorrow', {}, '2026-12-23'],
+    [
+      'after days off',
+      { freeDays: [{ id: 'f', profileId: 'p', from: T, to: '2026-12-25' }] },
+      '2026-12-26',
+    ],
+    ['never, with everything ticked', { ticks: [tick('g', 'a1', 'a1t1')] }, undefined],
+  ])('names the next day with a task: %s', (_, over, day) => {
+    const d = data({ goals: [goal('g', [section('A', [step('a1', 1)])])], ...over });
+    expect(nextTaskDay(d, [], T)).toBe(day);
   });
   it('reads minutes from the task, the text, or the stage', () => {
     expect(taskMinutes({ id: 't', text: 'x', minutes: 7 }, 10)).toBe(7);

@@ -26,13 +26,14 @@ function problemOf(step: number, draft: Draft): string {
 }
 
 export function save(draft: Draft, withGoal: boolean): Promise<ID> {
-  const { nickname, emoji, grade, scaleId, type, date, stage } = draft,
+  const { nickname, emoji, grade, scaleId, type, date, stage, intro } = draft,
     subjects = chosenSubjects(draft);
   return createProfile({
     nickname,
     emoji,
     grade,
     scaleId,
+    intro,
     region: draft.region || null,
     // A later change of grade or state can leave an answer that is no longer offered.
     schoolType: schoolTypes({ grade, region: draft.region }).find((x) => x === draft.schoolType),

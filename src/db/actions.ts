@@ -99,6 +99,10 @@ export const addRating = (
       { id: newId(), profileId, goalId, stepId, level, proof, at: Math.max(ctx.now, last + 1) },
     ]);
     await tx.put('learnDays', { profileId, day: ctx.today });
+    // With the first face, the note about faces has done its work.
+    const { intro } = d.profile;
+    if (intro?.includes('face'))
+      await tx.put('profiles', { ...d.profile, intro: intro.filter((x) => x !== 'face') });
   });
 
 /** Takes back ticks and ratings of one step. Learning days and badges stay. */

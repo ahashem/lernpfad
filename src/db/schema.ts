@@ -1,6 +1,7 @@
 import * as z from 'zod/mini';
 import { isDay } from '../domain/dates.ts';
 import {
+  INTRO,
   SCHOOL_TYPES,
   SWATCHES,
   WEEK_GOALS,
@@ -113,6 +114,7 @@ export const profileSchema = z.extend(yearSettings, {
     }),
   ),
   tasksByWeekday: z.optional(z.array(z.union([z.literal(0), three])).check(z.length(7))),
+  intro: z.optional(z.array(z.enum(INTRO)).check(z.maxLength(INTRO.length))),
   lastBackupAt: z.optional(time),
   year: z.optional(
     z.object({

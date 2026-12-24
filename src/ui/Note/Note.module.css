@@ -1,0 +1,41 @@
+.note {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--sp-2);
+  align-self: stretch;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-control);
+  background: var(--c-sun);
+  color: var(--c-on-sun);
+  font-weight: var(--fw-label);
+  text-align: start;
+}
+/* Points at the faces below. */
+.note[data-part='face']::after {
+  content: '';
+  position: absolute;
+  inset-block-end: -8px;
+  inset-inline-start: 25%;
+  inline-size: 18px;
+  block-size: 18px;
+  background: inherit;
+  rotate: 45deg;
+}
+.close {
+  display: grid;
+  place-items: center;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  margin-block-start: calc(-1 * var(--sp-2));
+  margin-inline-end: calc(-1 * var(--sp-3));
+}
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.actions:empty {
+  display: none;
+}

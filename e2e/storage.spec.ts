@@ -193,7 +193,8 @@ test('version 1 data survives the upgrade, a new school year and its undo', asyn
   await seed(page, 10, VERSION_1, rows); // Dexie stores version 1 as 10
   await page.goto(APP);
   await expect(page.getByRole('heading', { name: 'Test 1' })).toBeVisible();
-  expect(await goalsIn(page)).toEqual({ version: 110, goals });
+  expect(await goalsIn(page)).toEqual({ version: 120, goals });
+  await expect(page.getByRole('button', { name: 'Rundgang starten' })).toHaveCount(0);
 
   await openSettings(page);
   await expect(page.getByRole('button', { name: /🦒/ })).toHaveAttribute('aria-pressed', 'true');
@@ -202,5 +203,5 @@ test('version 1 data survives the upgrade, a new school year and its undo', asyn
   await page.getByRole('button', { name: 'Schuljahr starten' }).click();
   await expect.poll(() => goalsIn(page)).toMatchObject({ goals: [{ shelvedIn: '2026-27' }] });
   await page.getByRole('button', { name: 'Start des Schuljahres rückgängig machen' }).click();
-  await expect.poll(() => goalsIn(page)).toEqual({ version: 110, goals });
+  await expect.poll(() => goalsIn(page)).toEqual({ version: 120, goals });
 });
