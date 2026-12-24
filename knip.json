@@ -1,5 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["public/boot.js"],
+  "entry": ["src/boot.js"],
   "ignoreExportsUsedInFile": true
 }
