@@ -12,6 +12,7 @@
     "serve": "wrangler dev --port 4173",
     "test": "vitest run",
     "calendars": "node scripts/build-calendars.ts",
+    "icons": "node scripts/build-icons.ts",
     "schemas": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/build-schemas.ts",
     "size": "node scripts/check-size.ts",
     "e2e": "playwright test",

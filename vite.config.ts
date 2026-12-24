@@ -15,6 +15,14 @@ const BOOT = readFileSync(new URL('src/boot.js', import.meta.url), 'utf8');
 const BOOT_HASH = createHash('sha256').update(BOOT).digest('base64');
 const CSP = `default-src 'self'; script-src 'self' 'sha256-${BOOT_HASH}'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'`;
 
+/**
+ * Installed apps take a new icon only when its address changes, so the address follows the file.
+ */
+const icon = (file: string) => {
+  const bytes = readFileSync(new URL(`public/${file}`, import.meta.url));
+  return `${file}?v=${createHash('sha256').update(bytes).digest('hex').slice(0, 8)}`;
+};
+
 /** Only in the build: the dev server needs inline scripts for hot reload. */
 const csp = (): Plugin => ({
   name: 'lernpfad-csp',
@@ -173,16 +181,24 @@ export default defineConfig({
         background_color: '#F3EFE4',
         theme_color: '#2D6A4F',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: icon('icon-192.png'), sizes: '192x192', type: 'image/png' },
+          { src: icon('icon-512.png'), sizes: '512x512', type: 'image/png' },
           {
-            src: 'icon-maskable-512.png',
+            src: icon('icon-maskable-512.png'),
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
           },
+          {
+            src: icon('icon-monochrome-512.png'),
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'monochrome',
+          },
         ],
       },
+      // The icons are precached by the pattern below, under their plain names.
+      includeManifestIcons: false,
       workbox: {
         globPatterns: [
           '**/*.{js,css,html,svg,png,json}',

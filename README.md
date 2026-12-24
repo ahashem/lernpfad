@@ -102,6 +102,12 @@ The repository contains no holiday dates yet, see [Decisions](#decisions). Witho
 3. Compare the printed list with the official page, then commit `public/calendars/`.
 4. Update the privacy page: the app may load only the files of the chosen state, which can show the host which state that is.
 
+## Changing the logo
+
+The drawings are in `logo/`. Replace them, keep their names and run `npm run icons`, which writes the icon files in `public/`. `favicon.svg` is drawn on a 16 px grid for the browser tab; the other three are the large icon with square corners, with round corners and in one colour.
+
+Android and desktop Chrome offer the new icon to families who have installed the app. An iPhone keeps the old one until the app is removed from the home screen and added again. Removing it deletes its data, so save a backup first.
+
 ## Adding a subject
 
 1. `src/config/subjects.ts`: add the key, colour and icon to `SUBJECTS`, and the key to the stages that should suggest it.
