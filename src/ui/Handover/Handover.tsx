@@ -20,6 +20,7 @@ function FirstThing({ onHomework, onSkip }: { onHomework: () => void; onSkip: ()
     <section className={`${shared.panel} ${shared.stack}`}>
       <h2 className={s.title}>{t.handover.firstTitle(nickname)}</h2>
       <p>{t.handover.firstText}</p>
+      <p className={shared.help}>{t.editor.suggestFrom}</p>
       <ul className={shared.stack}>
         {t.template.habit[0]!.steps.map((habit) => (
           <li key={habit}>
@@ -77,14 +78,7 @@ function Ready({ onEdit, onTour, onDone }: Omit<Actions, 'onHomework'>) {
           </button>
         </div>
       )}
-      <button
-        type="button"
-        className={shared.primary}
-        onClick={() => {
-          handOver();
-          onTour();
-        }}
-      >
+      <button type="button" className={shared.primary} onClick={onTour}>
         {t.tour.start}
       </button>
       <p className={s.lock}>

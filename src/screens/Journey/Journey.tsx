@@ -5,9 +5,8 @@ import { LookBackDialog } from '../../ui/LookBack/LookBackDialog.tsx';
 import { SwitcherDialog } from '../../ui/Switcher/SwitcherDialog.tsx';
 import { useRef, useState, type RefObject } from 'react';
 import { useApp } from '../../app/context.ts';
-import { attempt, toast } from '../../app/feedback.ts';
+import { toast } from '../../app/feedback.ts';
 import { go } from '../../app/hooks.ts';
-import { endIntro } from '../../db/profiles.ts';
 import { hasPath } from '../../domain/progress.ts';
 import { weekLeads } from '../../domain/week.ts';
 import type { Goal, ID } from '../../domain/types.ts';
@@ -31,6 +30,7 @@ import { WeekGoalDialog } from '../../ui/WeekGoal/WeekGoalDialog.tsx';
 import { WeekPath } from '../../ui/WeekStrip/WeekPath.tsx';
 import { WeekStrip } from '../../ui/WeekStrip/WeekStrip.tsx';
 import s from './Journey.module.css';
+import { useTour } from './useTour.ts';
 import { useSelection, type JourneySelection } from './useSelection.ts';
 
 type Open =
@@ -158,12 +158,12 @@ interface JourneyProps {
 }
 
 export function Journey({ page, fresh, onFreshDone }: JourneyProps) {
-  const { data, parent, ctx, stage, canEdit } = useApp();
+  const { parent, ctx, stage, canEdit } = useApp(),
+    { tour, startTour, endTour } = useTour(page, fresh, onFreshDone);
   const selection = useSelection(),
     { goals, goal, pathGoal, step, access, select } = selection;
   const [open, setOpen] = useState<Open>(null),
     [sheet, setSheet] = useState(false),
-    [tour, setTour] = useState(false),
     [filter, setFilter] = useState<ID | null>(null),
     // A path picked on the other page shows even while the week leads.
     [chosen, setChosen] = useState<ID | null>(null),
@@ -195,11 +195,6 @@ export function Journey({ page, fresh, onFreshDone }: JourneyProps) {
   const saved = (id?: ID) => {
     close();
     if (id) select({ goalId: id, stepId: null });
-  };
-  const startTour = () => {
-    go('/');
-    setTour(true);
-    void attempt(endIntro(data.profile.id, 'tour'));
   };
   const plan = () => (canEdit || stage.childPlans ? setOpen('plan') : toast(t.firstDay.askParent));
   const week = pathGoal?.id !== chosen && weekLeads(goals, ctx.today);
@@ -252,7 +247,7 @@ export function Journey({ page, fresh, onFreshDone }: JourneyProps) {
             </div>
             {!week && <WeekStrip onWeekGoal={() => setOpen('week')} onPlan={plan} />}
             {parent && <InstallCard />}
-            {tour && <Tour onEnd={() => setTour(false)} />}
+            {tour && <Tour onEnd={endTour} />}
           </Handover>
         ) : (
           <>

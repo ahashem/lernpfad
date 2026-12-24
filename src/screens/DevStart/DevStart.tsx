@@ -4,9 +4,9 @@ import { attempt } from '../../app/feedback.ts';
 import { go, remember, useOfficialPacks, useToday } from '../../app/hooks.ts';
 import { GRADES } from '../../config/stages.ts';
 import { useProfiles } from '../../db/index.ts';
-import { deleteProfile } from '../../db/profiles.ts';
+import { deleteProfile, updateProfile } from '../../db/profiles.ts';
 import { removePack, useKeptPacks } from '../../db/shelf.ts';
-import { SCHOOL_TYPES, type ID } from '../../domain/types.ts';
+import { INTRO, SCHOOL_TYPES, type ID } from '../../domain/types.ts';
 import { devStart } from '../../i18n/de/devStart.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
@@ -24,7 +24,8 @@ export function DevStart({ onStart }: { onStart: (id: ID) => void }) {
     kept = useKeptPacks(),
     packs = useOfficialPacks(),
     today = useToday();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false),
+    [tour, setTour] = useState(false);
   if (!profiles || !kept) return null;
 
   const start = async (create?: () => Promise<ID>) => {
@@ -37,8 +38,10 @@ export function DevStart({ onStart }: { onStart: (id: ID) => void }) {
         if (title === halfYear.title && (row.adopted ?? []).every((a) => tests.has(a.profileId)))
           await removePack(row);
       remember('lp.activeProfile', null);
-      if (create) onStart(await create());
-      else go('/');
+      if (!create) return go('/');
+      const id = await create();
+      if (tour) await updateProfile(id, { intro: [...INTRO] });
+      onStart(id);
     } finally {
       setBusy(false);
     }
@@ -60,6 +63,10 @@ export function DevStart({ onStart }: { onStart: (id: ID) => void }) {
       <p>{devStart.note}</p>
       <p>{devStart.now(profiles.map((p) => `${p.emoji} ${p.nickname}`))}</p>
       <div className={shared.row}>{button(devStart.empty)}</div>
+      <label className={shared.check}>
+        <input type="checkbox" checked={tour} onChange={(e) => setTour(e.target.checked)} />
+        {devStart.tour}
+      </label>
       <h2>{devStart.official}</h2>
       <div className={shared.row}>
         {packs.map((x) => button(x.pack.title, () => officialChild(x, today)))}
