@@ -42,6 +42,8 @@ Only the settings differ from production: staging has no `LERNPFAD_OWNER`. So th
 
 **Trying sharing by link:** also off by default, and switched the same way with the repository variable `LERNPFAD_SHARE` set to `true`, or locally with `LERNPFAD_SHARE=true npm run dev`. It adds “Als Link teilen” to a saved goal, opens such links, and adds its paragraph to the privacy text.
 
+**Trying the Muslim daily routine pack:** off by default, and switched the same way with `LERNPFAD_MUSLIM_PACK`. Settings then has a page “Pakete” with suggested daily routines for the child’s stage. The lists are in `src/i18n/de/muslimPack.ts`.
+
 **What GitHub cannot do:** it ignores `dist/_headers`. The page itself still sets the content security policy and the referrer rule. Lost are `frame-ancestors` (other sites can show the app in a frame), `nosniff`, our own `Strict-Transport-Security` and the long caching.
 
 **One storage area for each account:** browsers treat all of `ahashem.github.io` as one site. Publish no other project there, because its scripts could read the children's data.

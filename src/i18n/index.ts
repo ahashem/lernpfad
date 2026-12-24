@@ -1,6 +1,7 @@
 import { adopt } from './de/adopt.ts';
 import { child } from './de/child.ts';
 import { expected } from './de/expected.ts';
+import { muslimPack } from './de/muslimPack.ts';
 import { packsPage } from './de/packsPage.ts';
 import { packSend } from './de/packSend.ts';
 import { packView } from './de/packView.ts';
@@ -21,4 +22,5 @@ export const t = {
   ...expected,
   ...undo,
   ...packsPage,
+  ...muslimPack,
 };

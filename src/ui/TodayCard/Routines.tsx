@@ -59,7 +59,7 @@ export function Routines({ onShow }: { onShow: (goalId: ID) => void }) {
             onClick={() => onShow(g.id)}
           >
             <SubjectIcon icon={sub?.icon ?? ''} />
-            {sub?.name}{' '}
+            {sub?.name ?? g.title}{' '}
             <b>
               {c.done}/{c.total}
             </b>

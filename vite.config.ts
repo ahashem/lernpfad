@@ -78,10 +78,13 @@ export default defineConfig({
   },
   // site.config.ts and src/config/flags.ts read these. The browser has no process.env, so the build writes the values in.
   define: Object.fromEntries(
-    ['LERNPFAD_OWNER', 'LERNPFAD_EMAIL', 'LERNPFAD_PACKS', 'LERNPFAD_SHARE'].map((name) => [
-      `process.env.${name}`,
-      JSON.stringify(process.env[name] ?? ''),
-    ]),
+    [
+      'LERNPFAD_OWNER',
+      'LERNPFAD_EMAIL',
+      'LERNPFAD_PACKS',
+      'LERNPFAD_SHARE',
+      'LERNPFAD_MUSLIM_PACK',
+    ].map((name) => [`process.env.${name}`, JSON.stringify(process.env[name] ?? '')]),
   ),
   plugins: [
     react(),

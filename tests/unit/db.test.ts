@@ -1,7 +1,13 @@
 import { expect, it } from 'vitest';
 import { addHomework, ensurePlan } from '../../src/db/actions.ts';
 import { exportBackup, readBackup, restoreBackup } from '../../src/db/backup.ts';
-import { makeHomework, saveGoal, setGoalDone } from '../../src/db/goals.ts';
+import {
+  addRoutineOnce,
+  makeHomework,
+  makeRoutine,
+  saveGoal,
+  setGoalDone,
+} from '../../src/db/goals.ts';
 import { createProfile } from '../../src/db/profiles.ts';
 import { goalIssue } from '../../src/db/goalCheck.ts';
 import { finishDraft } from '../../src/domain/goalDraft.ts';
@@ -106,4 +112,11 @@ it('gives the same pack after it was taken over, half dated and shared again', a
     makePack(now, now.goals, { title: pack.title, start: '2026-08-24', steps: true }),
   );
   expect(sorted(again)).toEqual(sorted(pack));
+});
+
+it('takes over a pack routine only once', async () => {
+  const take = () => addRoutineOnce(makeRoutine('p', 'Once', ['A']));
+  await Promise.all([take(), take()]);
+  const goals = (await exportBackup(['p'])).profiles[0]!.goals;
+  expect(goals.filter((g) => g.title === 'Once')).toHaveLength(1);
 });
