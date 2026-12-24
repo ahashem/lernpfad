@@ -17,7 +17,7 @@ npm ci
 npm run dev        # http://localhost:5173, all design tokens at /#/dev/tokens
 npm run check      # format, lint, standards, unused code, types, unit tests
 npm run build      # writes dist/
-npm run size       # checks dist/ against the 200 KB budget
+npm run size       # checks dist/: 200 KB of JavaScript for the first screen, 500 KB in all
 npm run e2e        # browser tests against dist/, so build first
 ```
 
