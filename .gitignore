@@ -5,4 +5,6 @@ test-results
 playwright-report
 .shots
 *.local
+.env*
+!.env.example
 .wrangler
