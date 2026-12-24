@@ -91,6 +91,7 @@ test('a year typed with two digits is refused and the message names the date', a
   });
   await page.getByLabel('Termin').fill('0027-01-20');
   await page.getByRole('button', { name: 'Als neues Ziel anlegen' }).click();
-  await expect(page.getByRole('status').getByText(/prüfe das Datum/)).toBeVisible();
-  await expect(page.getByRole('dialog', { name: 'Pfad-Datei laden' })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Pfad-Datei laden' });
+  // The dialog's own status: a screen reader hears nothing from outside an open dialog.
+  await expect(dialog.getByRole('status').getByText(/prüfe das Datum/)).toBeAttached();
 });

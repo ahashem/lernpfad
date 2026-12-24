@@ -1,5 +1,6 @@
 import IconX from '@tabler/icons-react/icons/IconX';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useToast } from '../../app/feedback.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
 import s from './Dialog.module.css';
@@ -27,7 +28,8 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null),
     id = useId(),
     drag = useRef<number | null>(null),
-    pressedScrim = useRef(false);
+    pressedScrim = useRef(false),
+    message = useToast();
   useEffect(() => {
     const el = ref.current!,
       back = document.activeElement as HTMLElement | null;
@@ -114,6 +116,10 @@ export function Dialog({
           )}
         </div>
         {children}
+        {/* A modal dialog hides the page's own live region from screen readers. */}
+        <div role="status" className="sr-only">
+          {message}
+        </div>
       </div>
     </dialog>
   );
