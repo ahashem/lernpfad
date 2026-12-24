@@ -27,6 +27,7 @@ export const packsPage = {
     fromTo: (first: string, last: string) => `${first} bis ${last}`,
     running: 'Läuft schon. Ändern geht bei den Zielen.',
     what: 'Was gehört dazu?',
+    basedOn: (source: string) => `Beruht auf ${source}.`,
     take: (nickname: string) => `Für ${nickname} übernehmen`,
     takeNeutral: () => 'Für mich übernehmen',
     back: 'Zurück zu den Einstellungen',

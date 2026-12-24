@@ -278,5 +278,8 @@ export interface RoutinePack {
   stages: string[];
   /** The suggested days, 0 = Monday. Missing: every day. */
   days?: number[];
-  pack: { title: string; subjects: { goals: { sections: { steps: { title: string }[] }[] }[] }[] };
+  pack: {
+    title: string;
+    subjects: { goals: { source?: string; sections: { steps: { title: string }[] }[] }[] }[];
+  };
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { packsOn } from '../config/flags.ts';
+import { muslimPackOn, packsOn } from '../config/flags.ts';
 import { schoolYearOf, toDay, isDay } from '../domain/dates.ts';
 import type { Day, DayRange, OfficialPack, RoutinePack } from '../domain/types.ts';
 
@@ -64,19 +64,22 @@ const json = async (path: string): Promise<unknown> => {
   return r.json();
 };
 /** A file of packs. Empty while switched off, and when the file cannot be loaded. */
-function usePacks<T>(name: string): T[] {
+function usePacks<T>(name: string, on: boolean): T[] {
   const [packs, setPacks] = useState<T[]>([]);
   useEffect(() => {
-    if (!packsOn()) return;
+    if (!on) return;
     // Without the file there are no suggestions and nothing is lost. A unit test checks its content.
     json(`packs/${name}.json`)
       .then((file) => setPacks(file as T[]))
       .catch(() => setPacks([]));
-  }, [name]);
+  }, [name, on]);
   return packs;
 }
-export const useOfficialPacks = () => usePacks<OfficialPack>('official');
-export const useRoutinePacks = () => usePacks<RoutinePack>('routines');
+export const useOfficialPacks = () => usePacks<OfficialPack>('official', packsOn());
+export const useRoutinePacks = () => [
+  ...usePacks<RoutinePack>('routines', packsOn()),
+  ...usePacks<RoutinePack>('muslim', muslimPackOn()),
+];
 
 /* holiday calendars */
 interface CalendarFile {
