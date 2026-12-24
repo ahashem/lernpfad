@@ -1,6 +1,6 @@
 import { useState, useTransition, type FormEvent } from 'react';
 import { useApp } from '../../app/context.ts';
-import { attempt, toast } from '../../app/feedback.ts';
+import { attempt, notice } from '../../app/feedback.ts';
 import { PACKS_PATH } from '../../config/paths.ts';
 import { addPlanEntry, makePlanEntry } from '../../db/goals.ts';
 import { planDays } from '../../domain/today.ts';
@@ -40,7 +40,7 @@ export function PlanDialog({ start, onClose }: { start?: PlanStart; onClose: () 
       weekdays: days.sort((a, b) => a - b),
     });
     await addPlanEntry(entry, ctx.today, stage.planPerDay).then((saved) =>
-      saved ? onClose() : toast(t.plan.taken),
+      saved ? onClose() : notice(t.plan.taken),
     );
   };
   return (

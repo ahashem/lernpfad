@@ -184,7 +184,6 @@ The app does not follow the guide here yet. Do not copy these places. Whoever fi
 | Place | Today | Should be |
 |---|---|---|
 | `Goals.module.css` `.meter` | at 320 px with the pencil the goal's name is 20 px wide, one letter per line | the bar gives way to the name |
-| `feedback.ts` `toast` | errors and instructions such as `firstDay.askParent` vanish after 1.8 s | stay until the next action |
 | `Header.module.css` `.tabs` | at 320 px with 20 px text "Hausaufgabe" breaks into "Hausaufgab" and "e" | fits, or hyphenates |
 | `ResetStep.tsx` | deletes ticks for good with a `primary` button | `danger` |
 | `LookBackDialog.tsx`, `StartYearDialog.tsx` | a tap beside the form closes it and the input is lost | `dismissable={false}` |

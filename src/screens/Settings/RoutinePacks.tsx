@@ -1,7 +1,7 @@
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import { useState } from 'react';
 import { useApp, useWords } from '../../app/context.ts';
-import { attempt, toast } from '../../app/feedback.ts';
+import { attempt, notice, toast } from '../../app/feedback.ts';
 import { addRoutineOnce, makeRoutine } from '../../db/goals.ts';
 import { hasRoutine, routineDays } from '../../domain/routine.ts';
 import { planDays } from '../../domain/today.ts';
@@ -43,7 +43,8 @@ function Pick({ routine }: { routine: RoutinePack }) {
   const add = async () => {
     const goal = makeRoutine(id, routine.pack.title, things, days),
       room = { today: ctx.today, perDay: stage.planPerDay };
-    toast((await addRoutineOnce(goal, room)) ? t.adopt.done : t.plan.taken);
+    if (await addRoutineOnce(goal, room)) toast(t.adopt.done);
+    else notice(t.plan.taken);
   };
   return (
     <div className={s.body}>

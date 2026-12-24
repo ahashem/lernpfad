@@ -1,7 +1,7 @@
 import IconChevronRight from '@tabler/icons-react/icons/IconChevronRight';
 import IconLock from '@tabler/icons-react/icons/IconLock';
 import { useApp, useWords } from '../../app/context.ts';
-import { toast } from '../../app/feedback.ts';
+import { notice } from '../../app/feedback.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
 import s from './TodayCard.module.css';
@@ -33,7 +33,7 @@ export function FirstDay({
             <button
               type="button"
               data-tour={id === 'homework' ? 'first' : undefined}
-              onClick={open ? start : () => toast(words.askParent)}
+              onClick={open ? start : () => notice(words.askParent)}
             >
               <span>
                 <b>{words[id][0]}</b>

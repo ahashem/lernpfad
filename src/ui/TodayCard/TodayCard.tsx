@@ -1,7 +1,7 @@
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import { useRef, useState } from 'react';
 import { useApp } from '../../app/context.ts';
-import { attempt, toast } from '../../app/feedback.ts';
+import { attempt, notice } from '../../app/feedback.ts';
 import { ensurePlan, swapTask } from '../../db/actions.ts';
 import { activeGoals, hasFaces, taskKey } from '../../domain/progress.ts';
 import { sameItem, type ResolvedItem } from '../../domain/today.ts';
@@ -64,7 +64,7 @@ export function TodayCard({
   const now = asked && hasFaces(asked.goal) ? asked : rows.find((r) => !r.done);
   const swap = async (r: ResolvedItem) => {
     shown.current.push(r.item);
-    if (!(await swapTask(profile.id, today, r.item, shown.current))) toast(t.today.noSwap);
+    if (!(await swapTask(profile.id, today, r.item, shown.current))) notice(t.today.noSwap);
   };
   const show = (r: ResolvedItem) => onShow(r.goal.id, r.item.stepId);
   // The last task may still wait for its face. The day is celebrated after that.
