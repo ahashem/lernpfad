@@ -3,6 +3,7 @@ import { GRADES, stageForGrade, STAGES } from '../../config/stages.ts';
 import { SUGGESTIONS } from '../../config/subjects.ts';
 import type { GoalType } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
+import { SchoolTypeField } from '../../ui/SchoolYear/SchoolTypeField.tsx';
 import shared from '../../ui/shared.module.css';
 import { chosenSubjects, gradeValues, type Draft } from './draft.ts';
 import { EmojiPicker } from './EmojiPicker.tsx';
@@ -69,6 +70,11 @@ export function SchoolStep({ draft, set }: Props) {
         </select>
         <span className={shared.help}>{t.start.regionHint}</span>
       </label>
+      <SchoolTypeField
+        child={draft}
+        value={draft.schoolType}
+        onChange={(schoolType) => set({ schoolType })}
+      />
       <label className={shared.field}>
         {t.start.scale}
         <select value={draft.scaleId} onChange={(e) => set({ scaleId: e.target.value })}>

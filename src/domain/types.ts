@@ -4,6 +4,8 @@ export type Level = 1 | 2 | 3 | 4;
 export type Outcome = 1 | 2 | 3; // 1 lief gut, 2 ging so, 3 schwer
 export type StageId = 'S1' | 'S2' | 'S3' | 'S4' | 'S5';
 export type Skin = 'wald' | 'heft';
+export const SCHOOL_TYPES = ['grundschule', 'gymnasium', 'other'] as const;
+export type SchoolType = (typeof SCHOOL_TYPES)[number];
 export type GoalType = 'exam' | 'vocab' | 'test' | 'homework' | 'project' | 'routine';
 /** How often a task can be ticked: once per goal, per day, or per week from Monday to Sunday. */
 export type Repeat = 'once' | 'daily' | 'weekly';
@@ -59,6 +61,8 @@ export interface Profile {
   nickname: string;
   emoji: string;
   grade: number;
+  /** Missing: not answered. It decides which official topics fit and is never shared. */
+  schoolType?: SchoolType;
   stage: StageId;
   region: string | null;
   scaleId: string;
@@ -86,6 +90,8 @@ export type YearSettings = Pick<
 export interface YearBefore {
   schoolYear: string;
   profile: Partial<YearSettings>;
+  /** Set only if the start changed the school type. null: it was not answered before. */
+  schoolType?: SchoolType | null;
   archived: ID[];
   revived: ID[];
   added: ID[];
@@ -261,8 +267,9 @@ export interface Suggestions {
   ordered: boolean;
   books: { textbook: string | null; topics: string[] }[];
 }
-/** An entry of the file with the official topics: a pack and the states it is made for. */
+/** An entry of the file with the official topics: a pack, and the states and school type it is for. */
 export interface OfficialPack {
   regions: string[];
+  schoolType: string;
   pack: { grade?: number; subjects: { key?: string; topics?: Suggestions }[] };
 }

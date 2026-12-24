@@ -8,6 +8,7 @@ import { correctGrade } from '../../domain/newProfile.ts';
 import { WEEK_GOALS, type DayLoad, type Profile, type StageOverrides } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
+import { SchoolTypeField } from '../../ui/SchoolYear/SchoolTypeField.tsx';
 import { EmojiPicker } from '../Onboarding/EmojiPicker.tsx';
 import s from './Settings.module.css';
 
@@ -104,6 +105,11 @@ export function ProfileSettings() {
             setParent(true);
             save(correctGrade(profile, grade));
           }}
+        />
+        <SchoolTypeField
+          child={profile}
+          value={profile.schoolType}
+          onChange={(schoolType) => save({ schoolType })}
         />
         <Pick
           label={t.settings.stage}

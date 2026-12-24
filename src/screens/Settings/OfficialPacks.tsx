@@ -3,6 +3,7 @@ import { useApp } from '../../app/context.ts';
 import { toast } from '../../app/feedback.ts';
 import { SUBJECTS, type SubjectKey } from '../../config/subjects.ts';
 import { dueDay, isOver } from '../../domain/progress.ts';
+import { schoolTypeOf, schoolTypes } from '../../domain/schoolType.ts';
 import { tickList } from '../../domain/suggestions.ts';
 import type { Goal, ID, Subject, Suggestions } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -97,12 +98,25 @@ export function OfficialPacks() {
     const pack = suggestions.get(key);
     return pack ? [{ key, pack }] : [];
   });
-  if (offered.length === 0) return <p>{t.packsPage.none(data.profile.nickname)}</p>;
+  const { profile } = data;
+  // Asked for again when the answer no longer fits the grade, as after the Grundschule.
+  const choices = schoolTypes(profile),
+    ask = choices.length > 0 && !choices.some((x) => x === profile.schoolType);
+  const hint = ask && <p className={shared.help}>{t.packsPage.unanswered}</p>;
+  if (offered.length === 0)
+    return (
+      <>
+        <p>{t.packsPage.none(profile.nickname)}</p>
+        {hint}
+      </>
+    );
   return (
     <>
       <p>
-        <b>{t.editor.suggestFrom}</b> {t.packsPage.officialFor}
+        <b>{t.editor.suggestFrom}</b>{' '}
+        {t.packsPage.officialFor(t.schoolType.forTopics[schoolTypeOf(profile)])}
       </p>
+      {hint}
       {offered.map(({ key, pack }) => (
         <SubjectPack key={key} subjectKey={key} pack={pack} />
       ))}

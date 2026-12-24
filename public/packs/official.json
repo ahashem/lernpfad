@@ -1,6 +1,7 @@
 [
   {
     "regions": ["DE-BE", "DE-BB"],
+    "schoolType": "gymnasium",
     "pack": {
       "format": "tagesetappe-pack",
       "version": 1,
@@ -188,6 +189,7 @@
   },
   {
     "regions": ["DE-BE", "DE-BB"],
+    "schoolType": "gymnasium",
     "pack": {
       "format": "tagesetappe-pack",
       "version": 1,
@@ -325,6 +327,7 @@
   },
   {
     "regions": ["DE-BE", "DE-BB"],
+    "schoolType": "gymnasium",
     "pack": {
       "format": "tagesetappe-pack",
       "version": 1,

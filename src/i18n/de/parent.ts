@@ -52,8 +52,8 @@ export const parent = {
     preview: 'Vorschau',
     suggest: 'Vorschläge',
     suggestFrom: `Vorschläge von ${APP_NAME}, nicht von eurer Schule.`,
-    suggestFor:
-      'Passend zur Klassenstufe, für das Gymnasium in Berlin und Brandenburg. Hakt nur an, was für diese Klassenarbeit angekündigt ist.',
+    suggestFor: (school: string) =>
+      `Passend zur Klassenstufe, für ${school} in Berlin und Brandenburg. Hakt nur an, was für diese Klassenarbeit angekündigt ist.`,
     suggestOrder: 'In der Reihenfolge, die viele Schulen nutzen',
     suggestSection: 'Aus den Vorschlägen',
     bookAsk: (subject: string) => `Welches ${subject}buch habt ihr?`,
@@ -100,7 +100,7 @@ export const parent = {
     gradeField: 'Klasse',
     school: 'Ferien und Noten',
     region: 'Bundesland',
-    regionHint: 'Nur für die Ferien. Du kannst das auslassen.',
+    regionHint: 'Für die Ferien und die Themenvorschläge. Du kannst das auslassen.',
     scale: 'Noten',
     subjects: 'Fächer',
     subjectsHint: 'Vorschläge. Wähle, was auf dem Stundenplan steht.',
@@ -214,6 +214,14 @@ export const parent = {
     deleteText: (x: string) =>
       `Alle Daten von ${x} werden gelöscht. Das lässt sich nicht rückgängig machen.`,
     deleteType: (x: string) => `Gib zur Bestätigung „${x}“ ein`,
+  },
+  schoolType: {
+    label: 'Schulart',
+    hint: 'Nur für die Themenvorschläge. Du kannst das auslassen.',
+    unanswered: 'Keine Angabe',
+    names: { grundschule: 'Grundschule', gymnasium: 'Gymnasium', other: 'Andere Schule' },
+    /** As in "für das Gymnasium". */
+    forTopics: { grundschule: 'die Grundschule', gymnasium: 'das Gymnasium', other: '' },
   },
   yearStart: {
     title: (year: string) => `${year} starten`,

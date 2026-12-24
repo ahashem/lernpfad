@@ -1,6 +1,12 @@
 import * as z from 'zod/mini';
 import { isDay } from '../domain/dates.ts';
-import { SWATCHES, WEEK_GOALS, type Goal, type ProfileData } from '../domain/types.ts';
+import {
+  SCHOOL_TYPES,
+  SWATCHES,
+  WEEK_GOALS,
+  type Goal,
+  type ProfileData,
+} from '../domain/types.ts';
 import { currentEmoji } from '../domain/newProfile.ts';
 
 // Zod would otherwise try to compile code at runtime, which the page's security policy forbids.
@@ -85,12 +91,14 @@ const yearSettings = z.object({
   tasksPerDay: three,
   editGate: z.enum(['hold', 'none']),
 });
+const schoolType = z.enum(SCHOOL_TYPES);
 const subjectIds = z.array(id).check(z.maxLength(200));
 export const profileSchema = z.extend(yearSettings, {
   id,
   nickname: z.string().check(z.minLength(1), z.maxLength(40)),
   emoji: z.string().check(z.minLength(1), z.maxLength(16), z.overwrite(currentEmoji)),
   region: z.nullable(z.string().check(z.maxLength(10))),
+  schoolType: z.optional(schoolType),
   overrides: z.optional(
     z.object({
       bodyPx: z.optional(z.union([z.literal(16), z.literal(18), z.literal(20)])),
@@ -113,6 +121,7 @@ export const profileSchema = z.extend(yearSettings, {
         z.object({
           schoolYear,
           profile: z.partial(yearSettings),
+          schoolType: z.optional(z.nullable(schoolType)),
           archived: subjectIds,
           revived: subjectIds,
           added: subjectIds,

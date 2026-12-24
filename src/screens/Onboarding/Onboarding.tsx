@@ -7,6 +7,7 @@ import { shareOn } from '../../config/flags.ts';
 import { SHELF_PATH } from '../../config/paths.ts';
 import { SUGGESTIONS } from '../../config/subjects.ts';
 import { createProfile } from '../../db/profiles.ts';
+import { schoolTypes } from '../../domain/schoolType.ts';
 import type { ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { InstallCard, needsInstall } from '../../ui/Install/InstallCard.tsx';
@@ -33,6 +34,8 @@ function save(draft: Draft, withGoal: boolean): Promise<ID> {
     grade,
     scaleId,
     region: draft.region || null,
+    // A later change of grade or state can leave an answer that is no longer offered.
+    schoolType: schoolTypes({ grade, region: draft.region }).find((x) => x === draft.schoolType),
     subjects: subjects.map((x) => x.source),
     core: SUGGESTIONS[stage].core,
     goal: withGoal

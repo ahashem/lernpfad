@@ -1,7 +1,7 @@
 import { STAGES } from '../config/stages.ts';
 import type { SubjectKey } from '../config/subjects.ts';
 import { stageValues } from '../domain/newProfile.ts';
-import type { Day, FreeDay, GoalType, ID, Profile, Subject } from '../domain/types.ts';
+import type { Day, FreeDay, GoalType, ID, Profile, SchoolType, Subject } from '../domain/types.ts';
 import { t } from '../i18n/index.ts';
 import { defaultTitle, makeGoal } from './goals.ts';
 import { write } from './index.ts';
@@ -16,6 +16,7 @@ export interface NewProfile {
   emoji: string;
   grade: number;
   region: string | null;
+  schoolType?: SchoolType;
   scaleId: string;
   subjects: (SubjectKey | { name: string })[];
   core: readonly SubjectKey[];
@@ -31,6 +32,7 @@ export async function createProfile(input: NewProfile): Promise<ID> {
     grade: input.grade,
     ...stageValues(input.grade),
     region: input.region,
+    ...(input.schoolType ? { schoolType: input.schoolType } : {}),
     scaleId: input.scaleId,
     createdAt: now,
     updatedAt: now,

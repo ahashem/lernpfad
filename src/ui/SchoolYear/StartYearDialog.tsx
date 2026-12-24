@@ -8,11 +8,13 @@ import { defaultTitle, makeGoal } from '../../db/goals.ts';
 import { startYear } from '../../db/schoolYear.ts';
 import { makeSubject } from '../../db/subjects.ts';
 import { isOver } from '../../domain/progress.ts';
+import { schoolTypes } from '../../domain/schoolType.ts';
 import { goalsToShelve } from '../../domain/schoolYear.ts';
-import type { ID, Subject } from '../../domain/types.ts';
+import type { ID, SchoolType, Subject } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Dialog } from '../Dialog/Dialog.tsx';
 import shared from '../shared.module.css';
+import { SchoolTypeField } from './SchoolTypeField.tsx';
 import { StageChanges } from './StageChanges.tsx';
 
 /** Shows everything a new school year changes, already filled in. Nothing happens until it is confirmed. */
@@ -29,7 +31,13 @@ export function StartYearDialog({
   const [to, setTo] = useState(Math.min(now + 1, MAX_GRADE)),
     [picked, setPicked] = useState<Partial<Record<ID, boolean>>>({}),
     [keep, setKeep] = useState(false),
-    [routineIn, setRoutineIn] = useState<ID>('');
+    [routineIn, setRoutineIn] = useState<ID>(''),
+    // After a grade without the question, the child is usually still at the Grundschule.
+    [school, setSchool] = useState<SchoolType | undefined>(
+      profile.schoolType ?? (schoolTypes(profile).length ? undefined : 'grundschule'),
+    );
+  const next = { grade: to, region: profile.region },
+    schoolType = schoolTypes(next).find((x) => x === school);
 
   const isOn = (id: ID, usual: boolean) => picked[id] ?? usual;
   const choices = [
@@ -92,6 +100,7 @@ export function StartYearDialog({
     await startYear(profile.id, {
       schoolYear,
       grade: to,
+      schoolType,
       useStage: !keep,
       archive,
       revive,
@@ -125,6 +134,7 @@ export function StartYearDialog({
           </div>
           {!profile.year && <p className={shared.help}>{t.yearStart.keepHint(t.gradeName(now))}</p>}
         </section>
+        <SchoolTypeField child={next} value={schoolType} onChange={setSchool} />
         <section>
           <h3>{t.yearStart.subjects}</h3>
           {chips(choices.filter((c) => 'subject' in c))}

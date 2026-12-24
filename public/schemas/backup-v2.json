@@ -114,6 +114,14 @@
                   }
                 ]
               },
+              "schoolType": {
+                "type": "string",
+                "enum": [
+                  "grundschule",
+                  "gymnasium",
+                  "other"
+                ]
+              },
               "overrides": {
                 "type": "object",
                 "properties": {
@@ -286,6 +294,21 @@
                             ]
                           }
                         }
+                      },
+                      "schoolType": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "grundschule",
+                              "gymnasium",
+                              "other"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "archived": {
                         "maxItems": 200,

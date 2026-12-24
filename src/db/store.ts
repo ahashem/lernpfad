@@ -149,6 +149,8 @@ export class LernpfadDb extends Dexie {
     this.version(9).upgrade(swapPictures);
     // The rainbow emoji joins them.
     this.version(10).upgrade(swapPictures);
+    // Adds Profile.schoolType, which is optional.
+    this.version(11).upgrade(() => {});
   }
 }
 

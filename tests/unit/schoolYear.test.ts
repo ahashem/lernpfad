@@ -55,6 +55,15 @@ it('undo keeps books, new goals and settings that came after the start', async (
   expect(d.subjects.filter((s) => !s.archived)).toHaveLength(4);
   expect(d.profile).toMatchObject({ motto: 'Neu', grade: 6, skin: 'wald' });
 });
+it('a change of school is undone with the grade, also in a restored copy', async () => {
+  await seed();
+  await startYear('p', { ...next, schoolType: 'gymnasium' });
+  const [backup] = await readBackup(new Blob([JSON.stringify(await exportBackup(['p']))]));
+  expect(backup!.profile.schoolType).toBe('gymnasium');
+  const [copy] = await restoreBackup([backup!], () => 'copy');
+  await undoYear(copy!);
+  expect((await load(copy)).profile.schoolType).toBeUndefined();
+});
 it('undo covers only the latest start, and the same stage keeps the motto', async () => {
   await seed();
   await startYear('p', next);

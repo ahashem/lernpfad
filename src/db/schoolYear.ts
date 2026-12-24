@@ -1,13 +1,23 @@
 import { stageForGrade } from '../config/stages.ts';
 import { stageValues } from '../domain/newProfile.ts';
 import { goalsToShelve, yearOf } from '../domain/schoolYear.ts';
-import type { Goal, ID, Profile, Subject, YearSettings } from '../domain/types.ts';
+import type {
+  Goal,
+  ID,
+  Profile,
+  SchoolType,
+  Subject,
+  YearBefore,
+  YearSettings,
+} from '../domain/types.ts';
 import { write } from './index.ts';
 import { loadAll } from './store.ts';
 
 export interface YearStart {
   schoolYear: string;
   grade: number;
+  /** Missing: the answer stays as it is. */
+  schoolType?: SchoolType;
   /** Whether the settings follow the stage of the new grade. */
   useStage: boolean;
   /** Subjects that are put away, come back or are new. */
@@ -18,6 +28,15 @@ export interface YearStart {
   routine?: Goal;
 }
 
+/** A new answer for the school type, and what undoing it needs. Without one, nothing changes. */
+function schoolChange({ schoolType }: Profile, answer: SchoolType | undefined) {
+  if (!answer || answer === schoolType) return { now: {}, before: {} };
+  return { now: { schoolType: answer }, before: { schoolType: schoolType ?? null } };
+}
+/** The school type belongs to the grade, so an undo takes it back with it. */
+const schoolBack = ({ schoolType }: YearBefore): Partial<Profile> =>
+  schoolType === undefined ? {} : { schoolType: schoolType ?? undefined };
+
 /** Puts the old year away. No tick, rating, badge or finish date is touched, so XP and cups stay. */
 export const startYear = (id: ID, start: YearStart): Promise<void> =>
   write(async (tx) => {
@@ -25,7 +44,8 @@ export const startYear = (id: ID, start: YearStart): Promise<void> =>
     if (!d) return;
     const { profile } = d,
       { grade, archive, revive, add } = start,
-      old = yearOf(profile);
+      old = yearOf(profile),
+      school = schoolChange(profile, start.schoolType);
     if (start.schoolYear <= old) return; // a second tap
     for (const g of goalsToShelve(d, start)) await tx.put('goals', { ...g, shelvedIn: old });
     for (const s of d.subjects)
@@ -41,11 +61,13 @@ export const startYear = (id: ID, start: YearStart): Promise<void> =>
     await tx.put('profiles', {
       ...profile,
       ...given,
+      ...school.now,
       year: {
         schoolYear: start.schoolYear,
         before: {
           schoolYear: old,
           profile: Object.fromEntries(replaced) as Partial<YearSettings>,
+          ...school.before,
           archived: archive,
           revived: revive,
           added: add.map((s) => s.id),
@@ -80,6 +102,7 @@ export const undoYear = (id: ID): Promise<void> =>
     await tx.put('profiles', {
       ...profile,
       ...(Object.fromEntries(unchanged) as Partial<YearSettings>),
+      ...schoolBack(before),
       year: { schoolYear: before.schoolYear },
       updatedAt: Date.now(),
     });
