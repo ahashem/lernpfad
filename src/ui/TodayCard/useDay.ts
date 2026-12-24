@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
 import { useApp } from '../../app/context.ts';
+import { attempt } from '../../app/feedback.ts';
+import { ensurePlan } from '../../db/actions.ts';
 import { complete } from '../../domain/progress.ts';
 import { loadOf, resolvePlan, tasksOf, waitingHomework } from '../../domain/today.ts';
 import type { Goal } from '../../domain/types.ts';
@@ -18,13 +21,16 @@ function moodOf(
   return waiting ? 'waiting' : 'empty';
 }
 
-/** The tasks of today, and what they make of the day. */
+/** The tasks of today, planned if they are not yet, and what they make of the day. */
 export function useDay() {
   const { data, progress, ctx, calendar } = useApp(),
     today = ctx.today;
   const free = loadOf(data, today) === 0;
   const plan = data.plans.find((p) => p.day === today);
   const items = free ? [] : resolvePlan(data, plan?.items ?? [], today, progress);
+  useEffect(() => {
+    if (!free && items.length === 0) void attempt(ensurePlan(data.profile.id, today));
+  }, [free, items.length, data.goals, today, data.profile.id]);
   const routines = dailyRoutines(data, progress, calendar.ranges, today);
   const waiting = waitingHomework(data, today);
   const mood = moodOf(

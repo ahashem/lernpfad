@@ -9,7 +9,10 @@ test('a new child is set up in four steps, grade 1 with a habit first', async ({
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Weiter' }).click();
   await expect(page.getByRole('radio', { name: 'Routine' })).toBeChecked();
   await page.getByRole('button', { name: 'Los geht es' }).click();
-  await expect(page.getByRole('note')).toContainText('Zum Öffnen kurz gedrückt halten.');
+  // The parent gives the device to the child, which also closes parent mode.
+  await expect(page.getByRole('main')).toContainText('Danach steht bereit10 Minuten lesen');
+  await page.getByRole('button', { name: 'Ohne Rundgang weitergeben' }).click();
+  await expect(page.getByRole('button', { name: 'Einstellungen' })).toBeHidden();
   await expect(page.getByRole('region', { name: 'Deine Woche' })).toBeVisible();
 
   const today = page.getByRole('region', { name: 'Aufgaben für heute' });
@@ -47,9 +50,10 @@ test('onboarding keeps a typed subject and the chosen one, and the grade can be 
   await next.click();
   await expect(subject).toHaveValue('Astronomie');
   await page.getByRole('button', { name: 'Los geht es' }).click();
+  await page.getByRole('button', { name: 'Ohne Rundgang weitergeben' }).click();
   await expect(page.getByRole('heading', { name: /Astronomie/ }).first()).toBeVisible();
 
-  await page.getByRole('button', { name: /^Einstellungen/ }).click();
+  await openSettings(page);
   await page.getByRole('combobox', { name: 'Klasse' }).selectOption('2');
   await expect(page.getByRole('combobox', { name: 'Stufe' })).toHaveValue('S1');
 });

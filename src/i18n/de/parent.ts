@@ -3,6 +3,19 @@ import { count } from './format.ts';
 
 /** Screens that only adults or older students open. Can get its own language later. */
 export const parent = {
+  handover: {
+    title: (name: string) => `Jetzt ist ${name} dran`,
+    text: 'Zuerst ein kurzer Rundgang. Schaut ihn euch zusammen an.',
+    next: 'Danach steht bereit',
+    change: 'Ändern',
+    topics: 'Themen eintragen',
+    without: 'Ohne Rundgang weitergeben',
+    lock: 'Etwas ändern? Haltet oben das Schloss kurz gedrückt.',
+    switch: 'Mit dem Bild oben wechselt ihr das Kind.',
+    firstTitle: (name: string) => `Was macht ${name} heute zuerst?`,
+    firstText: 'Eine kleine Sache reicht für den Anfang.',
+    nothing: 'Noch nichts eintragen',
+  },
   editor: {
     newTitle: 'Neues Ziel',
     editTitle: 'Ziel bearbeiten',

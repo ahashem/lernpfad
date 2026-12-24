@@ -19,6 +19,26 @@ test('a child walks through the tour by keyboard and ends at the first task', as
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
 });
 
+test('a parent puts one habit into an empty plan and the tour ends at it', async ({ page }) => {
+  await page.goto(APP);
+  await page.getByRole('button', { name: 'Jetzt starten' }).click();
+  await page.getByLabel(/^Spitzname/).fill('Mia');
+  await page.getByLabel('Klasse').selectOption('1');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Weiter' }).click();
+  await page.getByRole('button', { name: 'Später' }).click();
+  await expect(page.getByRole('heading', { name: 'Was macht Mia heute zuerst?' })).toBeVisible();
+  await page.getByRole('button', { name: /^Ranzen packen/ }).click();
+  await page.getByRole('button', { name: 'Rundgang starten' }).click();
+  const tour = page.getByRole('dialog', { name: 'Rundgang' });
+  for (let stop = 1; stop < 4; stop++) {
+    await expect(tour).toContainText(`${stop} von 4`);
+    await page.keyboard.press('Enter');
+  }
+  await expect(tour).toContainText('Jetzt du!');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Geschafft: Ranzen packen' })).toBeFocused();
+});
+
 test('from Klasse 7 the tour is offered and starts only on request', async ({ page }) => {
   await page.goto(APP);
   await page.getByRole('button', { name: 'Jetzt starten' }).click();

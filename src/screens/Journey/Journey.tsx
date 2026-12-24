@@ -15,6 +15,7 @@ import { Dialog } from '../../ui/Dialog/Dialog.tsx';
 import { GoalBanner } from '../../ui/Goals/GoalBanner.tsx';
 import { GoalList } from '../../ui/Goals/Goals.tsx';
 import { TestDialog } from '../../ui/Goals/TestDialog.tsx';
+import { Handover } from '../../ui/Handover/Handover.tsx';
 import { Header } from '../../ui/Header/Header.tsx';
 import { InstallCard } from '../../ui/Install/InstallCard.tsx';
 import { InstallReminder } from '../../ui/Install/InstallReminder.tsx';
@@ -151,11 +152,11 @@ function PathView({
 
 interface JourneyProps {
   page: 'today' | 'goals';
-  hint: boolean;
-  onHintDone: () => void;
+  fresh: boolean;
+  onFreshDone: () => void;
 }
 
-export function Journey({ page, hint, onHintDone }: JourneyProps) {
+export function Journey({ page, fresh, onFreshDone }: JourneyProps) {
   const { parent, ctx, stage, canEdit } = useApp();
   const selection = useSelection(),
     { goals, goal, pathGoal, step, access, select } = selection;
@@ -214,16 +215,20 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
         onHomework={() => setOpen('homework')}
         onBadges={() => setOpen('badges')}
         onSwitch={() => setOpen('switch')}
-        hint={hint}
-        onHintDone={onHintDone}
       />
       <main className={s.main}>
         {page === 'today' ? (
-          <>
+          <Handover
+            pending={fresh}
+            onEdit={editGoal}
+            onHomework={() => setOpen('homework')}
+            onTour={startTour}
+            onDone={onFreshDone}
+          >
             <NewYearButton />
             <div className={s.columns}>
               <div className={s.today}>
-                {hint && <TourOffer onStart={startTour} onDone={onHintDone} />}
+                {fresh && <TourOffer onStart={startTour} onDone={onFreshDone} />}
                 {!parent && <InstallReminder />}
                 <TodayCard
                   onShow={show}
@@ -246,7 +251,7 @@ export function Journey({ page, hint, onHintDone }: JourneyProps) {
             {!week && <WeekStrip onWeekGoal={() => setOpen('week')} onPlan={plan} />}
             {parent && <InstallCard />}
             {tour && <Tour onEnd={() => setTour(false)} />}
-          </>
+          </Handover>
         ) : (
           <>
             {parent && <InstallCard />}

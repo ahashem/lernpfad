@@ -171,13 +171,9 @@ export function Header({
   onHomework,
   onBadges,
   onSwitch,
-  hint,
-  onHintDone,
 }: TabsProps & {
   onBadges: () => void;
   onSwitch: () => void;
-  hint: boolean;
-  onHintDone: () => void;
 }) {
   const { data, stage, ctx, canEdit, neutral } = useApp();
   const { profile } = data;
@@ -221,14 +217,6 @@ export function Header({
         )}
         {!neutral && <ParentButton dot={due} />}
       </header>
-      {hint && !neutral && (
-        <p className={s.notice} role="note">
-          {t.header.parentHint}
-          <button type="button" onClick={onHintDone}>
-            {t.header.gotIt}
-          </button>
-        </p>
-      )}
     </>
   );
 }
