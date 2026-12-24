@@ -6,7 +6,8 @@ import { checkData, LIMITS } from './schema.ts';
 import { insertProfile, loadAll, removeProfile } from './store.ts';
 
 export const BACKUP_FORMAT = 'lernpfad-backup';
-export const BACKUP_VERSION = 2;
+/** Every new saved field raises this: an older app then says "newer" instead of dropping the field. */
+export const BACKUP_VERSION = 3;
 export interface Backup {
   format: typeof BACKUP_FORMAT;
   version: number;
