@@ -31,6 +31,26 @@
   cursor: pointer;
   font-weight: var(--fw-label);
 }
+.routine {
+  background: var(--c-panel);
+  border: var(--bw-line) solid var(--c-line);
+  border-radius: var(--r-control);
+  padding: var(--sp-2) var(--sp-3);
+}
+.routine b {
+  font-weight: var(--fw-label);
+}
+.routine > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-block-size: var(--tap);
+  cursor: pointer;
+  font-size: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
 .body {
   display: flex;
   flex-direction: column;
