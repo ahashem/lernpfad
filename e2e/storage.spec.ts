@@ -134,19 +134,19 @@ const goalsIn = (page: Page) =>
     return { version: db.version, goals };
   });
 
-test('version 1 data survives the upgrade, a new school year and its undo', async ({ page }) => {
-  const { profile, subjects, goals } = child(9),
-    rows: Record<string, object[]> = {
-      profiles: [{ ...profile, emoji: '🦄' }],
-      subjects,
-      goals,
-    };
+/** A database as an earlier version of the app left it. */
+async function seed(
+  page: Page,
+  version: number,
+  tables: Record<string, string[]>,
+  rows: Record<string, object[]>,
+) {
   await page.route('**/empty', (r) => r.fulfill({ contentType: 'text/html', body: '<p>' }));
   await page.goto(`${APP}empty`);
   await page.evaluate(
-    ([tables, records]) =>
+    ([version, tables, records]) =>
       new Promise<void>((ok, fail) => {
-        const request = indexedDB.open('lernpfad', 10); // Dexie stores version 1 as 10
+        const request = indexedDB.open('lernpfad', version);
         request.onerror = () => fail(request.error!);
         request.onupgradeneeded = () => {
           for (const [name, [key, ...indexes]] of Object.entries(tables)) {
@@ -161,8 +161,36 @@ test('version 1 data survives the upgrade, a new school year and its undo', asyn
           ok();
         };
       }),
-    [VERSION_1, rows] as const,
+    [version, tables, rows] as const,
   );
+}
+
+test('a child with the rainbow picture gets the sun with version 10', async ({ page }) => {
+  const { profile, subjects, goals } = child(9);
+  // Version 9 had one table more than version 1. Dexie stores it as 90.
+  await seed(
+    page,
+    90,
+    { ...VERSION_1, shelf: ['id'] },
+    {
+      profiles: [{ ...profile, emoji: '🌈' }],
+      subjects,
+      goals,
+    },
+  );
+  await page.goto(APP);
+  await openSettings(page);
+  await expect(page.getByRole('button', { name: /☀/ })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('version 1 data survives the upgrade, a new school year and its undo', async ({ page }) => {
+  const { profile, subjects, goals } = child(9),
+    rows: Record<string, object[]> = {
+      profiles: [{ ...profile, emoji: '🦄' }],
+      subjects,
+      goals,
+    };
+  await seed(page, 10, VERSION_1, rows); // Dexie stores version 1 as 10
   await page.goto(APP);
   await expect(page.getByRole('heading', { name: 'Test 1' })).toBeVisible();
   expect(await goalsIn(page)).toEqual({ version: 100, goals });
