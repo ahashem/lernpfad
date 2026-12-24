@@ -168,7 +168,7 @@ export const child = {
       {
         title: 'Vorbereitung',
         steps: [
-          'Themen oder Checkliste der Lehrkraft eintragen',
+          'Aufschreiben, was drankommt',
           'Hefteinträge zum Thema durchlesen',
           'Hausaufgaben der letzten Wochen anschauen',
         ],
