@@ -339,15 +339,17 @@ export const child = {
   },
   today: {
     planTitle: 'Heute',
-    intro: (c: number, started: boolean, min: number) =>
-      `${started ? `noch ${count(c, 'Aufgabe', 'Aufgaben')}` : count(c, 'kleine Aufgabe', 'kleine Aufgaben')}, ca. ${min} Min.`,
+    left: (c: number, started: boolean) =>
+      started
+        ? `noch ${count(c, 'Aufgabe', 'Aufgaben')}`
+        : count(c, 'kleine Aufgabe', 'kleine Aufgaben'),
+    intro: (left: string, min: number) => `${left}, ca. ${min} Min.`,
     doneTitle: 'Fertig für heute!',
     doneText: 'Mehr ist heute nicht nötig.',
     doneCount: (c: number) => `${count(c, 'Aufgabe', 'Aufgaben')} geschafft`,
     offTitle: 'Heute frei',
     offText: 'Heute ist Pause.',
     routineTitle: 'Heute',
-    routineText: 'Tippe auf deine Routine und hake ab.',
     emptyTitle: 'Heute frei',
     emptyText: 'Gerade ist nichts offen.',
     done: 'Geschafft',
