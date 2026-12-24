@@ -108,6 +108,11 @@ a {
     scroll-behavior: auto !important;
   }
 }
+/* The start page in index.html stands in for the app until the app removes it. */
+:root:not([data-new]) #start,
+:root[data-new] #start + #root {
+  display: none;
+}
 /* Settings per child */
 :root[data-wide] body {
   letter-spacing: 0.04em;
