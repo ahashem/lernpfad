@@ -1,5 +1,6 @@
 import IconArrowsExchange from '@tabler/icons-react/icons/IconArrowsExchange';
 import IconCheck from '@tabler/icons-react/icons/IconCheck';
+import { useApp } from '../../app/context.ts';
 import { firstTap } from '../../app/hooks.ts';
 import { hasFaces } from '../../domain/progress.ts';
 import type { ResolvedItem } from '../../domain/today.ts';
@@ -8,6 +9,7 @@ import { t } from '../../i18n/index.ts';
 import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
 import shared from '../shared.module.css';
 import { Rating } from '../StepPanel/Rating.tsx';
+import { ReadAloud } from '../StepPanel/ReadAloud.tsx';
 import { useTask } from './task.ts';
 import s from './TodayCard.module.css';
 import { TodayItem } from './TodayItem.tsx';
@@ -29,6 +31,7 @@ export function NowCard({
   onTicked: (item: PlanItem) => void;
   onRated: () => void;
 }) {
+  const { stage } = useApp();
   const { sub, text, context, tick } = useTask(entry, onTicked);
   const { goal, item, stepTitle, done } = entry;
   return (
@@ -61,6 +64,9 @@ export function NowCard({
             </button>
           </h3>
           {text !== stepTitle && <p className={shared.help}>{stepTitle}</p>}
+          {stage.readAloud && (
+            <ReadAloud text={text === stepTitle ? text : `${text}. ${stepTitle}`} />
+          )}
           <div className={s.actions}>
             <button
               type="button"
@@ -71,15 +77,18 @@ export function NowCard({
               <IconCheck size={24} stroke={3} aria-hidden />
               {t.today.done}
             </button>
-            <button
-              type="button"
-              className={shared.btn}
-              aria-label={t.today.swapLabel(text)}
-              onClick={onSwap}
-            >
-              <IconArrowsExchange size={22} aria-hidden />
-              {t.today.swap}
-            </button>
+            {/* A routine is not part of the plan, so it has nothing to change places with. */}
+            {goal.repeat !== 'daily' && (
+              <button
+                type="button"
+                className={shared.btn}
+                aria-label={t.today.swapLabel(text)}
+                onClick={onSwap}
+              >
+                <IconArrowsExchange size={22} aria-hidden />
+                {t.today.swap}
+              </button>
+            )}
           </div>
         </>
       )}

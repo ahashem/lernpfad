@@ -1,33 +1,21 @@
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { ensurePlan, swapTask } from '../../db/actions.ts';
-import { activeGoals, complete, hasFaces, taskKey } from '../../domain/progress.ts';
-import {
-  loadOf,
-  resolvePlan,
-  sameItem,
-  taskMinutes,
-  type ResolvedItem,
-} from '../../domain/today.ts';
+import { activeGoals, hasFaces, taskKey } from '../../domain/progress.ts';
+import { sameItem, type ResolvedItem } from '../../domain/today.ts';
 import type { ID, PlanItem } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
 import { DoneDay } from './DoneDay.tsx';
 import { FirstDay } from './FirstDay.tsx';
 import { NowCard } from './NowCard.tsx';
-import { dailyRoutines, Routines } from './Routines.tsx';
+import { Head } from './Head.tsx';
+import { Routines } from './Routines.tsx';
 import s from './TodayCard.module.css';
 import { TodayItem } from './TodayItem.tsx';
-
-/** Without tasks for today, the daily routines are what there is to do. */
-function moodOf(tasks: readonly boolean[], routines: readonly boolean[], free: boolean) {
-  if (tasks.length) return tasks.every(Boolean) ? 'done' : 'plan';
-  if (free) return 'off';
-  if (routines.length) return routines.every(Boolean) ? 'done' : 'routine';
-  return 'empty';
-}
+import { useDay } from './useDay.ts';
 
 /** A parent throws away today's tasks and lets the app pick again. */
 function Replan({ onReplan }: { onReplan: () => void }) {
@@ -47,26 +35,6 @@ function Replan({ onReplan }: { onReplan: () => void }) {
   );
 }
 
-function Head({
-  mood,
-  intro,
-  children,
-}: {
-  mood: ReturnType<typeof moodOf>;
-  intro: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={s.head}>
-      <h2>
-        <span>{t.today[`${mood}Title`]}</span>
-      </h2>
-      <p className={shared.help}>{mood === 'plan' ? intro : t.today[`${mood}Text`]}</p>
-      {children}
-    </div>
-  );
-}
-
 const keyOf = ({ item }: ResolvedItem) => taskKey(item.goalId, item.stepId, item.taskId);
 
 export function TodayCard({
@@ -80,12 +48,11 @@ export function TodayCard({
   onTest: () => void;
   onRoutine: () => void;
 }) {
-  const { data, progress, stage, ctx, calendar } = useApp();
+  const { data, ctx } = useApp();
   const { profile } = data,
     today = ctx.today;
-  const free = loadOf(data, today) === 0;
-  const plan = data.plans.find((p) => p.day === today);
-  const items = free ? [] : resolvePlan(data, plan?.items ?? [], today, progress);
+  const { free, items, mood, rows } = useDay(),
+    finished = mood === 'done';
   const shown = useRef<PlanItem[]>([]);
   const [ticked, setTicked] = useState<PlanItem | null>(null);
   useEffect(() => {
@@ -95,30 +62,12 @@ export function TodayCard({
   if (!activeGoals(data).length)
     return <FirstDay onHomework={onHomework} onTest={onTest} onRoutine={onRoutine} />;
 
-  const minutesOf = (r: ResolvedItem) => {
-    const mock = r.goal.sections.some((x) =>
-      x.steps.some((y) => y.id === r.item.stepId && y.kind === 'mock'),
-    );
-    return taskMinutes(r.task, mock ? stage.mockMinutes : stage.taskMinutes);
-  };
-  const open = items.filter((i) => !i.done),
-    minutes = open.reduce((a, r) => a + minutesOf(r), 0);
-  const routines = dailyRoutines(data, progress, calendar.ranges, today).map((r) =>
-    complete(r.count),
-  );
-  const mood = moodOf(
-      items.map((r) => r.done),
-      routines,
-      free,
-    ),
-    finished = mood === 'done';
   const asked = items.find((r) => r.done && ticked && sameItem(r.item, ticked));
-  const now = asked && hasFaces(asked.goal) ? asked : open[0];
+  const now = asked && hasFaces(asked.goal) ? asked : rows.find((r) => !r.done);
   const swap = async (r: ResolvedItem) => {
     shown.current.push(r.item);
     if (!(await swapTask(profile.id, today, r.item, shown.current))) toast(t.today.noSwap);
   };
-  const intro = t.today.intro(open.length, open.length < items.length, minutes);
   const show = (r: ResolvedItem) => onShow(r.goal.id, r.item.stepId);
   // The last task may still wait for its face. The day is celebrated after that.
   const celebrating = finished && !now;
@@ -141,7 +90,7 @@ export function TodayCard({
       {celebrating ? (
         <DoneDay count={items.length}>{list(items)}</DoneDay>
       ) : (
-        <Head mood={mood} intro={intro}>
+        <Head mood={mood} rows={rows}>
           {homework}
         </Head>
       )}
@@ -156,8 +105,8 @@ export function TodayCard({
           onRated={() => setTicked(null)}
         />
       )}
-      {list(open.filter((r) => r !== now))}
-      <Routines onShow={onShow} />
+      {list(items.filter((r) => !r.done && r !== now))}
+      <Routines now={now} onShow={onShow} />
       <div className={s.more}>
         {!finished && !free && <Replan onReplan={() => (shown.current = [])} />}
         {celebrating && homework}

@@ -7,8 +7,14 @@ import {
   type Count,
   type Progress,
 } from '../../domain/progress.ts';
-import { isPlanEntry, resolvePlan, routinesOn } from '../../domain/today.ts';
-import type { Day, DayRange, Goal, ID, ProfileData } from '../../domain/types.ts';
+import {
+  isPlanEntry,
+  resolvePlan,
+  routinesOn,
+  sameItem,
+  type ResolvedItem,
+} from '../../domain/today.ts';
+import type { Day, DayRange, Goal, ID, PlanItem, ProfileData } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { SubjectIcon, subjectVar } from '../Icon/SubjectIcon.tsx';
 import shared from '../shared.module.css';
@@ -26,8 +32,20 @@ export const dailyRoutines = (
     count: countGoal(progress, goal, today),
   }));
 
+export const tasksOf = (goal: Goal): PlanItem[] =>
+  flatSteps(goal).flatMap(({ step }) =>
+    activeTasks(step).map((task) => ({ goalId: goal.id, stepId: step.id, taskId: task.id })),
+  );
+
 /** The routines of today as small chips, beside the tasks of the day. */
-export function Routines({ onShow }: { onShow: (goalId: ID) => void }) {
+export function Routines({
+  now,
+  onShow,
+}: {
+  /** The task on the big card, which is not listed again. */
+  now: ResolvedItem | undefined;
+  onShow: (goalId: ID) => void;
+}) {
   const {
     data,
     progress,
@@ -36,13 +54,9 @@ export function Routines({ onShow }: { onShow: (goalId: ID) => void }) {
     subject,
   } = useApp();
   const all = dailyRoutines(data, progress, calendar.ranges, today);
-  const planned = all.flatMap(({ goal }) =>
-    isPlanEntry(goal)
-      ? flatSteps(goal).flatMap(({ step }) =>
-          activeTasks(step).map((task) => ({ goalId: goal.id, stepId: step.id, taskId: task.id })),
-        )
-      : [],
-  );
+  const planned = all
+    .flatMap(({ goal }) => (isPlanEntry(goal) ? tasksOf(goal) : []))
+    .filter((item) => !now || !sameItem(item, now.item));
   const routines = all.filter(({ goal }) => !isPlanEntry(goal));
   const chips = routines.length > 0 && (
     <div className={s.routines}>
