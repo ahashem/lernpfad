@@ -5,7 +5,7 @@ import { diffDays } from '../../domain/dates.ts';
 import { taskKey } from '../../domain/progress.ts';
 import type { ResolvedItem } from '../../domain/today.ts';
 import type { PlanItem } from '../../domain/types.ts';
-import { XP_PER_TICK } from '../../domain/xp.ts';
+import { xpOfNextTick } from '../../domain/xp.ts';
 import { t } from '../../i18n/index.ts';
 
 /** What one task of the day says about itself, and how it is ticked. */
@@ -26,10 +26,8 @@ export function useTask(
     tick: () => {
       if (!firstTap(key)) return;
       if (!done) onTicked(item);
-      void run(
-        setTick(data.profile.id, ctx, item, !done),
-        done ? undefined : t.step.plusXp(XP_PER_TICK),
-      );
+      const xp = done ? 0 : xpOfNextTick(data, goal.id, ctx.today);
+      void run(setTick(data.profile.id, ctx, item, !done), xp ? t.step.plusXp(xp) : undefined);
     },
   };
 }

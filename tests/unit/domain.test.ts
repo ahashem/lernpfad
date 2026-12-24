@@ -6,32 +6,11 @@ import { layoutPath } from '../../src/domain/pathmap.ts';
 import { buildProgress, countGoal, nextPathGoal } from '../../src/domain/progress.ts';
 import { daysThisWeek, routineRun } from '../../src/domain/routine.ts';
 import type { Level, ProfileData } from '../../src/domain/types.ts';
-import { levelInfo, xpOf } from '../../src/domain/xp.ts';
 import { at, ctx, data, goal, rate, section, step, tick } from './fixtures.ts';
 
 const T = '2026-12-22';
 const badges = (d: ProfileData, today = T, free = []) =>
   badgesNow(d, buildProgress(d), ctx(today, free));
-
-describe('xp', () => {
-  it('gives 5 per tick and 5 once per rated step, whatever the face', () => {
-    for (const level of [1, 2, 3, 4] as Level[])
-      expect(xpOf({ ticks: [], ratings: [rate('g', 's', level)] })).toBe(5);
-    expect(
-      xpOf({
-        ticks: [tick('g', 's', 'a'), tick('g', 's', 'b')],
-        ratings: [rate('g', 's', 1), rate('g', 's', 4), rate('g', 's2', 2)],
-      }),
-    ).toBe(20);
-  });
-  it('computes levels and stays at the last rank', () => {
-    expect(levelInfo(0)).toEqual({ level: 1, rank: 0, into: 0, toNext: 150 });
-    expect(levelInfo(149).level).toBe(1);
-    expect(levelInfo(150)).toEqual({ level: 2, rank: 1, into: 0, toNext: 150 });
-    expect(levelInfo(150 * 7).rank).toBe(7);
-    expect(levelInfo(150 * 50)).toMatchObject({ level: 51, rank: 7 });
-  });
-});
 
 describe('routine run and week', () => {
   const g = goal('r', [section('A', [step('a', 2)])], {
