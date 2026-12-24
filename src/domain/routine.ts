@@ -34,3 +34,7 @@ export const daysThisWeek = (learnDays: readonly LearnDay[], today: Day): number
     to = addDays(from, 6);
   return new Set(learnDays.filter((l) => l.day >= from && l.day <= to).map((l) => l.day)).size;
 };
+
+/** A running routine of this name, so a pack is not taken over twice. */
+export const hasRoutine = (goals: readonly Goal[], title: string): boolean =>
+  goals.some((g) => g.type === 'routine' && g.title === title && !g.doneAt && !g.shelvedIn);
