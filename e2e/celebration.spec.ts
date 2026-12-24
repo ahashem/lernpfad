@@ -21,7 +21,8 @@ test('a tick and a better rating are named, and the child sets the week goal', a
 }) => {
   await open(page, [child(9)]);
   await openFirstStep(page);
-  const status = page.getByRole('status');
+  // The page's own region. An open step has a second one.
+  const status = page.getByRole('status').last();
   await page.getByRole('region', { name: 'Meine Aufgaben' }).getByRole('checkbox').first().click();
   await expect(status).toContainText('+5 XP');
   const low = page.getByRole('button', { name: 'nicht so gut', exact: true });
