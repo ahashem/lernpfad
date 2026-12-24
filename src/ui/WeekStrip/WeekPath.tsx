@@ -17,8 +17,8 @@ import { DayEntries } from './DayEntries.tsx';
 import { useWeek } from './useWeek.ts';
 import s from './WeekPath.module.css';
 
-/** About one line of an entry under a stop, and the lines a folded routine takes. */
-const LINE = { chars: 18, height: 18, fold: 3 };
+/** About one line of an entry under a stop. A folded routine adds its count and frame to its title. */
+const LINE = { chars: 18, height: 18, fold: 2 };
 
 /** The week as a way of seven days, shown where the path of a test would be. */
 export function WeekPath({ onWeekGoal, onPlan }: { onWeekGoal: () => void; onPlan: () => void }) {
@@ -30,7 +30,11 @@ export function WeekPath({ onWeekGoal, onPlan }: { onWeekGoal: () => void; onPla
   const lines = Math.max(
     ...days.map((d) =>
       foldDay(d.entries).reduce(
-        (a, e) => a + ('entries' in e ? LINE.fold : Math.ceil(e.text.length / LINE.chars)),
+        (a, e) =>
+          a +
+          ('entries' in e
+            ? LINE.fold + Math.ceil(e.title.length / LINE.chars)
+            : Math.ceil(e.text.length / LINE.chars)),
         0,
       ),
     ),
