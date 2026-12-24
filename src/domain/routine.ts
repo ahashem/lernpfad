@@ -1,5 +1,6 @@
 import { addDays, mondayOf, toDay } from './dates.ts';
 import { activeTasks, complete, countGoal, flatSteps, taskKey, type Progress } from './progress.ts';
+import { isOwnEntry } from './today.ts';
 import type { Ctx, Day, Goal, LearnDay, Tick } from './types.ts';
 
 /**
@@ -50,6 +51,17 @@ export function routineDays(
   return { days: picked.filter((day) => !closed[day]), closed };
 }
 
-/** A running routine of this name, so a pack is not taken over twice. */
+/**
+ * A running routine of this name, so a pack is not taken over twice. What a family made for itself
+ * under a subject or in the week plan does not count, even if it has the same name.
+ */
 export const hasRoutine = (goals: readonly Goal[], title: string): boolean =>
-  goals.some((g) => g.type === 'routine' && g.title === title && !g.doneAt && !g.shelvedIn);
+  goals.some(
+    (g) =>
+      g.type === 'routine' &&
+      g.title === title &&
+      !g.subjectId &&
+      !isOwnEntry(g) &&
+      !g.doneAt &&
+      !g.shelvedIn,
+  );

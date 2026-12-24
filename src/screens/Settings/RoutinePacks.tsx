@@ -41,8 +41,9 @@ function Pick({ routine }: { routine: RoutinePack }) {
     planDays(data, ctx.today, stage.planPerDay),
   );
   const add = async () => {
-    await addRoutineOnce(makeRoutine(id, routine.pack.title, things, days));
-    toast(t.adopt.done);
+    const goal = makeRoutine(id, routine.pack.title, things, days),
+      room = { today: ctx.today, perDay: stage.planPerDay };
+    toast((await addRoutineOnce(goal, room)) ? t.adopt.done : t.plan.taken);
   };
   return (
     <div className={s.body}>

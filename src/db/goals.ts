@@ -3,12 +3,12 @@ import { keepProgress } from '../domain/checklist.ts';
 import { toDay } from '../domain/dates.ts';
 import { activeTasks, flatSteps } from '../domain/progress.ts';
 import { hasRoutine } from '../domain/routine.ts';
-import { planDays } from '../domain/today.ts';
+import { isPlanEntry, planDays } from '../domain/today.ts';
 import type { Day, Goal, GoalType, ID, Subject } from '../domain/types.ts';
 import { t } from '../i18n/index.ts';
 import { closeHomework } from './actions.ts';
 import { write } from './index.ts';
-import { loadProfile } from './store.ts';
+import { loadProfile, type Tx } from './store.ts';
 import { newId } from './newId.ts';
 import { checkGoal } from './goalCheck.ts';
 
@@ -85,19 +85,33 @@ export function makeRoutine(
   };
 }
 
-/** Saves the routine unless one of its name is running, for example after a double tap. */
-export const addRoutineOnce = (goal: Goal): Promise<void> =>
+/** The room in the week plan: from which day on, and how many entries a day holds. */
+interface Room {
+  today: Day;
+  perDay: number;
+}
+const hasRoom = async (tx: Tx, goal: Goal, { today, perDay }: Room): Promise<boolean> => {
+  const blocked = planDays((await loadProfile(tx, goal.profileId))!, today, perDay);
+  return !goal.weekdays!.some((day) => blocked[day]);
+};
+
+/**
+ * Saves the routine unless one of its name is running, for example after a double tap. False if it
+ * takes a place in the week plan and there is none, for example through a second tab.
+ */
+export const addRoutineOnce = (goal: Goal, room?: Room): Promise<boolean> =>
   write(async (tx) => {
-    if (hasRoutine(await tx.where('goals', 'profileId', goal.profileId), goal.title)) return;
+    if (hasRoutine(await tx.where('goals', 'profileId', goal.profileId), goal.title)) return true;
+    if (room && isPlanEntry(goal) && !(await hasRoom(tx, goal, room))) return false;
     checkGoal(goal);
     await tx.add('goals', [goal]);
+    return true;
   });
 
 /** False if one of its days is already full or free, for example through a second tab. */
 export const addPlanEntry = (goal: Goal, today: Day, perDay: number): Promise<boolean> =>
   write(async (tx) => {
-    const blocked = planDays((await loadProfile(tx, goal.profileId))!, today, perDay);
-    if (goal.weekdays!.some((day) => blocked[day])) return false;
+    if (!(await hasRoom(tx, goal, { today, perDay }))) return false;
     checkGoal(goal);
     await tx.add('goals', [goal]);
     return true;
