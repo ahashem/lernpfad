@@ -106,7 +106,7 @@ These are defaults from `src/config/stages.ts`. Parents can change them, so read
 The app is written in simple German, all of it in `src/i18n/`. ⚙
 
 **Everyone**
-- Say "du", also to parents. From Klasse 7 students read the same settings. "Ihr" is right only where child and adult do something together, and in the privacy text.
+- Say "du" to children and students, and "ihr" to parents, because a family uses the app together. A screen for parents that students from Klasse 7 also open needs a second version with "du" (`…Neutral`). Never mix the two on one screen.
 - One thought per sentence, at most 15 words on a child's screen. Say what to do, then why if it is needed.
 - A button says what happens: "Eintragen", "Schuljahr starten". Never "OK", "Ja" or "Absenden".
 - An exclamation mark only for praise. Quotation marks are „…“. Numbers are digits.
@@ -118,10 +118,10 @@ The app is written in simple German, all of it in `src/i18n/`. ⚙
 | Reader | Tone | Example |
 |---|---|---|
 | Klasse 1 to 6 | warm, concrete, short | "Mehr ist heute nicht nötig." |
-| Klasse 7 to 13 | the same words, no cuteness, no "dein Kind" | "Dein Fortschritt wird nicht weitergegeben." |
-| Parents | calm, exact, names the consequence | "Alte Ziele werden abgelegt und lassen sich weiter öffnen." |
+| Klasse 7 to 13 | the same words, no cuteness, no "euer Kind" | "Dein Fortschritt wird nicht weitergegeben." |
+| Parents | "ihr", calm, exact, names the consequence | "Den Termin tragt ihr ein, sobald ihr ihn kennt." |
 
-A text with "dein Kind" needs a second version for students who use the app alone (`…Neutral`).
+"Euer Kind" also belongs only in the version for parents.
 
 **Never:** "zu spät", "verpasst", "überfällig", "leider", "falsch", a lost run, a comparison with others, a promise of a grade. A past date reads "noch offen". Praise names what was done, not what the child is.
 
@@ -193,7 +193,8 @@ The app does not follow the guide here yet. Do not copy these places. Whoever fi
 | `ShelfScreen.tsx`, `Adopted.tsx` | confirmation without "Abbrechen" | the pattern in section 10 |
 | `parent.ts` `gateText`, `child.ts` `askAdult` | "Halte „Eltern“ gedrückt", but the button shows only a lock | "das Schloss" |
 | `child.ts` `goals.safe`, badge `section-safe` | "Etappe" means a step in one and a section in the other | "Schritte", "Abschnitt" |
-| `share.ts`, `shelf.ts`, `adopt.ts`, `undo.ts`, `packSend.ts`, `packsPage.ts`, `muslimPack.ts`, parts of `parent.ts` | "ihr" | "du" |
+| `parent.ts`, parts of `share.ts` and `shelf.ts` | "du" and "dein Kind" to parents | "ihr" and "euer Kind" |
+| `parent.ts`, `share.ts`, `shelf.ts`, `adopt.ts`, `undo.ts`, `packSend.ts`, `packsPage.ts`, `muslimPack.ts` | only a few texts have a version for students from Klasse 7 | a "du" version (`…Neutral`) for each that addresses the reader |
 | `child.ts` `stage.S3.motto` | "Sicher zur Note 1" promises a grade | "Schritt für Schritt" |
 | `child.ts` `time.left` | "heute!", "morgen!" | without the exclamation mark |
 | `child.ts` `rank` | "Entdecker", "Kartenleser" and others are male forms | words that fit everyone |
