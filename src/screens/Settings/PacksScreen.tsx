@@ -1,10 +1,9 @@
 import IconArrowLeft from '@tabler/icons-react/icons/IconArrowLeft';
 import { useApp, useWords } from '../../app/context.ts';
-import { muslimPackOn, packsOn, shareOn } from '../../config/flags.ts';
+import { packsOn, shareOn } from '../../config/flags.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 import { Shelf } from '../Share/ShelfScreen.tsx';
-import { MuslimPack } from './MuslimPack.tsx';
 import { OfficialPacks } from './OfficialPacks.tsx';
 import { RoutinePacks } from './RoutinePacks.tsx';
 import s from './Settings.module.css';
@@ -30,7 +29,6 @@ export function PacksScreen() {
         </section>
       )}
       {canEdit && suggestions.size > 0 && <RoutinePacks />}
-      {canEdit && muslimPackOn() && <MuslimPack />}
       {canEdit && shareOn() && (
         <section className={shared.stack} aria-label={t.shelf.title}>
           <h2>{t.shelf.title}</h2>

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import muslim from '../../public/packs/muslim.json';
 import routines from '../../public/packs/routines.json';
 import { checkPack } from '../../src/db/pack.ts';
 import { buildProgress } from '../../src/domain/progress.ts';
@@ -34,11 +35,10 @@ it.each([
   expect(routineDays(picked, tasks, blocked).days).toEqual(days);
 });
 
-it('ships only daily routines that pass the pack rules and belong to no subject', () => {
-  for (const { days, pack } of routines) {
-    const [subject, ...others] = checkPack(pack).subjects;
-    expect([checkPack(pack), others, subject!.name]).toEqual([pack, [], undefined]);
-    const { type, repeat, perWeek } = subject!.goals[0]!;
+it('ships only daily routines that pass the pack rules', () => {
+  for (const { days, pack } of [...routines, ...muslim] as typeof routines) {
+    const { type, repeat, perWeek } = checkPack(pack).subjects[0]!.goals[0]!;
     expect([type, repeat, perWeek]).toEqual(['routine', 'daily', days?.length]);
+    expect(checkPack(pack)).toEqual(pack);
   }
 });

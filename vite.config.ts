@@ -9,7 +9,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { siteConfig } from './site.config.ts';
 import { APP_NAME } from './src/i18n/appName.ts';
 import type * as OnboardingModule from './src/screens/Onboarding/Onboarding.tsx';
-import { packsOn } from './src/config/flags.ts';
+import { muslimPackOn, packsOn } from './src/config/flags.ts';
 
 const BOOT = readFileSync(new URL('src/boot.js', import.meta.url), 'utf8');
 /** The one inline script the policy allows, by its exact text. */
@@ -210,8 +210,12 @@ export default defineConfig({
           '**/*-latin-ext-{wght,400}-normal*.woff2',
         ],
         // The format schemas are for outside tools: no family downloads them, and they open as files.
-        // With the year packs switched off, their file is not fetched ahead either.
-        globIgnores: ['schemas/**', ...(packsOn() ? [] : ['packs/**'])],
+        // The files of packs that are switched off are not fetched ahead either.
+        globIgnores: [
+          'schemas/**',
+          ...(packsOn() ? [] : ['packs/official.json', 'packs/routines.json']),
+          ...(muslimPackOn() ? [] : ['packs/muslim.json']),
+        ],
         // Schemas and the license file open as themselves, not as the app.
         navigateFallbackDenylist: [/\/schemas\//, /\/third-party-licenses\.txt$/],
         cleanupOutdatedCaches: true,

@@ -1,0 +1,227 @@
+[
+  {
+    "stages": ["S1"],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Muslimischer Alltag",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Muslimischer Alltag",
+              "repeat": "daily",
+              "source": "Hisn al-Muslim, Kapitel 1 (Aufwachen), 69 und 70 (Essen) und 28 (Schlafen)",
+              "sections": [
+                {
+                  "title": "Muslimischer Alltag",
+                  "steps": [
+                    {
+                      "title": "Nach dem Aufwachen ein Bittgebet sprechen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Nach dem Aufwachen ein Bittgebet sprechen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Vor dem Essen Bismillah sagen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Vor dem Essen Bismillah sagen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Nach dem Essen Alhamdulillah sagen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Nach dem Essen Alhamdulillah sagen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Vor dem Schlafen ein Bittgebet sprechen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Vor dem Schlafen ein Bittgebet sprechen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Beim Gebet mitmachen, wenn du magst",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Beim Gebet mitmachen, wenn du magst"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S2"],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Muslimischer Alltag",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Muslimischer Alltag",
+              "repeat": "daily",
+              "source": "Abu Dawud 495 (Gebet), LehrplanPLUS Bayern, Islamischer Unterricht 3/4 (Sure) und Hisn al-Muslim, Kapitel 28 (Bittgebet)",
+              "sections": [
+                {
+                  "title": "Muslimischer Alltag",
+                  "steps": [
+                    {
+                      "title": "Die Gebetswaschung Schritt für Schritt üben",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Die Gebetswaschung Schritt für Schritt üben"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Das Gebet Schritt für Schritt üben",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Das Gebet Schritt für Schritt üben"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Eine kurze Sure kennenlernen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Eine kurze Sure kennenlernen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Vor dem Schlafen ein Bittgebet sprechen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Vor dem Schlafen ein Bittgebet sprechen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S3", "S4", "S5"],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Muslimischer Alltag",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Muslimischer Alltag",
+              "repeat": "daily",
+              "source": "Abu Dawud 495 (Gebete) und Hisn al-Muslim, Kapitel 27 (Bittgebete)",
+              "sections": [
+                {
+                  "title": "Muslimischer Alltag",
+                  "steps": [
+                    {
+                      "title": "Fajr beten",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Fajr beten"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Dhuhr beten",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Dhuhr beten"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Asr beten",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Asr beten"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Maghrib beten",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Maghrib beten"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Isha beten",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Isha beten"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Quran lesen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Quran lesen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Bittgebete am Morgen und am Abend sprechen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Bittgebete am Morgen und am Abend sprechen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

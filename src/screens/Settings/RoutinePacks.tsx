@@ -12,10 +12,9 @@ import shared from '../../ui/shared.module.css';
 import s from './Settings.module.css';
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
-const thingsOf = ({ pack }: RoutinePack): string[] =>
-  pack.subjects.flatMap((x) =>
-    x.goals.flatMap((g) => g.sections.flatMap((y) => y.steps.map((step) => step.title))),
-  );
+const goalsOf = ({ pack }: RoutinePack) => pack.subjects.flatMap((x) => x.goals);
+const thingsOf = (routine: RoutinePack): string[] =>
+  goalsOf(routine).flatMap((g) => g.sections.flatMap((y) => y.steps.map((step) => step.title)));
 
 /** Such as "Mo bis Fr". The suggested days follow each other, also over the weekend. */
 function when(days: readonly number[] = EVERY_DAY): string {
@@ -34,6 +33,7 @@ function Pick({ routine }: { routine: RoutinePack }) {
   const [off, setOff] = useState<ReadonlySet<string>>(new Set()),
     [picked, setPicked] = useState(routine.days ?? EVERY_DAY);
   const all = thingsOf(routine),
+    source = goalsOf(routine)[0]?.source,
     things = all.filter((text) => !off.has(text));
   const { days, closed } = routineDays(
     picked,
@@ -63,6 +63,7 @@ function Pick({ routine }: { routine: RoutinePack }) {
           </label>
         ))}
       </fieldset>
+      {source && <p className={shared.help}>{t.packsPage.basedOn(source)}</p>}
       <fieldset>
         <legend className={shared.help}>{t.editor.weekdays}</legend>
         <DayButtons
