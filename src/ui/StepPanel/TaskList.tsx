@@ -3,7 +3,7 @@ import { useApp } from '../../app/context.ts';
 import { firstTap } from '../../app/hooks.ts';
 import { setTick } from '../../db/actions.ts';
 import { activeTasks, countStep, isTicked, taskKey } from '../../domain/progress.ts';
-import { XP_PER_TICK } from '../../domain/xp.ts';
+import { xpOfNextTick } from '../../domain/xp.ts';
 import type { Goal, Step } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { Bar } from '../Bar/Bar.tsx';
@@ -34,9 +34,10 @@ export function TaskList({ goal, step }: { goal: Goal; step: Step }) {
                 onClick={() => {
                   if (firstTap(key)) {
                     const ref = { goalId: goal.id, stepId: step.id, taskId: x.id };
+                    const xp = on ? 0 : xpOfNextTick(data, goal.id, ctx.today);
                     void run(
                       setTick(data.profile.id, ctx, ref, !on),
-                      on ? undefined : t.step.plusXp(XP_PER_TICK),
+                      xp ? t.step.plusXp(xp) : undefined,
                     );
                   }
                 }}
