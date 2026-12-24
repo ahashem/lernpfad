@@ -1,3 +1,4 @@
+import './localEnv.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
@@ -71,6 +72,7 @@ const startPage = (): Plugin => ({
   async transformIndexHtml() {
     const vite = await createServer({
       configFile: false,
+      envDir: false,
       logLevel: 'error',
       plugins: [react()],
       server: { middlewareMode: true, ws: false, watch: null },
@@ -138,6 +140,8 @@ const legalWarning = (): Plugin => ({
 });
 
 export default defineConfig({
+  // localEnv.ts reads .env. Vite's own reading would also apply VITE_ names and NODE_ENV.
+  envDir: false,
   // './' works in any folder. Set LERNPFAD_BASE=/some/path/ if a host needs an absolute one.
   base: process.env.LERNPFAD_BASE ?? './',
   // One file for all, as long as it fits the 200 KB for the first screen. `npm run size` checks it.
