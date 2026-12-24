@@ -17,13 +17,16 @@ const topics = (grade: number, region: string) => suggestionsFor(official, { gra
 it('suggests each child in Berlin or Brandenburg the topics of its own Klasse', () => {
   const firstMaths = (grade: number, region: string) =>
     topics(grade, region).get('ma')?.books[0]!.topics[0];
-  const found = [5, 6, 7].map((grade) => firstMaths(grade, 'DE-BB'));
+  const found = [5, 6, 7, 8, 9, 10].map((grade) => firstMaths(grade, 'DE-BB'));
   expect(found).toEqual([
     'Große Zahlen, Runden, Größen und Diagramme',
     'Brüche vergleichen, addieren und subtrahieren',
     'Mit positiven und negativen Zahlen rechnen',
+    'Terme mit Variablen und Gleichungen',
+    'Wurzeln und reelle Zahlen',
+    'Seiten und Winkel in Dreiecken berechnen',
   ]);
-  expect([firstMaths(8, 'DE-BE'), firstMaths(7, 'DE-BY')]).toEqual([undefined, undefined]);
+  expect([firstMaths(11, 'DE-BE'), firstMaths(8, 'DE-BY')]).toEqual([undefined, undefined]);
 });
 
 it('shows Gymnasium topics to Gymnasium children and to those without an answer', () => {

@@ -570,5 +570,714 @@
         }
       ]
     }
+  },
+  {
+    "regions": ["DE-BE", "DE-BB"],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 8 Gymnasium 2026/27",
+      "grade": 8,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": true,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Terme mit Variablen und Gleichungen",
+                  "Lineare Funktionen",
+                  "Gleichungssysteme mit zwei Unbekannten",
+                  "Zufall und Wahrscheinlichkeit",
+                  "Rechtwinklige Dreiecke: Satz des Pythagoras und Ähnlichkeit",
+                  "Kreise und Körper: Flächen und Volumen",
+                  "Wurzeln und Potenzen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Kurze Erzählungen untersuchen: Kurzgeschichte und Novelle",
+                  "Gedichte lesen und deuten",
+                  "Eine Meinung schriftlich begründen und einen Einwand entkräften",
+                  "Ein Theaterstück untersuchen und Figuren charakterisieren",
+                  "Zeitungstexte verstehen und selbst schreiben",
+                  "Grammatik und Rechtschreibung"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "en",
+          "name": "Englisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "Access 4 (Cornelsen)",
+                "topics": [
+                  "New York: the gerund",
+                  "New Orleans: if-clauses, type 3",
+                  "California: the passive",
+                  "South Dakota: reported speech and question tags",
+                  "The American Southwest: relative clauses"
+                ]
+              },
+              {
+                "textbook": "Green Line 4 G9 (Klett, ab 2019)",
+                "topics": [
+                  "Young people in the USA: gerund and infinitive",
+                  "How the United States began: past perfect and relative clauses",
+                  "Life and dreams in New York: reported speech",
+                  "The north-west coast of the USA: articles and if-clauses, type 3"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "fr",
+          "name": "Französisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "À plus ! 2 (Cornelsen, Neubearbeitung)",
+                "topics": [
+                  "Nantes: eine Stadt vorstellen; Relativsätze mit qui und où",
+                  "Freizeit an der Loire: passé composé und Vergleiche",
+                  "Familie: streiten und sich einigen; Objektpronomen",
+                  "Schulalltag: indirekte Frage und indirekte Objektpronomen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "la",
+          "name": "Latein",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": true,
+            "books": [
+              {
+                "textbook": "Cursus A (C.C. Buchner), Latin from Klasse 7",
+                "topics": [
+                  "Lektionen 11 und 12: Griechen, Götter und Orakel",
+                  "Lektionen 13 bis 16: Briefe, Straßen, Theater und das Leben der Frauen",
+                  "Lektionen 17 bis 20: Troja, Odysseus und Aeneas",
+                  "Grammatik des Jahres: Perfekt, Plusquamperfekt, Passiv, Pronomen und Partizip"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "es",
+          "name": "Spanisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": true,
+            "books": [
+              {
+                "textbook": "¡Vamos! ¡Adelante! 2 (Klett)",
+                "topics": [
+                  "Von den Ferien in Spanien erzählen",
+                  "Der Tagesablauf",
+                  "Essen und im Restaurant bestellen",
+                  "Chile kennenlernen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "bio",
+          "name": "Biologie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Die Zelle als Baustein des Lebens",
+                  "Ernährung und Verdauung",
+                  "Herz, Blutkreislauf und Atmung",
+                  "Lebensräume: wer wie voneinander abhängt",
+                  "Pubertät, Fortpflanzung und Entwicklung"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ph",
+          "name": "Physik",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": true,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Elektrische Ladung und einfache Stromkreise",
+                  "Stromstärke, Spannung und Widerstand",
+                  "Elektrische Leistung und Energie"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ch",
+          "name": "Chemie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Gase in unserer Umgebung",
+                  "Wasser als chemische Verbindung",
+                  "Salze",
+                  "Metalle und wie man sie gewinnt"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ge",
+          "name": "Geschichte",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": true,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Die Französische Revolution und Napoleon",
+                  "Der Weg zur Demokratie in Deutschland, 1848 und danach",
+                  "Die Industrialisierung und ihre Folgen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ek",
+          "name": "Geografie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Klima- und Vegetationszonen der Erde",
+                  "Ungleicher Wohlstand auf der Welt"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "po",
+          "name": "Politische Bildung",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Wie ein demokratischer Rechtsstaat funktioniert",
+                  "Warum manche viel und andere wenig haben"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "regions": ["DE-BE", "DE-BB"],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 9 Gymnasium 2026/27",
+      "grade": 9,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Wurzeln und reelle Zahlen",
+                  "Satz des Pythagoras",
+                  "Quadratische Funktionen und Gleichungen",
+                  "Ähnliche Figuren und Strahlensätze",
+                  "Potenzen und Potenzfunktionen",
+                  "Trigonometrie: Seiten und Winkel im Dreieck berechnen",
+                  "Zufall und Daten auswerten"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Eine Streitfrage von mehreren Seiten erörtern",
+                  "Erzählungen untersuchen und deuten, zum Beispiel Kurzgeschichte oder Novelle",
+                  "Gedichte analysieren und deuten",
+                  "Ein Drama lesen und Szenen deuten",
+                  "Sachtexte analysieren",
+                  "Grammatik, Rechtschreibung und Sprache"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "en",
+          "name": "Englisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "Access 5 (Cornelsen)",
+                "topics": [
+                  "Australien: Land, Geschichte und Leben dort; Partizipialsätze",
+                  "Freundschaft und Beziehungen; Modalverben und if-Sätze Typ 3",
+                  "Träume, Ziele und Bewerbung; Zukunftsformen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "fr",
+          "name": "Französisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "À plus ! 3 (Cornelsen)",
+                "topics": [
+                  "Paris und seine Sehenswürdigkeiten",
+                  "Zusammenleben und Freundschaft",
+                  "Familienleben und Gleichberechtigung",
+                  "Eine Lektüre lesen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "la",
+          "name": "Latein",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": true,
+            "books": [
+              {
+                "textbook": "Cursus A (C.C. Buchner), Latin from Klasse 7",
+                "topics": [
+                  "Lektion 21–24: Die römische Republik und ihre Krise",
+                  "Lektion 25–28: Kaiserzeit, Pompeji und das Rom Trajans"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "bio",
+          "name": "Biologie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Gesundheit und Krankheit, auch Immunsystem",
+                  "Nervensystem: Aufbau und Funktion"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ph",
+          "name": "Physik",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Bewegungen beschreiben: gleichförmig und beschleunigt",
+                  "Kräfte ändern Bewegungen",
+                  "Magnetfelder und elektromagnetische Induktion",
+                  "Verzweigte Stromkreise und elektrische Leistung",
+                  "Energie umwandeln und bereitstellen",
+                  "Licht und Sehen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ch",
+          "name": "Chemie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Säuren und Laugen",
+                  "Salze und Ionen",
+                  "Rechnen mit Stoffmengen und Massen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ge",
+          "name": "Geschichte",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": true,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Der Erste Weltkrieg",
+                  "Die Weimarer Republik",
+                  "Herrschaft und Ideologie des Nationalsozialismus",
+                  "Zweiter Weltkrieg und Holocaust"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ek",
+          "name": "Geografie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Rohstoffe und Energie nutzen", "Klimawandel und Klimaschutz", "Europa"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "po",
+          "name": "Politische Bildung",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Demokratie in Deutschland: Staat, Wahlen und Parteien",
+                  "Europa und seine Rolle in der Welt"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "regions": ["DE-BE", "DE-BB"],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 10 Gymnasium 2026/27",
+      "grade": 10,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Seiten und Winkel in Dreiecken berechnen",
+                  "Zufall in mehreren Schritten und geschicktes Zählen",
+                  "Oberfläche und Volumen von Kegel, Kugel und zusammengesetzten Körpern",
+                  "Sinus und Kosinus als Funktionen für wiederkehrende Vorgänge",
+                  "Wachstum, Zerfall und Logarithmen",
+                  "Funktionen höheren Grades und wie schnell sie sich ändern"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Eine Streitfrage schriftlich erörtern",
+                  "Mit vorgegebenen Materialien überzeugend argumentieren",
+                  "Sachtexte verstehen und ihre Sprache untersuchen",
+                  "Ein Theaterstück lesen und Szenen deuten",
+                  "Novellen und andere Erzähltexte deuten",
+                  "Gedichte analysieren und vergleichen",
+                  "Reden untersuchen und selbst halten",
+                  "Rechtschreibung, Zeichensetzung und richtiges Zitieren"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "en",
+          "name": "Englisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Leben als Jugendliche: Werte, Träume und Konflikte",
+                  "Kommunikation in der digitalen Welt",
+                  "Globalisierung und Umweltfragen",
+                  "Zwischen Sprachen vermitteln (Mediation)"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "fr",
+          "name": "Französisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "À plus ! 4 (Cornelsen)",
+                "topics": [
+                  "Pläne für Studium und Beruf",
+                  "Deutschland und Frankreich: Kultur auf beiden Seiten",
+                  "Französischsprachige Länder in Afrika",
+                  "Eine Lektüre lesen und richtig zitieren"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "la",
+          "name": "Latein",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": true,
+            "books": [
+              {
+                "textbook": "Cursus A (C.C. Buchner), Latin from Klasse 7",
+                "topics": [
+                  "Lektion 29: Konstantin und der Aufstieg des Christentums",
+                  "Lektion 30: Cicero und die Kunst der Rede",
+                  "Lektion 31: Vorbilder und antike Werte",
+                  "Lektion 32: Philosophie in Athen",
+                  "Lektion 33: Martials kurze Spottgedichte",
+                  "Lektion 34: Karl der Große und das Latein",
+                  "Lektion 35: Heiligenlegenden aus dem Mittelalter",
+                  "Lektion 36: Erasmus und der Humanismus"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "es",
+          "name": "Spanisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "¡Vamos! ¡Adelante! 4 (Klett)",
+                "topics": [
+                  "Argentinien kennenlernen",
+                  "Zukunftspläne und Berufe",
+                  "Wasser als wertvoller Rohstoff",
+                  "Barcelona"
+                ]
+              },
+              {
+                "textbook": "¡Vamos! ¡Adelante! Curso intensivo 2 (Klett)",
+                "topics": [
+                  "Digitale und klassische Medien im Alltag",
+                  "Schule, Ausbildung und Arbeit",
+                  "Städte, Regionen und Sehenswürdigkeiten",
+                  "Leben in der Stadt und auf dem Land"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "bio",
+          "name": "Biologie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Vererbung und Gene", "Wie sich Lebewesen über lange Zeit verändern"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ph",
+          "name": "Physik",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Radioaktive Strahlung und Atomkerne",
+                  "Wie Energie ihre Form wechselt",
+                  "Wellen und Schwingungen",
+                  "Linsen und optische Instrumente"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ch",
+          "name": "Chemie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": true,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Verbindungen aus Kohlenstoff und Wasserstoff: Erdgas und Benzin",
+                  "Trinkalkohol und seine Verwandten",
+                  "Essigsäure und weitere organische Säuren",
+                  "Duftstoffe und andere Ester"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ge",
+          "name": "Geschichte",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": true,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Kalter Krieg: Ost gegen West", "Deutschland von 1945 bis zur Einheit"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ek",
+          "name": "Geografie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Globalisierung: wie Wirtschaft weltweit zusammenhängt",
+                  "Europa als Raum: Vielfalt und Zusammenarbeit",
+                  "Wie sich das Klima ändert und was man dagegen tut"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "po",
+          "name": "Politische Bildung",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Streit zwischen Staaten und Wege zum Frieden",
+                  "Die Europäische Union und unser Alltag",
+                  "Wirtschaft mit sozialem Ausgleich"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
   }
 ]
