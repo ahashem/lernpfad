@@ -37,7 +37,10 @@ export const muslimPack = {
       S2: [
         { text: 'Die Gebetswaschung Schritt für Schritt üben' },
         { text: 'Das Gebet Schritt für Schritt üben', source: prayer },
-        { text: 'Eine kurze Sure kennenlernen', source: 'LehrplanPLUS Bayern, Islamischer Unterricht 3/4' },
+        {
+          text: 'Eine kurze Sure kennenlernen',
+          source: 'LehrplanPLUS Bayern, Islamischer Unterricht 3/4',
+        },
         { text: 'Vor dem Schlafen ein Bittgebet sprechen', source: hisn(28) },
       ],
       S3: older,
