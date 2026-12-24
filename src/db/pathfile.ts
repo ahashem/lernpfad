@@ -10,7 +10,7 @@ import {
   readJson,
   type PathGoal,
 } from './schema.ts';
-import type { z } from 'zod';
+import type * as z from 'zod/mini';
 
 export const PATH_FORMAT = 'lernpfad-path';
 export const PATH_VERSION = 1;
@@ -67,7 +67,7 @@ export function exportPath(
 
 export async function readPath(file: Blob): Promise<PathGoal> {
   const o = envelope(await readJson(file, LIMITS.pathBytes), PATH_FORMAT, PATH_VERSION);
-  const goal = parse(pathGoalSchema as unknown as z.ZodType<PathGoal>, o.goal);
+  const goal = parse(pathGoalSchema as unknown as z.ZodMiniType<PathGoal>, o.goal);
   if (!goal.sections.some((s) => s.steps.length)) throw new FileError('broken');
   return goal;
 }

@@ -8,7 +8,7 @@ import { read, write } from './index.ts';
 import { newId } from './newId.ts';
 import type { Pack, PackGoal, PackSubject } from './packSchema.ts';
 import { goalFromPath } from './pathfile.ts';
-import { checkGoal } from './schema.ts';
+import { checkGoal } from './goalCheck.ts';
 import { dropAdoption, noteAdoption } from './shelf.ts';
 import { loadAll, loadProfile, type ShelfRow, type Tx } from './store.ts';
 import { makeSubject } from './subjects.ts';

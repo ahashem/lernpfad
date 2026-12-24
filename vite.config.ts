@@ -3,6 +3,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { siteConfig } from './site.config.ts';
 import { APP_NAME } from './src/i18n/appName.ts';
+import { packsOn } from './src/config/flags.ts';
 
 const CSP =
   "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'";
@@ -68,7 +69,7 @@ const legalWarning = (): Plugin => ({
 export default defineConfig({
   // './' works in any folder. Set LERNPFAD_BASE=/some/path/ if a host needs an absolute one.
   base: process.env.LERNPFAD_BASE ?? './',
-  // One file for all: the budget is 203 KB gzipped, `npm run size` checks it.
+  // One file for all: the budget is 200 KB gzipped, `npm run size` checks it.
   build: {
     assetsInlineLimit: 0,
     target: 'es2022',
@@ -78,10 +79,13 @@ export default defineConfig({
   },
   // site.config.ts and src/config/flags.ts read these. The browser has no process.env, so the build writes the values in.
   define: Object.fromEntries(
-    ['LERNPFAD_OWNER', 'LERNPFAD_EMAIL', 'LERNPFAD_PACKS', 'LERNPFAD_SHARE'].map((name) => [
-      `process.env.${name}`,
-      JSON.stringify(process.env[name] ?? ''),
-    ]),
+    [
+      'LERNPFAD_OWNER',
+      'LERNPFAD_EMAIL',
+      'LERNPFAD_PACKS',
+      'LERNPFAD_SHARE',
+      'LERNPFAD_MUSLIM_PACK',
+    ].map((name) => [`process.env.${name}`, JSON.stringify(process.env[name] ?? '')]),
   ),
   plugins: [
     react(),
@@ -121,7 +125,7 @@ export default defineConfig({
         ],
         // The format schemas are for outside tools: no family downloads them, and they open as files.
         // With the year packs switched off, their file is not fetched ahead either.
-        globIgnores: ['schemas/**', ...(process.env.LERNPFAD_PACKS === 'on' ? [] : ['packs/**'])],
+        globIgnores: ['schemas/**', ...(packsOn() ? [] : ['packs/**'])],
         // Schemas and the license file open as themselves, not as the app.
         navigateFallbackDenylist: [/\/schemas\//, /\/third-party-licenses\.txt$/],
         cleanupOutdatedCaches: true,

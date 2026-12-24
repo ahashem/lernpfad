@@ -136,7 +136,11 @@ const goalsIn = (page: Page) =>
 
 test('version 1 data survives the upgrade, a new school year and its undo', async ({ page }) => {
   const { profile, subjects, goals } = child(9),
-    rows: Record<string, object[]> = { profiles: [profile], subjects, goals };
+    rows: Record<string, object[]> = {
+      profiles: [{ ...profile, emoji: '🦄' }],
+      subjects,
+      goals,
+    };
   await page.route('**/empty', (r) => r.fulfill({ contentType: 'text/html', body: '<p>' }));
   await page.goto(`${APP}empty`);
   await page.evaluate(
@@ -161,13 +165,14 @@ test('version 1 data survives the upgrade, a new school year and its undo', asyn
   );
   await page.goto(APP);
   await expect(page.getByRole('heading', { name: 'Test 1' })).toBeVisible();
-  expect(await goalsIn(page)).toEqual({ version: 80, goals });
+  expect(await goalsIn(page)).toEqual({ version: 90, goals });
 
   await openSettings(page);
+  await expect(page.getByRole('button', { name: /🦒/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /vorbereiten$/ }).click();
   await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(1);
   await page.getByRole('button', { name: 'Schuljahr starten' }).click();
   await expect.poll(() => goalsIn(page)).toMatchObject({ goals: [{ shelvedIn: '2026-27' }] });
   await page.getByRole('button', { name: 'Start des Schuljahres rückgängig machen' }).click();
-  await expect.poll(() => goalsIn(page)).toEqual({ version: 80, goals });
+  await expect.poll(() => goalsIn(page)).toEqual({ version: 90, goals });
 });

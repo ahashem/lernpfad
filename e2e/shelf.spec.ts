@@ -11,7 +11,7 @@ const sharedLink = () => packLink(checkPack(halfYear), APP);
 
 test('an opened pack is found again, also after a reload', async ({ page }) => {
   await open(page, [child(5)], APP);
-  await page.goto(`${APP}#/pack/3.abc`);
+  await page.goto(`${APP}#/pack/4.abc`);
   await expect(page.getByRole('alert')).toContainText('neueren Version');
   await page.goto(`${APP}#/fundstuecke`);
   await expect(page.getByText('Noch nichts da.')).toBeVisible();

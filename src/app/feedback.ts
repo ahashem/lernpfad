@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { GoalError } from '../db/schema.ts';
+import { GoalError } from '../db/goalCheck.ts';
 import { t } from '../i18n/index.ts';
 
 const TOAST_MS = 1800;

@@ -17,7 +17,7 @@ npm ci
 npm run dev        # http://localhost:5173, all design tokens at /#/dev/tokens
 npm run check      # format, lint, standards, unused code, types, unit tests
 npm run build      # writes dist/
-npm run size       # checks dist/ against the 203 KB budget
+npm run size       # checks dist/ against the 200 KB budget
 npm run e2e        # browser tests against dist/, so build first
 ```
 
@@ -38,9 +38,11 @@ Every merge into `main` publishes it once the checks have passed. For that, the 
 
 Only the settings differ from production: staging has no `LERNPFAD_OWNER`. So the imprint and the privacy page say that the details are missing, and a `noindex` tag asks search engines not to list the site. It is still open to everyone who has the address, so do not give it to other families.
 
-**Trying the year packs:** suggested topics for Klasse 5 Gymnasium are off by default. To switch them on for staging, add the repository variable `LERNPFAD_PACKS` with the value `on` under Settings > Secrets and variables > Actions > Variables, then open the latest "Publish staging" run under Actions and choose "Re-run all jobs". The next merge applies it too. Delete the variable and re-run to switch them off. Locally: `LERNPFAD_PACKS=on npm run dev`. No screen shows the packs yet.
+**Trying the year packs:** suggested topics for Klasse 5 Gymnasium are off by default. To switch them on for staging, add the repository variable `LERNPFAD_PACKS` with the value `true` under Settings > Secrets and variables > Actions > Variables, then open the latest "Publish staging" run under Actions and choose "Re-run all jobs". The next merge applies it too. Delete the variable and re-run to switch them off. Locally: `LERNPFAD_PACKS=true npm run dev`. Settings then has a page “Pakete” that lists them.
 
-**Trying sharing by link:** also off by default, and switched the same way with the repository variable `LERNPFAD_SHARE` set to `on`, or locally with `LERNPFAD_SHARE=on npm run dev`. It adds “Als Link teilen” to a saved goal, opens such links, and adds its paragraph to the privacy text.
+**Trying sharing by link:** also off by default, and switched the same way with the repository variable `LERNPFAD_SHARE` set to `true`, or locally with `LERNPFAD_SHARE=true npm run dev`. It adds “Als Link teilen” to a saved goal, opens such links, and adds its paragraph to the privacy text.
+
+**Trying the Muslim daily routine pack:** off by default, and switched the same way with `LERNPFAD_MUSLIM_PACK`. Settings then has a page “Pakete” with suggested daily routines for the child’s stage. The lists are in `src/i18n/de/muslimPack.ts`.
 
 **What GitHub cannot do:** it ignores `dist/_headers`. The page itself still sets the content security policy and the referrer rule. Lost are `frame-ancestors` (other sites can show the app in a frame), `nosniff`, our own `Strict-Transport-Security` and the long caching.
 

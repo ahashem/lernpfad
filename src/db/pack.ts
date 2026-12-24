@@ -1,14 +1,17 @@
 import { templateSections } from '../config/templates.ts';
 import { linkWords } from '../i18n/de/linkWords.ts';
 import { compress, expand } from './linkCoder.ts';
-import { fromRows, toRows } from './linkRows.ts';
+import { fromLines, toLines } from './linkRows.ts';
 import { newId } from './newId.ts';
 import { PACK_FORMAT, PACK_VERSION, packSchema, type Pack, type PackGoal } from './packSchema.ts';
 import { PATH_FORMAT, PATH_VERSION } from './pathfile.ts';
 import { envelope, FileError, parse, pathGoalSchema, readJson, type PathGoal } from './schema.ts';
 
-/** How a pack is written into a link: see linkRows.ts and linkCoder.ts. Then base64url. */
-const LINK_VERSION = 2;
+/**
+ * How a pack is written into a link: see linkRows.ts and linkCoder.ts. Then base64url, with dots:
+ * some messengers break a link with more than 300 characters and no punctuation.
+ */
+const LINK_VERSION = 3;
 /**
  * Messengers may cut long links, so less is sent than is opened. A link unpacks to less than a
  * file holds: unpacking takes time.
@@ -49,7 +52,8 @@ export const readPackFile = async (file: Blob): Promise<Pack> =>
 
 /** The code of a pack link anywhere in a pasted text. The address in front of it is never used. */
 export const linkCode = (pasted: string): string | null =>
-  /#\/pack\/(\d{1,3}\.[\w-]+)/.exec(pasted)?.[1] ?? null;
+  // Only a full part of 200 goes on behind its dot, so a word behind a full stop stays outside.
+  /#\/pack\/(\d{1,3}\.(?:[\w-]{200}\.)*[\w-]+)/.exec(pasted)?.[1] ?? null;
 
 /** The steps of a goal. One without any gets the app's general ones. */
 export const sectionsOf = (goal: PackGoal): PathGoal['sections'] =>
@@ -86,11 +90,12 @@ function checksum(bytes: Uint8Array): [number, number] {
 }
 
 function encode(pack: Pack): string {
-  const bytes = new TextEncoder().encode(JSON.stringify(toRows(pack)));
+  const bytes = new TextEncoder().encode(toLines(pack));
   if (bytes.length > LIMITS.linkBytes) throw new FileError('size');
   const data = [...checksum(bytes), ...compress(bytes, known())];
   const base64 = btoa(String.fromCharCode(...data));
-  return `${LINK_VERSION}.${base64.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}`;
+  const url = base64.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  return `${LINK_VERSION}.${url.replace(/.{200}(?=.)/g, '$&.')}`;
 }
 
 function unpack(data: string): unknown {
@@ -101,7 +106,7 @@ function unpack(data: string): unknown {
     if (!bytes) throw new FileError('size');
     const [first, second] = checksum(bytes);
     if (first !== all[0] || second !== all[1]) throw new FileError('broken');
-    return fromRows(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
+    return fromLines(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   } catch (e) {
     throw e instanceof FileError ? e : new FileError('broken');
   }
@@ -110,12 +115,12 @@ function unpack(data: string): unknown {
 /** The part of a link after `#/pack/`. It comes from a stranger: all of it is taken or nothing. */
 export async function readPack(code: string): Promise<Pack> {
   if (code.length > LIMITS.codeChars) throw new FileError('size');
-  const [, version, data] = /^(\d{1,3})\.([\w-]+)$/.exec(code) ?? [];
+  const [, version, data] = /^(\d{1,3})\.([\w.-]+)$/.exec(code) ?? [];
   if (!data) throw new FileError('broken');
   if (Number(version) > LINK_VERSION) throw new FileError('newer');
   // Links of an earlier version were only ever made on the test site.
   if (Number(version) < LINK_VERSION) throw new FileError('broken');
-  return checkPack(unpack(data));
+  return checkPack(unpack(data.replaceAll('.', '')));
 }
 
 /** Throws for a pack that could not be opened again as a file. */

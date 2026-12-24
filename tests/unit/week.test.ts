@@ -1,6 +1,13 @@
 import { expect, test, vi } from 'vitest';
 import { buildProgress } from '../../src/domain/progress.ts';
-import { offerAfter, weekEntries, weekLeads, weekOf } from '../../src/domain/week.ts';
+import {
+  foldDay,
+  offerAfter,
+  weekEntries,
+  weekLeads,
+  weekOf,
+  type Entry,
+} from '../../src/domain/week.ts';
 import type { Goal } from '../../src/domain/types.ts';
 import { data, goal as path, section, step, tick } from './fixtures.ts';
 
@@ -60,4 +67,14 @@ test('a resting test gives way to the week only while sharing is on', () => {
   vi.stubEnv('LERNPFAD_SHARE', 'on');
   expect([before, weekLeads(resting, '2026-12-22')]).toEqual([false, true]);
   vi.unstubAllEnvs();
+});
+
+test('a routine with more than three entries is folded into one, a short one stays listed', () => {
+  const entry = (goalId: string, n: number) =>
+    ({ goalId, routine: goalId, key: `${goalId}${n}` }) as Entry;
+  const day = [...[1, 2, 3, 4].map((n) => entry('long', n)), entry('short', 1)];
+  expect(foldDay(day).map((e) => [e.key, 'entries' in e ? e.entries.length : 0])).toEqual([
+    ['long', 4],
+    ['short1', 0],
+  ]);
 });

@@ -2,6 +2,7 @@ import { templateSections } from '../config/templates.ts';
 import { keepProgress } from '../domain/checklist.ts';
 import { toDay } from '../domain/dates.ts';
 import { activeTasks, flatSteps } from '../domain/progress.ts';
+import { hasRoutine } from '../domain/routine.ts';
 import { planDays } from '../domain/today.ts';
 import type { Day, Goal, GoalType, ID, Subject } from '../domain/types.ts';
 import { t } from '../i18n/index.ts';
@@ -9,7 +10,7 @@ import { closeHomework } from './actions.ts';
 import { write } from './index.ts';
 import { loadProfile } from './store.ts';
 import { newId } from './newId.ts';
-import { checkGoal } from './schema.ts';
+import { checkGoal } from './goalCheck.ts';
 
 export function makeGoal(
   core: Pick<Goal, 'profileId' | 'subjectId' | 'type' | 'title' | 'date'>,
@@ -61,6 +62,26 @@ export function makePlanEntry(
     sections: [{ id: newId(), title, steps: [step] }],
   };
 }
+
+/** A daily routine without a subject, with one step for each thing to do. */
+export function makeRoutine(profileId: ID, title: string, things: readonly string[]): Goal {
+  const goal = makeGoal({ profileId, type: 'routine', title, date: null }),
+    steps = things.map((text) => ({
+      id: newId(),
+      title: text,
+      kind: 'learn' as const,
+      tasks: [{ id: newId(), text }],
+    }));
+  return { ...goal, placeholder: false, sections: [{ id: newId(), title, steps }] };
+}
+
+/** Saves the routine unless one of its name is running, for example after a double tap. */
+export const addRoutineOnce = (goal: Goal): Promise<void> =>
+  write(async (tx) => {
+    if (hasRoutine(await tx.where('goals', 'profileId', goal.profileId), goal.title)) return;
+    checkGoal(goal);
+    await tx.add('goals', [goal]);
+  });
 
 /** False if one of its days is already full or free, for example through a second tab. */
 export const addPlanEntry = (goal: Goal, today: Day, perDay: number): Promise<boolean> =>

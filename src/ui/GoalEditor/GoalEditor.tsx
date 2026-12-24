@@ -4,7 +4,7 @@ import { attempt } from '../../app/feedback.ts';
 import { templateSections } from '../../config/templates.ts';
 import { defaultTitle, makeGoal, saveGoal } from '../../db/goals.ts';
 import { newId } from '../../db/newId.ts';
-import { goalIssue } from '../../db/schema.ts';
+import { goalIssue } from '../../db/goalCheck.ts';
 import { finishDraft } from '../../domain/goalDraft.ts';
 import type { Goal, GoalType, ID, Section } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';

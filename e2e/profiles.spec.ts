@@ -90,6 +90,8 @@ test('two children never share data', async ({ page }) => {
 test('renaming a step by hand or by pasting keeps its progress', async ({ page }) => {
   await open(page, [child(9)]);
   await page.getByRole('button', { name: /^Geschafft/ }).click();
+  // As below: a click during the redraw after the tick can miss its button.
+  await expect(page.getByRole('region', { name: 'Wie sicher bist du jetzt?' })).toBeVisible();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('textbox', { name: 'Schritt', exact: true }).first().fill('Neuer Name');
   await page.getByRole('button', { name: 'Speichern' }).click();

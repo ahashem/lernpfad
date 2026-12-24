@@ -121,7 +121,7 @@ export const child = {
     coin: 'Münze',
     'device-laptop': 'Laptop',
     palette: 'Farbpalette',
-    music: 'Musik',
+    music: 'Ohr',
     run: 'Laufen',
     'heart-handshake': 'Hände',
     'book-2': 'Buch',
@@ -279,6 +279,9 @@ export const child = {
     learnt: (a: number, b: number) => `${a} von ${b} Lerntagen`,
     learntDay: 'gelernt',
     done: 'erledigt',
+    tasks: (n: number) => count(n, 'Aufgabe', 'Aufgaben'),
+    doneOf: (done: number, all: number) =>
+      done === all ? `${done} erledigt` : `${done} von ${all} erledigt`,
     free: 'frei',
     change: 'Wochenziel ändern',
     after: 'Danach',

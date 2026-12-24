@@ -1,9 +1,15 @@
 import { expect, it } from 'vitest';
 import { addHomework, ensurePlan } from '../../src/db/actions.ts';
 import { exportBackup, readBackup, restoreBackup } from '../../src/db/backup.ts';
-import { makeHomework, saveGoal, setGoalDone } from '../../src/db/goals.ts';
+import {
+  addRoutineOnce,
+  makeHomework,
+  makeRoutine,
+  saveGoal,
+  setGoalDone,
+} from '../../src/db/goals.ts';
 import { createProfile } from '../../src/db/profiles.ts';
-import { goalIssue } from '../../src/db/schema.ts';
+import { goalIssue } from '../../src/db/goalCheck.ts';
 import { finishDraft } from '../../src/domain/goalDraft.ts';
 import { isOver } from '../../src/domain/progress.ts';
 import { adoptPack } from '../../src/db/adopt.ts';
@@ -30,6 +36,18 @@ it('restores a backup in which an older version saved a mistyped year', async ()
   const old = data({ goals: [goal('g', [], { date: '0027-01-20' })] });
   await restoreBackup([old], () => 'replace');
   expect(await restored()).toMatchObject([{ id: 'g', date: null }]);
+});
+it.each([
+  ['🦄', '🦒'],
+  ['🎸', '🧩'],
+  ['🍀', '🍓'],
+  ['🦊', '🦊'],
+])('opens a backup with the picture %s as %s', async (saved, shown) => {
+  const d = data();
+  const old = { ...d, profile: { ...d.profile, emoji: saved } };
+  await restoreBackup([old], () => 'replace');
+  const file = new Blob([JSON.stringify(await exportBackup(['p']))]);
+  expect((await readBackup(file))[0]!.profile.emoji).toBe(shown);
 });
 it('restores and edits a goal whose archived steps go beyond the limits', async () => {
   const list = (name: string, steps: number, tasks: number) => [
@@ -106,4 +124,11 @@ it('gives the same pack after it was taken over, half dated and shared again', a
     makePack(now, now.goals, { title: pack.title, start: '2026-08-24', steps: true }),
   );
   expect(sorted(again)).toEqual(sorted(pack));
+});
+
+it('takes over a pack routine only once', async () => {
+  const take = () => addRoutineOnce(makeRoutine('p', 'Once', ['A']));
+  await Promise.all([take(), take()]);
+  const goals = (await exportBackup(['p'])).profiles[0]!.goals;
+  expect(goals.filter((g) => g.title === 'Once')).toHaveLength(1);
 });
