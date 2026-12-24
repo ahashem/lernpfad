@@ -17,11 +17,15 @@ import { choicesOf, partsOf } from '../../ui/Share/choices.ts';
 import { gradeValues, startDraft, type Draft } from '../Onboarding/draft.ts';
 import { save } from '../Onboarding/Onboarding.tsx';
 
+/** Marks the children this page may delete. The setup does not offer it, so no family's child has it. */
+export const TEST_EMOJI = '🧪';
+
 /** The setup form for this Klasse, filled in with a name and a day for the first goal. */
 const filled = (grade: number, today: Day): Draft => ({
   ...startDraft(),
   ...gradeValues(grade),
   nickname: t.shelf.klasse(grade),
+  emoji: TEST_EMOJI,
   date: addDays(today, 14),
 });
 

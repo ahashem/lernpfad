@@ -15,7 +15,6 @@ Needs Node 22.18 or newer.
 ```sh
 npm ci
 npm run dev        # http://localhost:5173, all design tokens at /#/dev/tokens
-                   # test children with and without packs at /#/dev/start
 npm run check      # format, lint, standards, unused code, types, unit tests
 npm run build      # writes dist/
 npm run size       # checks dist/: 200 KB of JavaScript for the first screen, 500 KB in all
@@ -23,6 +22,10 @@ npm run e2e        # browser tests against dist/, so build first
 ```
 
 To set the build variables on your own machine, copy [.env.example](.env.example) to `.env` and remove the `#` before what you want to change. Git ignores `.env`. A variable set in the shell, on GitHub or on Cloudflare wins over the file. `npm run dev` and `npm run build` read it; restart `npm run dev` after a change. The unit tests do not read it, but the browser tests run the app with it.
+
+### Test children
+
+Run `npm run dev` and open http://localhost:5173/#/dev/start. Each button there starts the app with a new test child: with an official pack, with a half year already taken over, by school type, or for Klasse 1 to 13. Test children carry the picture 🧪. The next button replaces them, and “Testkinder löschen” removes them. Children with any other picture stay. The buttons for official packs are missing while `LERNPFAD_PACKS` is off. The page exists only under `npm run dev`, never in a build.
 
 The browser tests need `npx playwright install chromium webkit` once. To use a Chromium that is already installed, set `CHROMIUM_PATH` and add `-- --project=chromium`. GitHub runs them for every pull request, in Chromium and in WebKit, the engine of Safari.
 
