@@ -15,6 +15,8 @@ import { t } from '../i18n/index.ts';
 import { defaultTitle, makeGoal } from './goals.ts';
 import { write } from './index.ts';
 import { newId } from './newId.ts';
+import { LIMITS } from './schema.ts';
+import { SaveError } from './files.ts';
 import { checkGoal } from './goalCheck.ts';
 import { forgetChild } from './shelf.ts';
 import { insertProfile, removeProfile } from './store.ts';
@@ -112,6 +114,11 @@ export const deleteProfile = (id: ID): Promise<void> =>
     await forgetChild(tx, id);
   });
 
-export const addFreeDays = (row: FreeDay): Promise<void> => write((tx) => tx.put('freeDays', row));
+export const addFreeDays = (row: FreeDay): Promise<void> =>
+  write(async (tx) => {
+    const all = await tx.where('freeDays', 'profileId', row.profileId);
+    if (all.length >= LIMITS.freeDays) throw new SaveError('freeDays');
+    await tx.put('freeDays', row);
+  });
 export const removeFreeDays = (row: FreeDay): Promise<void> =>
   write((tx) => tx.del('freeDays', row));

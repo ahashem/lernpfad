@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { readPack, singleGoal } from '../../db/pack.ts';
 import type { Pack } from '../../db/packSchema.ts';
-import { FileError } from '../../db/schema.ts';
+import { FileError } from '../../db/files.ts';
 import { keepPack, keptPack } from '../../db/shelf.ts';
 import { useWords } from '../../app/context.ts';
 import { t } from '../../i18n/index.ts';

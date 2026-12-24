@@ -1,7 +1,8 @@
 import type { ID, ProfileData } from '../domain/types.ts';
 import { newId } from './newId.ts';
 import { read, write } from './index.ts';
-import { checkData, envelope, FileError, LIMITS, readJson } from './schema.ts';
+import { envelope, FileError, readJson, fileText, SaveError } from './files.ts';
+import { checkData, LIMITS } from './schema.ts';
 import { insertProfile, loadAll, removeProfile } from './store.ts';
 
 export const BACKUP_FORMAT = 'lernpfad-backup';
@@ -22,7 +23,17 @@ export async function exportBackup(ids: readonly ID[]): Promise<Backup> {
     }
     return out;
   });
-  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: Date.now(), profiles };
+  const backup: Backup = {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    exportedAt: Date.now(),
+    profiles,
+  };
+  // A family finds out that a file does not load when it needs it. So it is read back first.
+  await readBackup(new Blob([fileText(backup)])).catch(() => {
+    throw new SaveError('backup');
+  });
+  return backup;
 }
 
 export async function readBackup(file: Blob): Promise<ProfileData[]> {

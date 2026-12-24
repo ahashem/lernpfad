@@ -59,13 +59,14 @@ it('forgets what a deleted child had taken over', async () => {
   expect(rows.flatMap((r) => r.adopted ?? [])).toEqual([]);
 });
 it('takes back a single test for one child and leaves the other alone', async () => {
-  const other = data({ goals: [], subjects: [], profile: { ...data().profile, id: 'q' } });
+  const theirs = { ...data().subjects[0]!, id: 'q1', profileId: 'q' };
+  const other = data({ goals: [], subjects: [theirs], profile: { ...data().profile, id: 'q' } });
   await restoreBackup([data({ goals: [] }), other], () => 'replace');
   for (const row of await read((tx) => tx.all('shelf'))) await removePack(row);
   await keepPack(halfYear);
   const [row] = await read((tx) => tx.all('shelf'));
   await adoptGoal(halfYear, goal('one', []));
-  await adoptGoal(halfYear, goal('two', [], { profileId: 'q' }));
+  await adoptGoal(halfYear, goal('two', [], { profileId: 'q', subjectId: 'q1' }));
   await undoAdoption(row!.id, 'p');
   const [p, q] = (await exportBackup(['p', 'q'])).profiles;
   expect([p!.goals.length, q!.goals.length]).toEqual([0, 1]);

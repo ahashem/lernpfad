@@ -1,7 +1,7 @@
 import { useWords } from '../../app/context.ts';
 import { useState } from 'react';
 import { attempt } from '../../app/feedback.ts';
-import { FileError } from '../../db/schema.ts';
+import { FileError } from '../../db/files.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
 

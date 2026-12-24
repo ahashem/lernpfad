@@ -5,7 +5,7 @@ import { shareLink } from '../../app/hooks.ts';
 import { savePack } from '../../app/savePack.ts';
 import { checkFile, mentions, packLink } from '../../db/pack.ts';
 import type { Pack } from '../../db/packSchema.ts';
-import { FileError } from '../../db/schema.ts';
+import { FileError } from '../../db/files.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
 

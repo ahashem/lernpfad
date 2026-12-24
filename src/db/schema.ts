@@ -9,6 +9,7 @@ import {
   type ProfileData,
 } from '../domain/types.ts';
 import { currentEmoji } from '../domain/newProfile.ts';
+import { FileError } from './files.ts';
 
 // Zod would otherwise try to compile code at runtime, which the page's security policy forbids.
 z.config({ jitless: true });
@@ -25,6 +26,9 @@ export const LIMITS = {
   archivedSteps: 2000,
   archivedTasks: 10_000,
   text: 500,
+  subjects: 200,
+  books: 50,
+  freeDays: 500,
 } as const;
 
 const text = z.string().check(z.maxLength(LIMITS.text));
@@ -93,7 +97,7 @@ const yearSettings = z.object({
   editGate: z.enum(['hold', 'none']),
 });
 const schoolType = z.enum(SCHOOL_TYPES);
-const subjectIds = z.array(id).check(z.maxLength(200));
+const subjectIds = z.array(id).check(z.maxLength(LIMITS.subjects));
 export const profileSchema = z.extend(yearSettings, {
   id,
   nickname: z.string().check(z.minLength(1), z.maxLength(40)),
@@ -145,7 +149,7 @@ const subjectSchema = z.object({
   core: z.boolean(),
   order: z.number(),
   archived: z.boolean(),
-  books: z.array(z.object({ title: text, kind: text })).check(z.maxLength(50)),
+  books: z.array(z.object({ title: text, kind: text })).check(z.maxLength(LIMITS.books)),
 });
 export const goalSchema = z
   .object({
@@ -187,7 +191,7 @@ const ref = { id, profileId: id, goalId: id };
 export const profileDataSchema = z
   .object({
     profile: profileSchema,
-    subjects: z.array(subjectSchema).check(z.maxLength(200)),
+    subjects: z.array(subjectSchema).check(z.maxLength(LIMITS.subjects)),
     goals: z.array(goalSchema).check(z.maxLength(5000)),
     ticks: z.array(
       z.object({ ...ref, stepId: id, taskId: id, day, at: time, undoneAt: z.optional(time) }),
@@ -209,7 +213,7 @@ export const profileDataSchema = z
       .array(
         z.object({ id, profileId: id, from: day, to: day }).check(z.refine((r) => r.from <= r.to)),
       )
-      .check(z.maxLength(500)),
+      .check(z.maxLength(LIMITS.freeDays)),
     earned: z.array(
       z.object({ profileId: id, badgeId: z.string().check(z.maxLength(60)), at: time }),
     ),
@@ -275,31 +279,8 @@ export const pathGoalSchema = z.object({
 });
 export type PathGoal = z.infer<typeof pathGoalSchema>;
 
-/* ---------- reading files ---------- */
+/* ---------- checking files ---------- */
 
-export type FileErrorCode = 'json' | 'size' | 'format' | 'newer' | 'limits' | 'broken';
-export class FileError extends Error {
-  constructor(readonly code: FileErrorCode) {
-    super(code);
-  }
-}
-
-export async function readJson(file: Blob, maxBytes: number): Promise<unknown> {
-  if (file.size > maxBytes) throw new FileError('size');
-  try {
-    return JSON.parse(await file.text());
-  } catch {
-    throw new FileError('json');
-  }
-}
-/** Checks the envelope, so a file from a newer version gets a clear message. */
-export function envelope(raw: unknown, format: string, version: number): Record<string, unknown> {
-  const o = raw as Record<string, unknown> | null;
-  if (typeof o !== 'object' || o === null || o.format !== format || typeof o.version !== 'number')
-    throw new FileError('format');
-  if (o.version > version) throw new FileError('newer');
-  return o;
-}
 export function parse<T>(schema: z.ZodMiniType<T>, raw: unknown): T {
   const r = schema.safeParse(raw);
   if (r.success) return r.data;

@@ -5,7 +5,8 @@ import { fromLines, toLines } from './linkRows.ts';
 import { newId } from './newId.ts';
 import { PACK_FORMAT, PACK_VERSION, packSchema, type Pack, type PackGoal } from './packSchema.ts';
 import { PATH_FORMAT, PATH_VERSION } from './pathfile.ts';
-import { envelope, FileError, parse, pathGoalSchema, readJson, type PathGoal } from './schema.ts';
+import { envelope, FileError, readJson, fileText } from './files.ts';
+import { parse, pathGoalSchema, type PathGoal } from './schema.ts';
 
 /**
  * How a pack is written into a link: see linkRows.ts and linkCoder.ts. Then base64url, with dots:
@@ -126,7 +127,7 @@ export async function readPack(code: string): Promise<Pack> {
 /** Throws for a pack that could not be opened again as a file. */
 export function checkFile(pack: Pack): void {
   // Indented as it is saved.
-  if (new Blob([JSON.stringify(pack, null, 1)]).size > LIMITS.bytes) throw new FileError('size');
+  if (new Blob([fileText(pack)]).size > LIMITS.bytes) throw new FileError('size');
   checkPack(pack);
 }
 
