@@ -6,7 +6,7 @@ import { checkPack } from '../../src/db/pack.ts';
 import { keepPack, removePack } from '../../src/db/shelf.ts';
 import { saveGoal } from '../../src/db/goals.ts';
 import { ensurePlan, setTick } from '../../src/db/actions.ts';
-import { saveSubject } from '../../src/db/subjects.ts';
+import { addSubject } from '../../src/db/subjects.ts';
 import type { ProfileData } from '../../src/domain/types.ts';
 import { shareDays } from '../../src/domain/adopt.ts';
 import { isGoalLocked } from '../../src/domain/unlock.ts';
@@ -133,7 +133,7 @@ it('keeps what was ticked or changed, also in a changed subject, and all XP', as
   await new Promise((done) => setTimeout(done, 2));
   await saveGoal({ ...dated, date: '2026-09-25' });
   const renamed = subjects.find((s) => ![ticked.subjectId, dated.subjectId].includes(s.id))!;
-  await saveSubject({ ...renamed, name: 'Unser Fach' });
+  await addSubject({ ...renamed, name: 'Unser Fach' });
   const xp = xpOf(await load());
   await undoAdoption(id, 'p');
   const d = await load(),

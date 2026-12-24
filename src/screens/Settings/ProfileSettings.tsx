@@ -5,7 +5,7 @@ import { SCALES } from '../../config/scales.ts';
 import { GRADES, STAGE_IDS } from '../../config/stages.ts';
 import { updateProfile } from '../../db/profiles.ts';
 import { correctGrade } from '../../domain/newProfile.ts';
-import { WEEK_GOALS, type DayLoad, type Profile, type StageOverrides } from '../../domain/types.ts';
+import { WEEK_GOALS, type DayLoad, type StageOverrides } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../../ui/shared.module.css';
 import { SchoolTypeField } from '../../ui/SchoolYear/SchoolTypeField.tsx';
@@ -75,9 +75,10 @@ const numbers = <T extends number>(...list: T[]) => list.map((n) => [n, String(n
 export function ProfileSettings() {
   const { data, stage, setParent } = useApp();
   const { profile } = data;
-  const save = (patch: Partial<Profile>) => void attempt(updateProfile(profile.id, patch));
+  const save = (change: Parameters<typeof updateProfile>[1]) =>
+    void attempt(updateProfile(profile.id, change));
   const override = (patch: StageOverrides) =>
-    save({ overrides: { ...profile.overrides, ...patch } });
+    save((p) => ({ overrides: { ...p.overrides, ...patch } }));
   const minutes = (v: string) => Math.min(600, Math.max(1, Math.round(Number(v)) || 1));
   const week = profile.tasksByWeekday;
   return (
@@ -103,7 +104,7 @@ export function ProfileSettings() {
           onChange={(grade) => {
             // A lower grade can bring back the lock for adults. Whoever corrects it stays in.
             setParent(true);
-            save(correctGrade(profile, grade));
+            save((p) => correctGrade(p, grade));
           }}
         />
         <SchoolTypeField
@@ -263,7 +264,11 @@ export function ProfileSettings() {
               label={name}
               value={week[i] ?? profile.tasksPerDay}
               options={numbers<DayLoad>(0, 1, 2, 3)}
-              onChange={(v) => save({ tasksByWeekday: week.map((x, k) => (k === i ? v : x)) })}
+              onChange={(v) =>
+                save((p) => ({
+                  tasksByWeekday: (p.tasksByWeekday ?? week).map((x, k) => (k === i ? v : x)),
+                }))
+              }
             />
           ))}
         </div>

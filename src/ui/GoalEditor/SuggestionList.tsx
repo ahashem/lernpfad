@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApp, useWords } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
 import { newId } from '../../db/newId.ts';
-import { saveSubject } from '../../db/subjects.ts';
+import { changeSubject } from '../../db/subjects.ts';
 import { schoolTypeOf } from '../../domain/schoolType.ts';
 import { isTicked, toggleTopic, withTextbook, type TickList } from '../../domain/suggestions.ts';
 import type { Section, Subject } from '../../domain/types.ts';
@@ -30,8 +30,10 @@ export function SuggestionList({
     [changing, setChanging] = useState(false);
   const words = useWords(t.editor);
   const choose = async (title: string) => {
-    const books = withTextbook(subject.books, textbooks, title);
-    if (await attempt(saveSubject({ ...subject, books }))) setChanging(false);
+    const saved = changeSubject(subject.id, (s) => ({
+      books: withTextbook(s.books, textbooks, title),
+    }));
+    if (await attempt(saved)) setChanging(false);
   };
   if (!chosen || changing)
     return (
