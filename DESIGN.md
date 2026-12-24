@@ -123,7 +123,7 @@ The app is written in simple German, all of it in `src/i18n/`. ⚙
 
 "Euer Kind" also belongs only in the version for parents.
 
-**Never:** "zu spät", "verpasst", "überfällig", "leider", "falsch", a lost run, a comparison with others, a promise of a grade. A past date reads "noch offen". Praise names what was done, not what the child is.
+**Never:** "zu spät", "verpasst", "überfällig", "leider", "falsch", a lost run, a comparison with others, a promise of a grade. The one exception is the motto "Sicher zur Note 1" for Klasse 5 and 6, which Ahmed chose to keep. A past date reads "noch offen". Praise names what was done, not what the child is.
 
 **One word for one thing**
 
@@ -195,7 +195,6 @@ The app does not follow the guide here yet. Do not copy these places. Whoever fi
 | `child.ts` `goals.safe`, badge `section-safe` | "Etappe" means a step in one and a section in the other | "Schritte", "Abschnitt" |
 | `parent.ts`, parts of `share.ts` and `shelf.ts` | "du" and "dein Kind" to parents | "ihr" and "euer Kind" |
 | `parent.ts`, `share.ts`, `shelf.ts`, `adopt.ts`, `undo.ts`, `packSend.ts`, `packsPage.ts`, `muslimPack.ts` | only a few texts have a version for students from Klasse 7 | a "du" version (`…Neutral`) for each that addresses the reader |
-| `child.ts` `stage.S3.motto` | "Sicher zur Note 1" promises a grade | "Schritt für Schritt" |
 | `child.ts` `time.left` | "heute!", "morgen!" | without the exclamation mark |
 | `child.ts` `rank` | "Entdecker", "Kartenleser" and others are male forms | words that fit everyone |
 | `Goals.module.css` `.filter` | a chosen subject is dark | yellow with a dark border, like `chip` |
