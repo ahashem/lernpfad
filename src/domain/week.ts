@@ -52,7 +52,7 @@ export interface Entry {
   routine: string;
 }
 
-/** A routine with too many entries to list under every day. */
+/** A routine on a day with too many entries to list them all. */
 export interface Fold {
   key: ID;
   title: string;
@@ -61,12 +61,14 @@ export interface Fold {
 
 const MOST_LISTED = 3;
 
-/** One day as it is shown: a long routine takes the place of its entries, the others stay. */
+/** One day as it is shown. If its entries are too many together, each routine takes the place of its own. */
 export function foldDay(day: readonly Entry[]): (Entry | Fold)[] {
   const routines = new Map<ID, Entry[]>();
   for (const e of day) routines.set(e.goalId, [...(routines.get(e.goalId) ?? []), e]);
   return [...routines].flatMap<Entry | Fold>(([key, entries]) =>
-    entries.length > MOST_LISTED ? [{ key, title: entries[0]!.routine, entries }] : entries,
+    day.length > MOST_LISTED && entries.length > 1
+      ? [{ key, title: entries[0]!.routine, entries }]
+      : entries,
   );
 }
 

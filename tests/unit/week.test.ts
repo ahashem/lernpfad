@@ -69,12 +69,14 @@ test('a resting test gives way to the week only while sharing is on', () => {
   vi.unstubAllEnvs();
 });
 
-test('a routine with more than three entries is folded into one, a short one stays listed', () => {
-  const entry = (goalId: string, n: number) =>
-    ({ goalId, routine: goalId, key: `${goalId}${n}` }) as Entry;
-  const day = [...[1, 2, 3, 4].map((n) => entry('long', n)), entry('short', 1)];
-  expect(foldDay(day).map((e) => [e.key, 'entries' in e ? e.entries.length : 0])).toEqual([
-    ['long', 4],
-    ['short1', 0],
-  ]);
+test.each([
+  ['lists three entries of a day', { a: 2, b: 1 }, ['a1', 'a2', 'b1']],
+  ['folds a long routine and keeps a single entry', { long: 4, one: 1 }, ['long: 4', 'one1']],
+  ['folds short routines that are too many together', { a: 2, b: 2 }, ['a: 2', 'b: 2']],
+])('the week %s', (_, routines, lines) => {
+  const day = Object.entries(routines).flatMap(([goalId, n]) =>
+    Array.from({ length: n }, (_, i) => ({ goalId, routine: goalId, key: `${goalId}${i + 1}` })),
+  ) as Entry[];
+  const shown = foldDay(day).map((e) => ('entries' in e ? `${e.key}: ${e.entries.length}` : e.key));
+  expect(shown).toEqual(lines);
 });
