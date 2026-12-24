@@ -1,0 +1,703 @@
+[
+  {
+    "stages": ["S1"],
+    "days": [0, 1, 2, 3, 4],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Morgen",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Morgen",
+              "repeat": "daily",
+              "perWeek": 5,
+              "sections": [
+                {
+                  "title": "Morgen",
+                  "steps": [
+                    {
+                      "title": "Selbst anziehen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Selbst anziehen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Zähne putzen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Zähne putzen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Ranzen mitnehmen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Ranzen mitnehmen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S2"],
+    "days": [0, 1, 2, 3, 4],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Morgen",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Morgen",
+              "repeat": "daily",
+              "perWeek": 5,
+              "sections": [
+                {
+                  "title": "Morgen",
+                  "steps": [
+                    {
+                      "title": "Zähne putzen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Zähne putzen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Stundenplan von heute ansehen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Stundenplan von heute ansehen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Ranzen und Sportsachen prüfen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Ranzen und Sportsachen prüfen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S3"],
+    "days": [0, 1, 2, 3, 4],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Morgen",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Morgen",
+              "repeat": "daily",
+              "perWeek": 5,
+              "sections": [
+                {
+                  "title": "Morgen",
+                  "steps": [
+                    {
+                      "title": "Stundenplan von heute ansehen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Stundenplan von heute ansehen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Sachen für heute prüfen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Sachen für heute prüfen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S1"],
+    "days": [0, 1, 2, 3, 4],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Hausaufgaben",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Hausaufgaben",
+              "repeat": "daily",
+              "perWeek": 5,
+              "sections": [
+                {
+                  "title": "Hausaufgaben",
+                  "steps": [
+                    {
+                      "title": "Zusammen ins Hausaufgabenheft schauen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Zusammen ins Hausaufgabenheft schauen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Einen ruhigen Platz suchen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Einen ruhigen Platz suchen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Fertiges in den Ranzen packen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Fertiges in den Ranzen packen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S2"],
+    "days": [0, 1, 2, 3, 4],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Hausaufgaben",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Hausaufgaben",
+              "repeat": "daily",
+              "perWeek": 5,
+              "sections": [
+                {
+                  "title": "Hausaufgaben",
+                  "steps": [
+                    {
+                      "title": "Ins Hausaufgabenheft schauen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Ins Hausaufgabenheft schauen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Einen ruhigen Platz suchen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Einen ruhigen Platz suchen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Fertiges in den Ranzen packen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Fertiges in den Ranzen packen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S3"],
+    "days": [0, 1, 2, 3, 4],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Hausaufgaben",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Hausaufgaben",
+              "repeat": "daily",
+              "perWeek": 5,
+              "sections": [
+                {
+                  "title": "Hausaufgaben",
+                  "steps": [
+                    {
+                      "title": "Neue Hausaufgaben eintragen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Neue Hausaufgaben eintragen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Handy weglegen, bevor es losgeht",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Handy weglegen, bevor es losgeht"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Fertiges gleich einpacken",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Fertiges gleich einpacken"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S4", "S5"],
+    "days": [0, 1, 2, 3, 4],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Hausaufgaben",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Hausaufgaben",
+              "repeat": "daily",
+              "perWeek": 5,
+              "sections": [
+                {
+                  "title": "Hausaufgaben",
+                  "steps": [
+                    {
+                      "title": "Neue Aufgaben und Termine eintragen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Neue Aufgaben und Termine eintragen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Handy weglegen, bevor es losgeht",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Handy weglegen, bevor es losgeht"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Notieren, was noch unklar ist",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Notieren, was noch unklar ist"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S1"],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Lesen",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Lesen",
+              "repeat": "daily",
+              "sections": [
+                {
+                  "title": "Lesen",
+                  "steps": [
+                    {
+                      "title": "10 Minuten lesen oder vorlesen lassen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "10 Minuten lesen oder vorlesen lassen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S2", "S3"],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Lesen",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Lesen",
+              "repeat": "daily",
+              "sections": [
+                {
+                  "title": "Lesen",
+                  "steps": [
+                    {
+                      "title": "15 Minuten in einem Buch nach Wahl lesen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "15 Minuten in einem Buch nach Wahl lesen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S4", "S5"],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Lesen",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Lesen",
+              "repeat": "daily",
+              "sections": [
+                {
+                  "title": "Lesen",
+                  "steps": [
+                    {
+                      "title": "20 Minuten lesen, was dich interessiert",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "20 Minuten lesen, was dich interessiert"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S1"],
+    "days": [0, 1, 2, 3, 6],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Abend",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Abend",
+              "repeat": "daily",
+              "perWeek": 5,
+              "sections": [
+                {
+                  "title": "Abend",
+                  "steps": [
+                    {
+                      "title": "Ranzen für morgen packen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Ranzen für morgen packen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Kleidung für morgen bereitlegen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Kleidung für morgen bereitlegen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Von deinem Tag erzählen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Von deinem Tag erzählen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S2"],
+    "days": [0, 1, 2, 3, 6],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Abend",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Abend",
+              "repeat": "daily",
+              "perWeek": 5,
+              "sections": [
+                {
+                  "title": "Abend",
+                  "steps": [
+                    {
+                      "title": "Stundenplan für morgen ansehen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Stundenplan für morgen ansehen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Ranzen für morgen packen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Ranzen für morgen packen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Kleidung für morgen bereitlegen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Kleidung für morgen bereitlegen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S3"],
+    "days": [0, 1, 2, 3, 6],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Abend",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Abend",
+              "repeat": "daily",
+              "perWeek": 5,
+              "sections": [
+                {
+                  "title": "Abend",
+                  "steps": [
+                    {
+                      "title": "Stundenplan für morgen ansehen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Stundenplan für morgen ansehen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Tasche für morgen packen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Tasche für morgen packen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Handy über Nacht aus dem Zimmer legen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Handy über Nacht aus dem Zimmer legen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stages": ["S4", "S5"],
+    "days": [0, 1, 2, 3, 6],
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Abend",
+      "subjects": [
+        {
+          "goals": [
+            {
+              "type": "routine",
+              "title": "Abend",
+              "repeat": "daily",
+              "perWeek": 5,
+              "sections": [
+                {
+                  "title": "Abend",
+                  "steps": [
+                    {
+                      "title": "Kurz prüfen, was morgen ansteht",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Kurz prüfen, was morgen ansteht"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Tasche für morgen packen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Tasche für morgen packen"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Handy über Nacht aus dem Zimmer legen",
+                      "kind": "learn",
+                      "tasks": [
+                        {
+                          "text": "Handy über Nacht aus dem Zimmer legen"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
