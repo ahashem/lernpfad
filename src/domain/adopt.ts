@@ -23,6 +23,8 @@ export interface Wish {
   picked: readonly number[] | undefined;
   /** Not ticked, so it takes no room. */
   off: boolean;
+  /** Only a routine with one task takes a place in the week plan, so no day is ever full for this one. */
+  several: boolean;
 }
 
 /**
@@ -36,19 +38,20 @@ export function shareDays(
 ) {
   const add = (to: readonly (number | null)[], days: readonly number[], n = 1) =>
     to.map((entries, i) => (entries !== null && days.includes(i) ? entries + n : entries));
+  const room = ({ several }: Wish) => (several ? Infinity : perDay);
   let taken = [...load];
-  const byHand = wishes.map(({ picked = [], off }) => {
-    const days = picked.filter((day) => !dayState(taken[day]!, perDay));
-    if (!off) taken = add(taken, days);
+  const byHand = wishes.map((wish) => {
+    const days = (wish.picked ?? []).filter((day) => !dayState(taken[day]!, room(wish)));
+    if (!wish.off && !wish.several) taken = add(taken, days);
     return days;
   });
   const chosen = taken;
   return wishes.map((wish, i) => {
-    const others = wish.off ? chosen : add(chosen, byHand[i]!, -1);
-    const blocked = others.map((entries) => dayState(entries, perDay));
+    const others = wish.off || wish.several ? chosen : add(chosen, byHand[i]!, -1);
+    const blocked = others.map((entries) => dayState(entries, room(wish)));
     if (wish.picked) return { days: byHand[i]!, blocked };
-    const days = proposeDays(taken, wish.perWeek, perDay);
-    if (!wish.off) taken = add(taken, days);
+    const days = proposeDays(taken, wish.perWeek, room(wish));
+    if (!wish.off && !wish.several) taken = add(taken, days);
     return { days, blocked };
   });
 }
