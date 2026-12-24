@@ -4,7 +4,7 @@
  *   npm run schemas             writes new schemas
  *   npm run schemas -- --check  fails if a file differs from the code
  *
- * A published file never changes. A changed format gets a new version, and the old file stays.
+ * A published file never changes. Every new saved field gets a new version, and the old file stays.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
@@ -49,7 +49,7 @@ for (const { name, title, description, schema } of formats) {
     process.stderr.write(
       `public/schemas/${name}.json does not match the code. ${
         published
-          ? 'It is published: if an older app would lose or misread something, raise the version. Only for a harmless optional field, delete the file and run "npm run schemas".'
+          ? 'It is published: raise BACKUP_VERSION and run "npm run schemas".'
           : 'Run "npm run schemas".'
       }\n`,
     );

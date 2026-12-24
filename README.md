@@ -90,9 +90,10 @@ The backup format is published as a JSON Schema with the site, so that other peo
 
 | Format | Address |
 |---|---|
+| Backup, version 3 | `https://tagesetappe.de/schemas/backup-v3.json` |
 | Backup, version 2 | `https://tagesetappe.de/schemas/backup-v2.json` |
 
-On staging it is under `https://ahashem.github.io/lernpfad/schemas/`. `npm run schemas` writes it to `public/schemas/` from the rules the app reads files with, and `npm run check` fails when the two differ. A published file never changes; a new version gets a new file. The schema describes the format only; the app never reads or sends it.
+On staging it is under `https://ahashem.github.io/lernpfad/schemas/`. `npm run schemas` writes it to `public/schemas/` from the rules the app reads files with, and `npm run check` fails when the two differ. A published file never changes; every new saved field gets a new version and a new file, so an older app says that the file is newer instead of dropping the field. Backups of earlier versions still load. The schema describes the format only; the app never reads or sends it.
 
 ## Adding a holiday calendar
 
