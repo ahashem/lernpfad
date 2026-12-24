@@ -294,6 +294,7 @@ export const child = {
     removed: 'Herausgenommen',
     restore: 'Zurückholen',
     title: 'Was machst du jede Woche?',
+    packs: 'Fertige Routinen ansehen',
     own: 'Oder in deinen Worten',
     subject: 'Welches Fach? (wenn es passt)',
     noSubject: 'Ohne Fach',

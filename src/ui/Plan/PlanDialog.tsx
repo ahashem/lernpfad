@@ -1,6 +1,7 @@
 import { useState, useTransition, type FormEvent } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
+import { PACKS_PATH } from '../../config/paths.ts';
 import { addPlanEntry, makePlanEntry } from '../../db/goals.ts';
 import { planDays } from '../../domain/today.ts';
 import type { ID } from '../../domain/types.ts';
@@ -18,7 +19,7 @@ export interface PlanStart {
 
 /** One small thing for every week: what, for which subject, and on which days. */
 export function PlanDialog({ start, onClose }: { start?: PlanStart; onClose: () => void }) {
-  const { data, ctx, stage } = useApp();
+  const { data, ctx, stage, routines, canEdit } = useApp();
   const [title, setTitle] = useState(start?.title ?? ''),
     [subjectId, setSubject] = useState<ID | undefined>(start?.subjectId),
     [picked, setPicked] = useState<number[]>([]),
@@ -45,6 +46,13 @@ export function PlanDialog({ start, onClose }: { start?: PlanStart; onClose: () 
   return (
     <Dialog title={t.plan.title} onClose={onClose} dismissable={false}>
       <PlanEntries />
+      {!start && canEdit && routines.length > 0 && (
+        <div>
+          <a className={shared.btn} href={`#${PACKS_PATH}`}>
+            {t.plan.packs}
+          </a>
+        </div>
+      )}
       <form
         className={shared.stack}
         onSubmit={(e) =>
