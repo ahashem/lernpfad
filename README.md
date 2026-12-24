@@ -38,7 +38,7 @@ Every merge into `main` publishes it once the checks have passed. For that, the 
 
 Only the settings differ from production: staging has no `LERNPFAD_OWNER`. So the imprint and the privacy page say that the details are missing, and a `noindex` tag asks search engines not to list the site. It is still open to everyone who has the address, so do not give it to other families.
 
-**Year packs:** suggested topics for Klasse 5 to 7 Gymnasium and Klasse 5 and 6 Grundschule in Berlin and Brandenburg are on in every build. Settings has a page “Pakete” that lists them. To switch them off, set `LERNPFAD_PACKS` to `false`: for staging as a repository variable under Settings > Secrets and variables > Actions > Variables, followed by “Re-run all jobs” on the latest “Publish staging” run; on Cloudflare as a build variable.
+**Year packs:** suggested topics for Klasse 5 to 10 Gymnasium and Klasse 5 and 6 Grundschule in Berlin and Brandenburg are on in every build. Settings has a page “Pakete” that lists them. To switch them off, set `LERNPFAD_PACKS` to `false`: for staging as a repository variable under Settings > Secrets and variables > Actions > Variables, followed by “Re-run all jobs” on the latest “Publish staging” run; on Cloudflare as a build variable.
 
 **Trying sharing by link:** off by default. To switch it on, set the repository variable `LERNPFAD_SHARE` to `true` in the same place, or locally with `LERNPFAD_SHARE=true npm run dev`. It adds “Als Link teilen” to a saved goal, opens such links, and adds its paragraph to the privacy text.
 
