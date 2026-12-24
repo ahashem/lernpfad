@@ -4,6 +4,7 @@ import IconBrain from '@tabler/icons-react/icons/IconBrain';
 import IconBuildingArch from '@tabler/icons-react/icons/IconBuildingArch';
 import IconCoin from '@tabler/icons-react/icons/IconCoin';
 import IconDeviceLaptop from '@tabler/icons-react/icons/IconDeviceLaptop';
+import IconEar from '@tabler/icons-react/icons/IconEar';
 import IconFlask from '@tabler/icons-react/icons/IconFlask';
 import IconHeartHandshake from '@tabler/icons-react/icons/IconHeartHandshake';
 import IconHourglass from '@tabler/icons-react/icons/IconHourglass';
@@ -13,7 +14,6 @@ import IconMap2 from '@tabler/icons-react/icons/IconMap2';
 import IconMathSymbols from '@tabler/icons-react/icons/IconMathSymbols';
 import IconMessages from '@tabler/icons-react/icons/IconMessages';
 import IconMicroscope from '@tabler/icons-react/icons/IconMicroscope';
-import IconMusic from '@tabler/icons-react/icons/IconMusic';
 import IconPalette from '@tabler/icons-react/icons/IconPalette';
 import IconPlant2 from '@tabler/icons-react/icons/IconPlant2';
 import IconRun from '@tabler/icons-react/icons/IconRun';
@@ -41,7 +41,8 @@ export const SUBJECT_ICONS: Record<string, typeof IconAtom> = {
   coin: IconCoin,
   'device-laptop': IconDeviceLaptop,
   palette: IconPalette,
-  music: IconMusic,
+  // The key stays: saved subjects and backups hold it. An ear, so that no note or instrument shows.
+  music: IconEar,
   run: IconRun,
   'heart-handshake': IconHeartHandshake,
   'book-2': IconBook2,

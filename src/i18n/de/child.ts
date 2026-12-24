@@ -121,7 +121,7 @@ export const child = {
     coin: 'Münze',
     'device-laptop': 'Laptop',
     palette: 'Farbpalette',
-    music: 'Musik',
+    music: 'Ohr',
     run: 'Laufen',
     'heart-handshake': 'Hände',
     'book-2': 'Buch',
