@@ -5,7 +5,7 @@ import { LookBackDialog } from '../../ui/LookBack/LookBackDialog.tsx';
 import { SwitcherDialog } from '../../ui/Switcher/SwitcherDialog.tsx';
 import { useRef, useState, type RefObject } from 'react';
 import { useApp } from '../../app/context.ts';
-import { toast } from '../../app/feedback.ts';
+import { notice } from '../../app/feedback.ts';
 import { go } from '../../app/hooks.ts';
 import { hasPath } from '../../domain/progress.ts';
 import { weekLeads } from '../../domain/week.ts';
@@ -196,7 +196,7 @@ export function Journey({ page, fresh, onFreshDone }: JourneyProps) {
     close();
     if (id) select({ goalId: id, stepId: null });
   };
-  const plan = () => (canEdit || stage.childPlans ? setOpen('plan') : toast(t.firstDay.askParent));
+  const plan = () => (canEdit || stage.childPlans ? setOpen('plan') : notice(t.firstDay.askParent));
   const week = pathGoal?.id !== chosen && weekLeads(goals, ctx.today);
   const panel =
     goal && step ? <StepPanel key={step} goal={goal} stepId={step} access={access} /> : null;

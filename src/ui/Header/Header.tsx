@@ -8,7 +8,7 @@ import IconSun from '@tabler/icons-react/icons/IconSun';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { go } from '../../app/hooks.ts';
 import { useApp } from '../../app/context.ts';
-import { toast } from '../../app/feedback.ts';
+import { notice } from '../../app/feedback.ts';
 import { backupDue } from '../../domain/backupDue.ts';
 import { cupIndex, safeStepsBySubject } from '../../domain/badges.ts';
 import { levelInfo, XP_PER_LEVEL, xpOf } from '../../domain/xp.ts';
@@ -47,7 +47,7 @@ export function ParentButton({ dot }: { dot: boolean }) {
       return;
     }
     if (parent) setParent(false);
-    else toast(t.header.hold);
+    else notice(t.header.hold);
   };
   return (
     <button

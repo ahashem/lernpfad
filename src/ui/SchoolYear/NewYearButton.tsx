@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
-import { toast } from '../../app/feedback.ts';
+import { notice } from '../../app/feedback.ts';
 import { schoolYearOf } from '../../domain/dates.ts';
 import { yearOf } from '../../domain/schoolYear.ts';
 import { t } from '../../i18n/index.ts';
@@ -18,7 +18,7 @@ export function NewYearButton() {
       <button
         type="button"
         className={shared.primary}
-        onClick={() => (canEdit ? setOpen(true) : toast(t.schoolYear.askAdult))}
+        onClick={() => (canEdit ? setOpen(true) : notice(t.schoolYear.askAdult))}
       >
         {t.schoolYear.start}
       </button>

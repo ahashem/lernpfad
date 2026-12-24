@@ -208,3 +208,14 @@ test.describe('on a touch screen', () => {
     await expect(minutes).toHaveValue('25');
   });
 });
+
+test('an instruction stays on the screen until the next action', async ({ page }) => {
+  await open(page, [child(5)]);
+  await page.getByRole('button', { name: /^Eltern/ }).click();
+  const hint = page.getByRole('status').getByText('Für Erwachsene: kurz gedrückt halten.');
+  // Longer than a short message lives.
+  await page.waitForTimeout(2500);
+  await expect(hint).toBeAttached();
+  await page.getByRole('heading').first().click();
+  await expect(hint).toHaveCount(0);
+});

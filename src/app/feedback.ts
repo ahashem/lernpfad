@@ -12,11 +12,24 @@ const show = (text: string) => {
   for (const l of listeners) l();
 };
 
-/** A short message at the edge of the screen. */
-export function toast(text: string): void {
+// Not 'click': a slow mouse click that saves a field would take its own error away when let go.
+const NEXT_ACTION = ['pointerdown', 'keydown', 'popstate'] as const;
+const clear = () => {
   clearTimeout(timer);
+  for (const e of NEXT_ACTION) removeEventListener(e, clear, true);
+  show('');
+};
+/** A short result at the edge of the screen. It leaves on its own. */
+export function toast(text: string): void {
+  clear();
   show(text);
-  timer = setTimeout(() => show(''), TOAST_MS);
+  timer = setTimeout(clear, TOAST_MS);
+}
+/** An instruction or an error. It stays until the next action, so that it can be read. */
+export function notice(text: string): void {
+  clear();
+  show(text);
+  for (const e of NEXT_ACTION) addEventListener(e, clear, true);
 }
 export const useToast = (): string =>
   useSyncExternalStore(
@@ -38,7 +51,7 @@ export async function attempt(action: Promise<unknown>): Promise<boolean> {
     await action;
     return true;
   } catch (e) {
-    toast(errorText(e));
+    notice(errorText(e));
     return false;
   }
 }
