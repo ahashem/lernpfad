@@ -64,12 +64,12 @@ export function ChecklistField({
   onChange: (s: Section[]) => void;
   onUntouched: (s: Section[]) => void;
 }) {
-  const { data } = useApp();
+  const { suggestions } = useApp();
   const [mode, setMode] = useState(startOn);
   const books = subject?.books ?? [];
-  const suggestions = subject && tickList(data.profile, subject, draft.type);
+  const ticks = subject && tickList(suggestions, subject, draft.type);
   // The subject or type can change while the suggestions are open.
-  const view = mode === 'suggest' && !suggestions ? 'list' : mode;
+  const view = mode === 'suggest' && !ticks ? 'list' : mode;
   // Pasted or ticked topics replace the general template instead of adding to it.
   const own = draft.placeholder && !touched ? [] : draft.sections;
   const setTicked = (sections: Section[]) => {
@@ -79,7 +79,7 @@ export function ChecklistField({
   };
   return (
     <>
-      <Modes scroll={startOn !== 'list'} suggest={!!suggestions} view={view} onChange={setMode} />
+      <Modes scroll={startOn !== 'list'} suggest={!!ticks} view={view} onChange={setMode} />
       {draft.sections.length === 0 && view !== 'suggest' && (
         <p className={shared.help}>{t.editor.emptyList}</p>
       )}
@@ -87,11 +87,11 @@ export function ChecklistField({
         <ChecklistEditor sections={draft.sections} books={books} onChange={onChange} />
       )}
       {view === 'paste' && <PasteEditor sections={own} books={books} onChange={onChange} />}
-      {view === 'suggest' && subject && suggestions && (
+      {view === 'suggest' && subject && ticks && (
         <SuggestionList
           key={subject.id}
           subject={subject}
-          list={suggestions}
+          list={ticks}
           sections={own}
           saved={saved}
           onChange={setTicked}
