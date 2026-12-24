@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useApp } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
 import { SUGGESTIONS, type SubjectKey } from '../../config/subjects.ts';
-import { makeSubject, moveSubject, saveSubject } from '../../db/subjects.ts';
+import { addSubject, changeSubject, makeSubject, moveSubject } from '../../db/subjects.ts';
 import { SWATCHES, type Subject } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import { SubjectGlyph, SubjectIcon, subjectVar } from '../../ui/Icon/SubjectIcon.tsx';
@@ -16,7 +16,9 @@ import s from './Settings.module.css';
 function SubjectRow({ subject, first, last }: { subject: Subject; first: boolean; last: boolean }) {
   const { data } = useApp();
   const [book, setBook] = useState('');
-  const save = (patch: Partial<Subject>) => void attempt(saveSubject({ ...subject, ...patch }));
+  const change = (make: (s: Subject) => Partial<Subject>) =>
+    void attempt(changeSubject(subject.id, make));
+  const save = (patch: Partial<Subject>) => change(() => patch);
   const move = (by: -1 | 1) => void attempt(moveSubject(data.profile.id, subject.id, by));
   const rename = (key: 'name' | 'short') => (e: React.FocusEvent<HTMLInputElement>) => {
     const v = e.target.value.trim();
@@ -101,7 +103,9 @@ function SubjectRow({ subject, first, last }: { subject: Subject; first: boolean
                 type="button"
                 className={shared.icon}
                 aria-label={`${b.title}, ${t.common.remove}`}
-                onClick={() => save({ books: subject.books.filter((x) => x !== b) })}
+                onClick={() =>
+                  change((s) => ({ books: s.books.filter((x) => x.title !== b.title) }))
+                }
               >
                 <IconTrash size={18} aria-hidden />
               </button>
@@ -114,7 +118,7 @@ function SubjectRow({ subject, first, last }: { subject: Subject; first: boolean
             e.preventDefault();
             const title = book.trim();
             if (title && !subject.books.some((b) => b.title === title))
-              save({ books: [...subject.books, { title, kind: '' }] });
+              change((s) => ({ books: [...s.books, { title, kind: '' }] }));
             setBook('');
           }}
         >
@@ -138,7 +142,7 @@ export function SubjectSettings() {
     active = subjects.filter((x) => !x.archived),
     archived = subjects.filter((x) => x.archived);
   const add = (source: SubjectKey | { name: string }) =>
-    void attempt(saveSubject(makeSubject(profile.id, source, subjects)));
+    void attempt(addSubject(makeSubject(profile.id, source, subjects)));
   return (
     <>
       {active.map((x, i) => (
@@ -153,7 +157,7 @@ export function SubjectSettings() {
                 key={x.id}
                 type="button"
                 className={shared.chip}
-                onClick={() => void attempt(saveSubject({ ...x, archived: false }))}
+                onClick={() => void attempt(changeSubject(x.id, () => ({ archived: false })))}
               >
                 {x.name}: {t.settings.unarchive}
               </button>

@@ -87,10 +87,17 @@ export async function createProfile(input: NewProfile): Promise<ID> {
   return id;
 }
 
-export const updateProfile = (id: ID, patch: Partial<Omit<Profile, 'id'>>): Promise<void> =>
+type ProfilePatch = Partial<Omit<Profile, 'id'>>;
+/** A change to a nested value is a function, so that it starts from what is stored now. */
+export const updateProfile = (
+  id: ID,
+  change: ProfilePatch | ((p: Profile) => ProfilePatch),
+): Promise<void> =>
   write(async (tx) => {
     const p = await tx.get('profiles', id);
-    if (p) await tx.put('profiles', { ...p, ...patch, updatedAt: Date.now() });
+    if (!p) return;
+    const patch = typeof change === 'function' ? change(p) : change;
+    await tx.put('profiles', { ...p, ...patch, updatedAt: Date.now() });
   });
 /** This part of the introduction was shown. Without a part, all of it is over. */
 export const endIntro = (id: ID, part?: IntroPart): Promise<void> =>

@@ -29,7 +29,16 @@ export function makeSubject(
   };
 }
 
-export const saveSubject = (s: Subject): Promise<void> => write((tx) => tx.put('subjects', s));
+export const addSubject = (s: Subject): Promise<void> => write((tx) => tx.put('subjects', s));
+/**
+ * Changes only what was touched, on top of what is stored now. The screen may still show the old row:
+ * on a touch screen, a tap saves the field it leaves and clicks before the page is drawn again.
+ */
+export const changeSubject = (id: ID, change: (s: Subject) => Partial<Subject>): Promise<void> =>
+  write(async (tx) => {
+    const s = await tx.get('subjects', id);
+    if (s) await tx.put('subjects', { ...s, ...change(s) });
+  });
 export const moveSubject = (profileId: ID, id: ID, by: -1 | 1): Promise<void> =>
   write(async (tx) => {
     const list = (await tx.where('subjects', 'profileId', profileId))

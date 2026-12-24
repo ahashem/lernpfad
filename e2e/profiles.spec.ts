@@ -184,3 +184,27 @@ test('a wrong tick is taken back on the finished day', async ({ page }) => {
   await expect(today.getByRole('button', { name: /^Geschafft/ })).toBeVisible();
   await expect(today.getByRole('heading', { name: 'Fertig für heute!' })).toBeHidden();
 });
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true });
+
+  // A tap leaves the field and clicks before the page is drawn again, unlike a mouse click.
+  test('a tap right after typing keeps what was typed', async ({ page }) => {
+    await open(page, [child(9)]);
+    await openSettings(page);
+    await page.locator('summary', { hasText: 'Fach 1' }).tap();
+    const name = page.getByRole('textbox', { name: 'Name', exact: true }).first(),
+      red = page.getByRole('button', { name: 'Rot', exact: true }).first();
+    await name.fill('Latein');
+    await red.tap();
+    const minutes = page.getByRole('spinbutton', { name: 'Minuten pro Aufgabe' }),
+      spacing = page.getByRole('checkbox', { name: 'Mehr Abstand im Text' });
+    await minutes.fill('25');
+    await spacing.tap();
+    await expect(spacing).toBeChecked();
+    await page.goto(APP);
+    await openSettings(page);
+    await expect(page.locator('summary', { hasText: 'Latein' })).toBeVisible();
+    await expect(minutes).toHaveValue('25');
+  });
+});
