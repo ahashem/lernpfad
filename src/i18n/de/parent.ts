@@ -221,7 +221,11 @@ export const parent = {
     unanswered: 'Keine Angabe',
     names: { grundschule: 'Grundschule', gymnasium: 'Gymnasium', other: 'Andere Schule' },
     /** As in "für das Gymnasium". */
-    forTopics: { grundschule: 'die Grundschule', gymnasium: 'das Gymnasium', other: '' },
+    forTopics: {
+      grundschule: 'die Grundschule',
+      gymnasium: 'das Gymnasium',
+      other: 'Sekundar-, Ober- und Gesamtschulen',
+    },
   },
   yearStart: {
     title: (year: string) => `${year} starten`,

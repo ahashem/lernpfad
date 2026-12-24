@@ -1548,5 +1548,805 @@
         }
       ]
     }
+  },
+  {
+    "regions": ["DE-BE"],
+    "schoolType": "other",
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 7 ISS 2026/27",
+      "grade": 7,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Mit Zahlen unter und über null rechnen",
+                  "Wenn eine Größe von einer anderen abhängt: Tabellen, Graphen, Dreisatz",
+                  "Anteile in Prozent berechnen",
+                  "Terme aufstellen und Gleichungen lösen",
+                  "Dreiecke, Vierecke und Winkel konstruieren",
+                  "Kreise: Umfang und Fläche",
+                  "Daten sammeln, darstellen und auswerten",
+                  "Brüche wiederholen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Wie Wörter gebaut sind und richtig geschrieben werden",
+                  "Balladen lesen, vortragen und umgestalten",
+                  "Sachtexte verstehen und darüber sprechen",
+                  "Ein Jugendbuch lesen und eigene Seiten dazu gestalten",
+                  "Kommasetzung im Satzgefüge"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "en",
+          "name": "Englisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Großbritannien: Alltag, Gesellschaft, Geschichte und Natur"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "es",
+          "name": "Spanisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "¡Apúntate! 1 (Cornelsen)",
+                "topics": [
+                  "Sich kennenlernen und Alltag",
+                  "Zuhause und Wohnviertel",
+                  "Familie",
+                  "Schule",
+                  "Hobbys und Freunde"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "bio",
+          "name": "Biologie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Zellen als Bausteine",
+                  "Lebensräume und Umweltschutz",
+                  "Pubertät und Sexualität"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ph",
+          "name": "Physik",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Was Wärme mit Körpern macht, Teilchenmodell",
+                  "Wärme als Energie und wie sie wandert"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "gewi",
+          "name": "Gesellschaftswissenschaften",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Geschichte: vom Mittelalter in die Neuzeit",
+                  "Geografie: wie verschieden die Erde ist",
+                  "Politik: Recht und Gesetz im Alltag"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "regions": ["DE-BE"],
+    "schoolType": "other",
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 8 ISS 2026/27",
+      "grade": 8,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Geraden und lineare Zusammenhänge",
+                  "Klammern auflösen, binomische Formeln",
+                  "Figuren maßstäblich vergrößern: Ähnlichkeit",
+                  "Vierecke untersuchen",
+                  "Säulenförmige Körper: Netze, Oberfläche, Rauminhalt",
+                  "Kreise berechnen",
+                  "Satz des Pythagoras und Pyramiden",
+                  "Zinsen",
+                  "Zufallsversuche und Chancen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Kurzgeschichten untersuchen",
+                  "Sprache im Alltag und im Streit",
+                  "Gedichte lesen und selbst damit arbeiten",
+                  "Erinnern an die NS-Zeit: lesen und schreiben"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "en",
+          "name": "Englisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Die USA: Menschen, Alltag und Geschichte"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "es",
+          "name": "Spanisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "¡Apúntate! (Cornelsen)",
+                "topics": [
+                  "Leben in Valencia",
+                  "Ferien und Pläne",
+                  "Schule und Kleidung",
+                  "Spanien und sein Essen",
+                  "Mexiko"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "bio",
+          "name": "Biologie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Essen, Verdauen, Atmen, Kreislauf"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ph",
+          "name": "Physik",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Kräfte erkennen und messen", "Arbeit, Energie und einfache Maschinen"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "gewi",
+          "name": "Gesellschaftswissenschaften",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Geschichte: Zeiten des Umsturzes, etwa in Frankreich",
+                  "Politik: eine vernetzte Welt",
+                  "Geografie: Leben mit Naturgefahren"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "regions": ["DE-BE"],
+    "schoolType": "other",
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 9 ISS 2026/27",
+      "grade": 9,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Hochzahlen und Wurzeln",
+                  "Zwei Gleichungen mit zwei Unbekannten",
+                  "Parabeln zeichnen, x²-Gleichungen lösen",
+                  "Satz des Pythagoras",
+                  "Spitze und runde Körper (Kegel, Kugel)",
+                  "Prisma und Zylinder",
+                  "Wahrscheinlichkeit, auch unter Bedingungen, und Daten"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Eine längere eigene Sacharbeit schreiben",
+                  "Berufswahl und Bewerbung",
+                  "Texte aus der Zeit der Aufklärung",
+                  "Jung sein in Kurzgeschichten und Romanen",
+                  "Gedichte aus verschiedenen Zeiten vergleichen",
+                  "Begründet Stellung nehmen: Für und Wider",
+                  "Wie Jugendliche sprechen",
+                  "Filme und andere Medienangebote untersuchen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "en",
+          "name": "Englisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Die USA: Leben als junger Mensch, Kultur und Hintergründe"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "es",
+          "name": "Spanisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "¡Apúntate! (Cornelsen)",
+                "topics": [
+                  "Reisen und Verkehr",
+                  "Familie und Bildung",
+                  "Schüleraustausch",
+                  "Internet und Medien",
+                  "Lateinamerika"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "bio",
+          "name": "Biologie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Krankheitserreger und Abwehr", "Sinne, Nerven und Suchtvorbeugung"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ph",
+          "name": "Physik",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Ladung und erste Stromkreise",
+                  "Stromstärke, Spannung, Widerstand und Leistung",
+                  "Magnete, Motoren und Generatoren"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "gewi",
+          "name": "Gesellschaftswissenschaften",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Geografie: so wirtschaften, dass es auch morgen reicht",
+                  "Geschichte: von Weimar in die Diktatur und danach",
+                  "Politik: wie Demokratie funktioniert"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "regions": ["DE-BE"],
+    "schoolType": "other",
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 10 ISS 2026/27",
+      "grade": 10,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Dreiecke ausrechnen: Längen und Winkel",
+                  "Winkelfunktionen und ihre Wellenkurven",
+                  "Wachstum und Zerfall mit Exponentialfunktionen",
+                  "Körper berechnen: Pyramide, Kegel, Kugel",
+                  "Funktionen und Gleichungen wiederholen",
+                  "Wahrscheinlichkeit: Baum und Vierfeldertafel",
+                  "Den Stoff der letzten Jahre wiederholen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Rechtschreibung sicher machen",
+                  "Ein klassisches Theaterstück lesen",
+                  "Sprachgebrauch unter die Lupe nehmen",
+                  "Aus Materialien einen begründenden Text schreiben",
+                  "Moderne Gedichte, ab etwa 1910",
+                  "Ein Roman über den Krieg"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "en",
+          "name": "Englisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Südafrika und Kanada kennenlernen",
+                  "Für etwas eintreten: Gesellschaft mitgestalten",
+                  "Nachhaltig leben und Technik",
+                  "Hören, Lesen, Schreiben und Sprechen trainieren"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "es",
+          "name": "Spanisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": "¡Apúntate! (Cornelsen)",
+                "topics": [
+                  "Peru und seine Kulturen",
+                  "Was junge Leute beschäftigt",
+                  "Mallorca",
+                  "Familie und Freundschaft"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "bio",
+          "name": "Biologie",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Fortpflanzung und Entwicklung des Menschen", "Vererbung", "Evolution"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "ph",
+          "name": "Physik",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Radioaktivität und Atomkerne", "Kräfte und Beschleunigung berechnen"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "gewi",
+          "name": "Gesellschaftswissenschaften",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Geografie: das Klima ändert sich, was tun?",
+                  "Geschichte: Ost gegen West nach 1945",
+                  "Politik: wie eine Wirtschaft geordnet sein kann"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "regions": ["DE-BB"],
+    "schoolType": "other",
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 7 Oberschule und Gesamtschule 2026/27",
+      "grade": 7,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Mit positiven und negativen Zahlen rechnen",
+                  "Drei- und Vierecke: Winkel, Linien, deckungsgleiche Figuren und Flächen",
+                  "Zuordnungen und Dreisatz",
+                  "Prozentrechnung",
+                  "Kreise: Umfang, Fläche und der Satz des Thales",
+                  "Terme und einfache Gleichungen",
+                  "Daten auswerten und darstellen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Wortbildung und Rechtschreibung",
+                  "Balladen",
+                  "Sachtexte verstehen und darüber schreiben",
+                  "Ein Jugendbuch lesen",
+                  "Wo in langen Sätzen ein Komma steht"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "en",
+          "name": "Englisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Leben in einer Großstadt, zum Beispiel London",
+                  "Wie Jugendliche mit Freunden und Verwandten leben, zum Beispiel in Manchester",
+                  "Draußen unterwegs, zum Beispiel in Schottland",
+                  "Online sein und Netzwerke nutzen, zum Beispiel in Wales"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "regions": ["DE-BB"],
+    "schoolType": "other",
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 8 Oberschule und Gesamtschule 2026/27",
+      "grade": 8,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Lineare Funktionen",
+                  "Ähnliche Figuren",
+                  "Klammern auflösen und binomische Formeln",
+                  "Eckige und runde Säulen: Oberfläche und Volumen",
+                  "Mit Pythagoras Längen berechnen, auch an Pyramiden",
+                  "Zinsen berechnen",
+                  "Zufall, Wahrscheinlichkeit und Daten"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Kurzgeschichten",
+                  "Sprache im Alltag und bei Streit",
+                  "Gedichte verstehen und selbst gestalten",
+                  "Über schlimme Zeiten der Geschichte lesen und selbst schreiben",
+                  "Sachtexte, Rechtschreibung und Sprache wiederholen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "en",
+          "name": "Englisch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Amerikanisches Leben, zum Beispiel New York",
+                  "Ein Schultag an einer amerikanischen Highschool",
+                  "Unterwegs in Kalifornien",
+                  "Der Süden der USA früher und heute"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "regions": ["DE-BB"],
+    "schoolType": "other",
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 9 Oberschule und Gesamtschule 2026/27",
+      "grade": 9,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Mit Hochzahlen und Wurzelzeichen rechnen",
+                  "Zwei Gleichungen mit zwei Unbekannten lösen",
+                  "Volumen von Kegeln und Kugeln",
+                  "Parabeln und Gleichungen mit x²",
+                  "Wahrscheinlichkeit, auch unter Bedingungen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": ["Mit Material informieren oder argumentieren"]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "regions": ["DE-BB"],
+    "schoolType": "other",
+    "pack": {
+      "format": "tagesetappe-pack",
+      "version": 1,
+      "title": "Themen für Klasse 10 Oberschule und Gesamtschule 2026/27",
+      "grade": 10,
+      "subjects": [
+        {
+          "key": "ma",
+          "name": "Mathe",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Seiten und Winkel im rechtwinkligen Dreieck",
+                  "Seiten und Winkel in beliebigen Dreiecken",
+                  "Sinus als Funktion für wiederkehrende Vorgänge",
+                  "Wachstum, Zerfall und Exponentialfunktionen",
+                  "Körper, Funktionen, Daten und Zufall wiederholen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "de",
+          "name": "Deutsch",
+          "topics": {
+            "retrieved": "2026-12-24",
+            "ordered": false,
+            "books": [
+              {
+                "textbook": null,
+                "topics": [
+                  "Erzählungen und andere Dichtung verstehen",
+                  "Sachtexte und Schaubilder verstehen",
+                  "Mit vorgegebenem Material informieren oder argumentieren",
+                  "Rechtschreibung und Sprache untersuchen"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
   }
 ]

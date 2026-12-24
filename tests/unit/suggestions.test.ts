@@ -12,7 +12,8 @@ import {
 import { SCHOOL_TYPES, type Goal, type SchoolType, type Section } from '../../src/domain/types.ts';
 import { goal } from './fixtures.ts';
 
-const topics = (grade: number, region: string) => suggestionsFor(official, { grade, region });
+const topics = (grade: number, region: string, schoolType?: SchoolType) =>
+  suggestionsFor(official, { grade, region, schoolType });
 
 it('suggests each child in Berlin or Brandenburg the topics of its own Klasse', () => {
   const firstMaths = (grade: number, region: string) =>
@@ -31,12 +32,17 @@ it('suggests each child in Berlin or Brandenburg the topics of its own Klasse', 
 
 it('shows Gymnasium topics without an answer, and Grundschule children their own', () => {
   const maths = (schoolType?: SchoolType) =>
-    suggestionsFor(official, { grade: 6, region: 'DE-BB', schoolType }).get('ma')?.books[0]!
-      .topics[0];
+    topics(6, 'DE-BB', schoolType).get('ma')?.books[0]!.topics[0];
   const gym = 'Brüche vergleichen, addieren und subtrahieren';
   const primary = 'Brüche erweitern, kürzen, vergleichen, addieren und subtrahieren';
   const found = [undefined, 'gymnasium', 'grundschule', 'other'] as const;
   expect(found.map(maths)).toEqual([gym, gym, primary, undefined]);
+});
+
+it('gives a child at another school from Klasse 7 the topics of its own state', () => {
+  const maths = (region: string) => topics(9, region, 'other').get('ma')!.books[0]!.topics;
+  expect(maths('DE-BE')).toContain('Hochzahlen und Wurzeln');
+  expect(maths('DE-BB')).toContain('Mit Hochzahlen und Wurzelzeichen rechnen');
 });
 
 it('offers the Grundschule up to Klasse 6 in Berlin and Brandenburg, and to Klasse 4 elsewhere', () => {
