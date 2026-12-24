@@ -24,3 +24,8 @@ export function correctGrade(profile: Profile, grade: number): Partial<Profile> 
   const keys = (Object.keys(old) as (keyof StageValues)[]).filter((k) => profile[k] === old[k]);
   return { ...Object.fromEntries(keys.map((k) => [k, next[k]])), grade };
 }
+
+const REPLACED_EMOJI: Record<string, string> = { '🦄': '🦒', '🎸': '🧩', '🍀': '🍓' };
+
+/** Swaps a picture that the app no longer offers for the one that took its place. */
+export const currentEmoji = (emoji: string): string => REPLACED_EMOJI[emoji] ?? emoji;
