@@ -6,6 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { siteConfig } from './site.config.ts';
 import { APP_NAME } from './src/i18n/appName.ts';
 import type * as OnboardingModule from './src/screens/Onboarding/Onboarding.tsx';
+import { packsOn } from './src/config/flags.ts';
 
 const CSP =
   "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'";
@@ -161,7 +162,8 @@ export default defineConfig({
           '**/*-latin-ext-{wght,400}-normal*.woff2',
         ],
         // The format schemas are for outside tools: no family downloads them, and they open as files.
-        globIgnores: ['schemas/**'],
+        // With the year packs switched off, their file is not fetched ahead either.
+        globIgnores: ['schemas/**', ...(packsOn() ? [] : ['packs/**'])],
         // Schemas and the license file open as themselves, not as the app.
         navigateFallbackDenylist: [/\/schemas\//, /\/third-party-licenses\.txt$/],
         cleanupOutdatedCaches: true,
