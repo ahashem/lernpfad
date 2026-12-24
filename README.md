@@ -4,7 +4,7 @@ The app was called Lernpfad. The repository, the stored data and the build varia
 
 A study journey for school children in grades 1 to 13. A child sees one to three small things to do today, does them, and watches the path to the next class test fill up. Everything stays in the browser: no account, no server, no tracking.
 
-The user interface is German. What the app does is described in the [roadmap](https://github.com/ahashem/lernpfad/issues/1), how the code is written in [CLAUDE.md](CLAUDE.md).
+The user interface is German. What the app does is described in the [roadmap](https://github.com/ahashem/lernpfad/issues/1), how the code is written in [CLAUDE.md](CLAUDE.md), and how screens look and read in [DESIGN.md](DESIGN.md).
 
 **How it fits together:** think of a game console. The app is the console, a path file (one test with its checklist) is a cartridge, and the profile is the save file. Changing the cartridge never touches the save file.
 

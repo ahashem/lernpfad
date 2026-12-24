@@ -3,6 +3,7 @@
 These rules are strict. `npm run check` enforces every rule marked ⚙ and must pass before each push.
 A rule you cannot follow is a question for Ahmed, not a reason to work around it.
 What the app does is defined in the [roadmap](https://github.com/ahashem/lernpfad/issues/1). This file defines how the code is written.
+How screens look and read is defined in [DESIGN.md](DESIGN.md). Read it before you change a screen or a text.
 
 ## 1. Product rules that beat everything else
 
