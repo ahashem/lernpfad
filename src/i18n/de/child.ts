@@ -279,6 +279,9 @@ export const child = {
     learnt: (a: number, b: number) => `${a} von ${b} Lerntagen`,
     learntDay: 'gelernt',
     done: 'erledigt',
+    tasks: (n: number) => count(n, 'Aufgabe', 'Aufgaben'),
+    doneOf: (done: number, all: number) =>
+      done === all ? `${done} erledigt` : `${done} von ${all} erledigt`,
     free: 'frei',
     change: 'Wochenziel ändern',
     after: 'Danach',

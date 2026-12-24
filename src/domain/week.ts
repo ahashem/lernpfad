@@ -4,7 +4,7 @@ import { activeGoals, activeTasks, flatSteps, isOver, isTest, taskKey } from './
 import type { Progress } from './progress.ts';
 import { isPlanEntry, routinesOn } from './today.ts';
 import { isGoalLocked } from './unlock.ts';
-import type { Day, DayRange, Goal, LearnDay, ProfileData } from './types.ts';
+import type { Day, DayRange, Goal, ID, LearnDay, ProfileData } from './types.ts';
 
 /** Without a test or project that is still open, the week takes the place of the path. */
 export const weekLeads = (goals: readonly Goal[], today: Day): boolean =>
@@ -48,6 +48,26 @@ export interface Entry {
   key: string;
   text: string;
   done: boolean;
+  goalId: ID;
+  routine: string;
+}
+
+/** A routine with too many entries to list under every day. */
+export interface Fold {
+  key: ID;
+  title: string;
+  entries: Entry[];
+}
+
+const MOST_LISTED = 3;
+
+/** One day as it is shown: a long routine takes the place of its entries, the others stay. */
+export function foldDay(day: readonly Entry[]): (Entry | Fold)[] {
+  const routines = new Map<ID, Entry[]>();
+  for (const e of day) routines.set(e.goalId, [...(routines.get(e.goalId) ?? []), e]);
+  return [...routines].flatMap<Entry | Fold>(([key, entries]) =>
+    entries.length > MOST_LISTED ? [{ key, title: entries[0]!.routine, entries }] : entries,
+  );
 }
 
 /** The entries of each of the seven days. A past day holds only what was done. */
@@ -70,6 +90,8 @@ export function weekEntries(
               key,
               text: task.book ? `${task.book}: ${task.text}` : task.text,
               done: !!progress.tickDays.get(key)?.has(day),
+              goalId: g.id,
+              routine: g.title,
             };
           }),
         ),

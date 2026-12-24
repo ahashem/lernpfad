@@ -51,12 +51,12 @@ export function GoalBanner({
   onTopics: () => void;
   onLookBack: () => void;
 }) {
-  const { ctx, subject, canEdit, data } = useApp();
+  const { ctx, subject, canEdit, data, suggestions } = useApp();
   const days = goal.date && goal.date >= ctx.today ? diffDays(ctx.today, goal.date) : null;
   const over = isOver(goal, ctx.today) && isTest(goal),
     hasResults = data.results.some((r) => r.goalId === goal.id);
   const of = subject(goal.subjectId),
-    topics = canEdit && of && offersTopics(goal, data.profile, of, ctx.today);
+    topics = canEdit && of && offersTopics(suggestions, goal, of, ctx.today);
   return (
     <div className={s.banner} style={subjectVar(of?.color)} data-on-color>
       <BannerText goal={goal} />
