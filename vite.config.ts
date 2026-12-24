@@ -9,18 +9,30 @@ import { createServer, defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { siteConfig } from './site.config.ts';
 import { APP_NAME } from './src/i18n/appName.ts';
+import { INSTALL } from './src/i18n/de/install.ts';
 import type * as OnboardingModule from './src/screens/Onboarding/Onboarding.tsx';
 import { muslimPackOn, packsOn } from './src/config/flags.ts';
 
 /** Files of packs that are switched off: not fetched ahead, and not in the build at all. */
 const PACKS_OFF = [
-  ...(packsOn() ? [] : ['packs/official.json', 'packs/routines.json']),
+  ...(packsOn() ? [] : ['packs/official.json', 'packs/routines.json', 'screenshots/themen.jpg']),
   ...(muslimPackOn() ? [] : ['packs/muslim.json']),
 ];
 const BOOT = readFileSync(new URL('src/boot.js', import.meta.url), 'utf8');
 /** The one inline script the policy allows, by its exact text. */
 const BOOT_HASH = createHash('sha256').update(BOOT).digest('base64');
 const CSP = `default-src 'self'; script-src 'self' 'sha256-${BOOT_HASH}'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'`;
+
+/** JPEG is not in the service worker's file pattern, so no family downloads them ahead. */
+const SCREENSHOTS = Object.entries(INSTALL.screenshots)
+  .map(([name, label]) => ({
+    src: `screenshots/${name}.jpg`,
+    sizes: '860x1864',
+    type: 'image/jpeg',
+    form_factor: 'narrow' as const,
+    label,
+  }))
+  .filter(({ src }) => !PACKS_OFF.includes(src));
 
 /**
  * Installed apps take a new icon only when its address changes, so the address follows the file.
@@ -197,6 +209,7 @@ export default defineConfig({
       manifest: {
         name: APP_NAME,
         short_name: APP_NAME,
+        description: INSTALL.description,
         lang: 'de',
         display: 'standalone',
         start_url: '.',
@@ -219,6 +232,7 @@ export default defineConfig({
             purpose: 'monochrome',
           },
         ],
+        screenshots: SCREENSHOTS,
       },
       // The icons are precached by the pattern below, under their plain names.
       includeManifestIcons: false,
