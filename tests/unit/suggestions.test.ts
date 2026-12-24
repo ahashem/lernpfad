@@ -13,9 +13,16 @@ import { goal } from './fixtures.ts';
 
 const topics = (grade: number, region: string) => suggestionsFor(official, { grade, region });
 
-it('suggests topics for Klasse 5 in Berlin or Brandenburg only', () => {
-  const found = [topics(5, 'DE-BE'), topics(5, 'DE-BB'), topics(6, 'DE-BB'), topics(5, 'DE-BY')];
-  expect(found.map((x) => x.has('ma'))).toEqual([true, true, false, false]);
+it('suggests each child in Berlin or Brandenburg the topics of its own Klasse', () => {
+  const firstMaths = (grade: number, region: string) =>
+    topics(grade, region).get('ma')?.books[0]!.topics[0];
+  const found = [5, 6, 7].map((grade) => firstMaths(grade, 'DE-BB'));
+  expect(found).toEqual([
+    'Große Zahlen, Runden, Größen und Diagramme',
+    'Brüche vergleichen, addieren und subtrahieren',
+    'Mit positiven und negativen Zahlen rechnen',
+  ]);
+  expect([firstMaths(8, 'DE-BE'), firstMaths(7, 'DE-BY')]).toEqual([undefined, undefined]);
 });
 
 it('ships only entries that pass the pack rules, with topics and no tests or routines', () => {
