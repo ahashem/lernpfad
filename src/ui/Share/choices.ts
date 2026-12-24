@@ -25,7 +25,7 @@ export function choicesOf(
   pack: Pack,
   data: ProfileData,
   { off, picked, start, targets }: Ticks,
-  { today, perDay }: { today: Day; perDay: number },
+  { today, perDay, already }: { today: Day; perDay: number; already: string },
 ) {
   const all = pack.subjects.flatMap((subject, i) =>
     subject.goals.map((goal, j) => ({
@@ -51,7 +51,7 @@ export function choicesOf(
     const monday = x.goal.week === undefined ? undefined : weekStart(start, x.goal.week);
     const past = x.goal.type !== 'routine' && !!monday && addDays(monday, 6) < today;
     let why: string | undefined;
-    if (x.already) why = t.adopt.already;
+    if (x.already) why = already;
     else if (past) why = t.adopt.past;
     else if (plan && !plan.days.length) why = picked[x.key] ? t.adopt.noDay : t.adopt.full;
     return { ...x, monday, plan, why, taken: !why && !off.has(x.key) };

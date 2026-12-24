@@ -23,9 +23,11 @@ export const muslimPack = {
   muslimPack: {
     title: 'Muslimischer Alltag',
     note: 'Vorschläge in unseren Worten. Passt sie an das an, was in eurer Familie gilt.',
+    noteNeutral: 'Vorschläge in unseren Worten. Pass sie an das an, was in deiner Familie gilt.',
     forGrades: (from: number, to: number) => `Für Klasse ${from} bis ${to}.`,
     add: 'Als tägliche Routine übernehmen',
     added: 'Die Routine ist angelegt. Ihr könnt sie bei den Zielen ändern.',
+    addedNeutral: 'Die Routine ist angelegt. Du kannst sie bei den Zielen ändern.',
     routines: {
       S1: [
         { text: 'Nach dem Aufwachen ein Bittgebet sprechen', source: hisn(1) },

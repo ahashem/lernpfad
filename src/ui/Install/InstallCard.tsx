@@ -1,3 +1,4 @@
+import { useWords } from '../../app/context.ts';
 import { isIos, isSafari, isStandalone } from '../../app/hooks.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
@@ -6,17 +7,18 @@ import shared from '../shared.module.css';
 export const needsInstall = (): boolean => isSafari() && !isStandalone();
 
 export function InstallCard() {
+  const words = useWords(t.install);
   if (!needsInstall()) return null;
   return (
     <aside className={`${shared.panel} ${shared.stack}`} aria-label={t.install.title}>
       <h2>{t.install.title}</h2>
       <p>{t.install.why}</p>
       <ol className={`${shared.stack} ${shared.numbered}`}>
-        {(isIos() ? t.install.steps : t.install.macSteps).map((x) => (
+        {(isIos() ? words.steps : words.macSteps).map((x) => (
           <li key={x}>{x}</li>
         ))}
       </ol>
-      <p className={shared.help}>{t.install.move}</p>
+      <p className={shared.help}>{words.move}</p>
     </aside>
   );
 }

@@ -1,6 +1,6 @@
 import IconPlus from '@tabler/icons-react/icons/IconPlus';
 import { useState } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { addRoutineOnce, makeRoutine } from '../../db/goals.ts';
 import { hasRoutine, routineDays } from '../../domain/routine.ts';
@@ -28,7 +28,8 @@ function when(days: readonly number[] = EVERY_DAY): string {
 
 /** What belongs to the routine and on which days, before it is taken over. */
 function Pick({ routine }: { routine: RoutinePack }) {
-  const { data, ctx, stage, neutral } = useApp();
+  const { data, ctx, stage } = useApp();
+  const words = useWords(t.packsPage);
   const { id, nickname } = data.profile;
   const [off, setOff] = useState<ReadonlySet<string>>(new Set()),
     [picked, setPicked] = useState(routine.days ?? EVERY_DAY);
@@ -77,7 +78,7 @@ function Pick({ routine }: { routine: RoutinePack }) {
         disabled={!things.length || !days.length}
         onClick={() => void attempt(add())}
       >
-        {neutral ? t.packsPage.takeNeutral : t.packsPage.take(nickname)}
+        {words.take(nickname)}
       </button>
     </div>
   );
@@ -85,14 +86,13 @@ function Pick({ routine }: { routine: RoutinePack }) {
 
 /** The daily routines for this child's stage. Nothing is added unasked. */
 export function RoutinePacks() {
-  const { data, routines, neutral } = useApp();
+  const { data, routines } = useApp();
+  const words = useWords(t.packsPage);
   if (!routines.length) return null;
   return (
     <section className={shared.stack} aria-label={t.packsPage.routines}>
       <h2>{t.packsPage.routines}</h2>
-      <p>
-        {neutral ? t.packsPage.routinesForNeutral : t.packsPage.routinesFor(data.profile.nickname)}
-      </p>
+      <p>{words.routinesFor(data.profile.nickname)}</p>
       {routines.map((routine) => {
         const { title } = routine.pack;
         if (hasRoutine(data.goals, title))

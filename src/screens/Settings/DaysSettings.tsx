@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
 import { newId } from '../../db/newId.ts';
 import { addFreeDays, removeFreeDays, updateProfile } from '../../db/profiles.ts';
@@ -9,6 +9,7 @@ import shared from '../../ui/shared.module.css';
 
 export function DaysSettings() {
   const { data, calendar, ctx } = useApp();
+  const words = useWords(t.settings);
   const { profile, freeDays } = data,
     short = (d: string) => t.common.dateShort(fromDay(d));
   const [from, setFrom] = useState(ctx.today),
@@ -44,16 +45,16 @@ export function DaysSettings() {
       </label>
       <p className={shared.help}>
         {!profile.region
-          ? t.settings.noRegion
+          ? words.noRegion
           : calendar.info
             ? t.settings.calendarFrom(
                 calendar.info.schoolYear,
                 calendar.info.source,
                 isDay(calendar.info.retrieved) ? short(calendar.info.retrieved) : '',
               )
-            : t.settings.noCalendar}
+            : words.noCalendar}
       </p>
-      <p>{t.settings.pause}</p>
+      <p>{words.pause}</p>
       <ul>
         {[...freeDays]
           .sort((a, b) => a.from.localeCompare(b.from))

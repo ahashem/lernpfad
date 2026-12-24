@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { tickList } from '../../domain/suggestions.ts';
 import type { Goal, Section, Subject } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
@@ -66,6 +66,7 @@ export function ChecklistField({
 }) {
   const { suggestions } = useApp();
   const [mode, setMode] = useState(startOn);
+  const words = useWords(t.editor);
   const books = subject?.books ?? [];
   const ticks = subject && tickList(suggestions, subject, draft.type);
   // The subject or type can change while the suggestions are open.
@@ -81,7 +82,7 @@ export function ChecklistField({
     <>
       <Modes scroll={startOn !== 'list'} suggest={!!ticks} view={view} onChange={setMode} />
       {draft.sections.length === 0 && view !== 'suggest' && (
-        <p className={shared.help}>{t.editor.emptyList}</p>
+        <p className={shared.help}>{words.emptyList}</p>
       )}
       {view === 'list' && (
         <ChecklistEditor sections={draft.sections} books={books} onChange={onChange} />

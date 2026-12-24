@@ -58,7 +58,7 @@ export async function adoptingChild(file: unknown, today: Day): Promise<ID> {
   const targets = pack.subjects.map(({ name }) => (name ? null : undefined));
   const ticks = { off: new Set<string>(), picked: {}, start: today, targets };
   const perDay = stageOf(data.profile).planPerDay;
-  const choices = choicesOf(pack, data, ticks, { today, perDay });
+  const choices = choicesOf(pack, data, ticks, { today, perDay, already: t.adopt.already });
   await adoptPack(id, pack, partsOf(pack, targets, choices), today);
   return id;
 }

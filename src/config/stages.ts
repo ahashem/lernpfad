@@ -22,6 +22,8 @@ export interface Stage {
   /** Which wording a new routine starts with. */
   routine: 'habit' | 'routine';
   editGate: Profile['editGate'];
+  /** Reads the screens for parents with "du". */
+  student: boolean;
   /** A child may enter the next test alone, without parent mode. */
   childTests: boolean;
   /** A child may plan the week alone. Below that a parent does it with them. */
@@ -47,6 +49,7 @@ export const STAGES: Record<StageId, Stage> = {
     readAloud: true,
     celebration: 'full',
     editGate: 'hold',
+    student: false,
     childTests: false,
     firstGoal: 'routine',
     routine: 'habit',
@@ -68,6 +71,7 @@ export const STAGES: Record<StageId, Stage> = {
     readAloud: true,
     celebration: 'full',
     editGate: 'hold',
+    student: false,
     childTests: false,
     firstGoal: 'exam',
     routine: 'habit',
@@ -89,6 +93,7 @@ export const STAGES: Record<StageId, Stage> = {
     readAloud: false,
     celebration: 'full',
     editGate: 'hold',
+    student: false,
     childTests: true,
     firstGoal: 'exam',
     routine: 'routine',
@@ -110,6 +115,7 @@ export const STAGES: Record<StageId, Stage> = {
     readAloud: false,
     celebration: 'reduced',
     editGate: 'none',
+    student: true,
     childTests: true,
     firstGoal: 'exam',
     routine: 'routine',
@@ -131,6 +137,7 @@ export const STAGES: Record<StageId, Stage> = {
     readAloud: false,
     celebration: 'toast',
     editGate: 'none',
+    student: true,
     childTests: true,
     firstGoal: 'exam',
     routine: 'routine',

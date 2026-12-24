@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { bySubject, carriesSteps, firstWeek, makePack } from '../../db/makePack.ts';
 import { sharedSections } from '../../db/pathfile.ts';
 import { isTypedDay } from '../../domain/dates.ts';
@@ -22,6 +22,7 @@ const inOrder = (goals: Goal[]) =>
 export function SharePackDialog({ onClose }: { onClose: () => void }) {
   const { data } = useApp();
   const { nickname, grade } = data.profile;
+  const words = useWords(t.packSend);
   const current = inOrder(activeGoals(data)),
     earlier = inOrder(data.goals.filter((g) => g.shelvedIn));
   const [name, setName] = useState(() => t.packSend.proposedName(grade)),
@@ -72,7 +73,7 @@ export function SharePackDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog title={t.packSend.button} onClose={onClose}>
-      <p>{t.packSend.check}</p>
+      <p>{words.check}</p>
       <p className={shared.help}>{t.share.rights}</p>
       <label className={shared.field}>
         {t.packSend.name}
@@ -86,7 +87,7 @@ export function SharePackDialog({ onClose }: { onClose: () => void }) {
           onChange={(e) => setTyped(e.target.value)}
         />
       </label>
-      <p className={shared.help}>{t.packSend.startHelp}</p>
+      <p className={shared.help}>{words.startHelp}</p>
       <label className={shared.check}>
         <input type="checkbox" checked={steps} onChange={(e) => setSteps(e.target.checked)} />
         {t.packSend.steps}
@@ -113,7 +114,7 @@ export function SharePackDialog({ onClose }: { onClose: () => void }) {
         <SendPack
           pack={makePack(data, chosen, several)}
           nickname={nickname}
-          tooBig={t.packSend.tooBig}
+          tooBig={words.tooBig}
         />
       )}
     </Dialog>

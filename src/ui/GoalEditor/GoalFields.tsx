@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { shareOn } from '../../config/flags.ts';
 import { scaleById } from '../../config/scales.ts';
 import { defaultTitle } from '../../db/goals.ts';
@@ -115,7 +115,8 @@ export function GoalFields({ draft, set }: Props) {
 }
 
 export function MoreFields({ draft, set }: Props) {
-  const { data, stage, neutral } = useApp();
+  const { data, stage } = useApp();
+  const words = useWords(t.editor);
   const scale = scaleById(data.profile.scaleId);
   // Decided once, so that the field does not vanish while somebody empties it.
   const [filled] = useState(!!draft.windowText);
@@ -168,9 +169,7 @@ export function MoreFields({ draft, set }: Props) {
             maxLength={LIMITS.text}
             onChange={(e) => set({ source: e.target.value })}
           />
-          <span className={shared.help}>
-            {neutral ? t.editor.sourceHintNeutral : t.editor.sourceHint}
-          </span>
+          <span className={shared.help}>{words.sourceHint}</span>
         </label>
       </div>
       <label className={shared.check}>

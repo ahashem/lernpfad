@@ -11,13 +11,16 @@ export const packsPage = {
     none: (nickname: string) => `Für ${nickname} haben wir noch keine Themenvorschläge.`,
     unanswered:
       'Kein Gymnasium? Wählt die Schulart in den Einstellungen, damit nichts Falsches vorgeschlagen wird.',
+    unansweredNeutral:
+      'Kein Gymnasium? Wähle die Schulart in den Einstellungen, damit nichts Falsches vorgeschlagen wird.',
     pick: 'Themen für eine Klassenarbeit wählen',
     addSubject: 'Legt das Fach in den Einstellungen an, um die Themen zu nutzen.',
+    addSubjectNeutral: 'Lege das Fach in den Einstellungen an, um die Themen zu nutzen.',
     saved: 'Gespeichert.',
     routines: 'Alltag',
     routinesFor: (nickname: string) =>
       `Kleine Routinen für ${nickname}. Vorschläge in unseren Worten: Nehmt, was zu eurer Familie passt.`,
-    routinesForNeutral:
+    routinesForNeutral: () =>
       'Kleine Routinen für deinen Tag. Vorschläge in unseren Worten: Nimm, was zu dir passt.',
     tasks: (n: number, when: string) => `${count(n, 'Aufgabe', 'Aufgaben')}, ${when}`,
     everyDay: 'jeden Tag',
@@ -25,7 +28,7 @@ export const packsPage = {
     running: 'Läuft schon. Ändern geht bei den Zielen.',
     what: 'Was gehört dazu?',
     take: (nickname: string) => `Für ${nickname} übernehmen`,
-    takeNeutral: 'Für mich übernehmen',
+    takeNeutral: () => 'Für mich übernehmen',
     back: 'Zurück zu den Einstellungen',
   },
 } as const;

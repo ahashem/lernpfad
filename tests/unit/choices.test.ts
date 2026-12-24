@@ -13,6 +13,6 @@ it('lets a test be taken in a full week, even if the pack gives it a number of d
   const full = data({ goals: [] });
   full.profile.tasksByWeekday = [0, 0, 0, 0, 0, 0, 0];
   const ticks = { off: new Set<string>(), picked: {}, start: '2026-08-24', targets: [undefined] };
-  const [row] = choicesOf(pack, full, ticks, { today: '2026-08-24', perDay: 2 });
+  const [row] = choicesOf(pack, full, ticks, { today: '2026-08-24', perDay: 2, already: '' });
   expect(row!.taken).toBe(true);
 });

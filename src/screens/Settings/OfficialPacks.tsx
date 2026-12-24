@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { toast } from '../../app/feedback.ts';
 import { SUBJECTS, type SubjectKey } from '../../config/subjects.ts';
 import { dueDay, isOver } from '../../domain/progress.ts';
@@ -64,6 +64,7 @@ function Use({ subject }: { subject: Subject }) {
 
 function SubjectPack({ subjectKey, pack }: { subjectKey: SubjectKey; pack: Suggestions }) {
   const { data, suggestions } = useApp();
+  const words = useWords(t.packsPage);
   const subject = data.subjects.find((x) => x.key === subjectKey && !x.archived);
   // Where the child's textbook is known, the lists for other books only get in the way.
   const chosen = tickList(suggestions, subject ?? { key: subjectKey, books: [] }, 'exam')?.chosen;
@@ -81,11 +82,7 @@ function SubjectPack({ subjectKey, pack }: { subjectKey: SubjectKey; pack: Sugge
             </ul>
           </div>
         ))}
-        {subject ? (
-          <Use subject={subject} />
-        ) : (
-          <p className={shared.help}>{t.packsPage.addSubject}</p>
-        )}
+        {subject ? <Use subject={subject} /> : <p className={shared.help}>{words.addSubject}</p>}
       </div>
     </details>
   );
@@ -94,6 +91,8 @@ function SubjectPack({ subjectKey, pack }: { subjectKey: SubjectKey; pack: Sugge
 /** The suggested topics that fit this child's grade and state. */
 export function OfficialPacks() {
   const { data, suggestions } = useApp();
+  const words = useWords(t.packsPage),
+    editor = useWords(t.editor);
   const offered = SUBJECTS.flatMap(({ key }) => {
     const pack = suggestions.get(key);
     return pack ? [{ key, pack }] : [];
@@ -102,7 +101,7 @@ export function OfficialPacks() {
   // Asked for again when the answer no longer fits the grade, as after the Grundschule.
   const choices = schoolTypes(profile),
     ask = choices.length > 0 && !choices.some((x) => x === profile.schoolType);
-  const hint = ask && <p className={shared.help}>{t.packsPage.unanswered}</p>;
+  const hint = ask && <p className={shared.help}>{words.unanswered}</p>;
   if (offered.length === 0)
     return (
       <>
@@ -113,7 +112,7 @@ export function OfficialPacks() {
   return (
     <>
       <p>
-        <b>{t.editor.suggestFrom}</b>{' '}
+        <b>{editor.suggestFrom}</b>{' '}
         {t.packsPage.officialFor(t.schoolType.forTopics[schoolTypeOf(profile)])}
       </p>
       {hint}

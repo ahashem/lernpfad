@@ -1,6 +1,6 @@
 import IconArrowLeft from '@tabler/icons-react/icons/IconArrowLeft';
 import type { ReactNode } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { packsPageOn, shareOn } from '../../config/flags.ts';
 import { PACKS_PATH } from '../../config/paths.ts';
 import { t } from '../../i18n/index.ts';
@@ -24,6 +24,7 @@ export function Block({ title, children }: { title: string; children: ReactNode 
 
 export function Settings() {
   const { canEdit } = useApp();
+  const words = useWords(t.settings);
   return (
     <main className={s.page}>
       <header className={shared.row}>
@@ -71,7 +72,7 @@ export function Settings() {
           </Block>
         </>
       ) : (
-        <p>{t.settings.gateText}</p>
+        <p>{words.gateText}</p>
       )}
     </main>
   );

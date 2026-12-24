@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { deleteProfile } from '../../db/profiles.ts';
 import { undoYear } from '../../db/schoolYear.ts';
@@ -45,6 +45,7 @@ export function SchoolYear() {
 export function DeleteProfile() {
   const { data, switchTo } = useApp();
   const [typed, setTyped] = useState('');
+  const words = useWords(t.settings);
   const { nickname, id } = data.profile;
   const remove = async () => {
     await deleteProfile(id);
@@ -60,7 +61,7 @@ export function DeleteProfile() {
     >
       <p>{t.settings.deleteText(nickname)}</p>
       <label className={shared.field}>
-        {t.settings.deleteType(nickname)}
+        {words.deleteType(nickname)}
         <input value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
       </label>
       <div>

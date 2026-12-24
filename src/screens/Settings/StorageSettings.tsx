@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { attempt, toast } from '../../app/feedback.ts';
 import { saveBackup } from '../../app/saveBackup.ts';
 import { isPersisted, persist, useProfiles, useStoreKind } from '../../db/index.ts';
@@ -87,11 +87,11 @@ export function StorageSettings() {
 }
 
 export function FileSettings() {
-  const { neutral } = useApp();
+  const words = useWords(t.settings);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <p>{neutral ? t.settings.filesTextNeutral : t.settings.filesText}</p>
+      <p>{words.filesText}</p>
       <div className={shared.row}>
         <button type="button" className={shared.btn} onClick={() => setOpen(true)}>
           {t.settings.importPath}

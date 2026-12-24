@@ -106,7 +106,7 @@ These are defaults from `src/config/stages.ts`. Parents can change them, so read
 The app is written in simple German, all of it in `src/i18n/`. ⚙
 
 **Everyone**
-- Say "du" to children and students, and "ihr" to parents, because a family uses the app together. A screen for parents that students from Klasse 7 also open needs a second version with "du" (`…Neutral`). Never mix the two on one screen.
+- Say "du" to children and students, and "ihr" to parents, because a family uses the app together. A screen for parents that students from Klasse 7 also open needs a second version with "du" (`…Neutral`), read through `useWords`. Never mix the two on one screen.
 - One thought per sentence, at most 15 words on a child's screen. Say what to do, then why if it is needed.
 - A button says what happens: "Eintragen", "Schuljahr starten". Never "OK", "Ja" or "Absenden".
 - An exclamation mark only for praise. Quotation marks are „…“. Numbers are digits.
@@ -193,8 +193,6 @@ The app does not follow the guide here yet. Do not copy these places. Whoever fi
 | `ShelfScreen.tsx`, `Adopted.tsx` | confirmation without "Abbrechen" | the pattern in section 10 |
 | `parent.ts` `gateText`, `child.ts` `askAdult` | "Halte „Eltern“ gedrückt", but the button shows only a lock | "das Schloss" |
 | `child.ts` `goals.safe`, badge `section-safe` | "Etappe" means a step in one and a section in the other | "Schritte", "Abschnitt" |
-| `parent.ts`, parts of `share.ts` and `shelf.ts` | "du" and "dein Kind" to parents | "ihr" and "euer Kind" |
-| `parent.ts`, `share.ts`, `shelf.ts`, `adopt.ts`, `undo.ts`, `packSend.ts`, `packsPage.ts`, `muslimPack.ts` | only a few texts have a version for students from Klasse 7 | a "du" version (`…Neutral`) for each that addresses the reader |
 | `child.ts` `time.left` | "heute!", "morgen!" | without the exclamation mark |
 | `child.ts` `rank` | "Entdecker", "Kartenleser" and others are male forms | words that fit everyone |
 | `Goals.module.css` `.filter` | a chosen subject is dark | yellow with a dark border, like `chip` |

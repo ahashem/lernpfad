@@ -1,4 +1,4 @@
-import { useApp } from '../../app/context.ts';
+import { useApp, useWords } from '../../app/context.ts';
 import { attempt } from '../../app/feedback.ts';
 import { STAGES } from '../../config/stages.ts';
 import { addRoutineOnce, makeRoutine } from '../../db/goals.ts';
@@ -9,7 +9,7 @@ import shared from '../../ui/shared.module.css';
 /** The routines that fit this child's stage, taken over as one daily routine. */
 export function MuslimPack() {
   const { data, stage } = useApp();
-  const { title, note, forGrades, add, added, routines } = t.muslimPack;
+  const { title, note, forGrades, add, added, routines } = useWords(t.muslimPack);
   const things = routines[stage.id];
   return (
     <section className={shared.stack} aria-label={title}>

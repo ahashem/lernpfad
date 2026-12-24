@@ -1,3 +1,4 @@
+import { useWords } from '../../app/context.ts';
 import { useState } from 'react';
 import { attempt } from '../../app/feedback.ts';
 import { FileError } from '../../db/schema.ts';
@@ -15,13 +16,14 @@ export function FilePick<T>({
   onRead: (value: T) => void;
 }) {
   const [error, setError] = useState('');
+  const errors = useWords(t.fileError);
   const pick = async (file: File | undefined) => {
     setError('');
     if (!file) return;
     try {
       onRead(await read(file));
     } catch (e) {
-      setError(t.fileError[e instanceof FileError ? e.code : 'broken']);
+      setError(errors[e instanceof FileError ? e.code : 'broken']);
     }
   };
   return (
