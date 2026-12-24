@@ -17,7 +17,13 @@ import { packsPageOn, shareOn } from '../../config/flags.ts';
 import { PacksScreen } from '../Settings/PacksScreen.tsx';
 import { CelebrationDialog, partyFor, partyText } from '../../ui/Celebration/Celebration.tsx';
 import { AppContext, type AppState } from '../../app/context.ts';
-import { remember, useCalendar, useOfficialPacks, useToday } from '../../app/hooks.ts';
+import {
+  remember,
+  useCalendar,
+  useOfficialPacks,
+  useRoutinePacks,
+  useToday,
+} from '../../app/hooks.ts';
 
 interface Props {
   data: ProfileData;
@@ -34,7 +40,8 @@ export function ProfileApp({ data, path, fresh, onFreshDone, switchTo }: Props) 
     [event, setEvent] = useState<{ event: Celebration; pieces: number } | null>(null);
   const today = useToday(),
     calendar = useCalendar(profile.region, today),
-    packs = useOfficialPacks();
+    packs = useOfficialPacks(),
+    routines = useRoutinePacks();
   const stage = stageOf(profile),
     progress = buildProgress(data);
 
@@ -74,6 +81,7 @@ export function ProfileApp({ data, path, fresh, onFreshDone, switchTo }: Props) 
     neutral: profile.editGate === 'none',
     subject: (id) => data.subjects.find((x) => x.id === id),
     suggestions: suggestionsFor(packs, profile),
+    routines: routines.filter((x) => x.stages.includes(stage.id)),
     run: (action, note) => attempt(action.then((c) => celebrate(c, note))),
     switchTo,
     calendar,

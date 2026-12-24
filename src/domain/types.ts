@@ -273,3 +273,10 @@ export interface OfficialPack {
   schoolType: string;
   pack: { title: string; grade?: number; subjects: { key?: string; topics?: Suggestions }[] };
 }
+/** An entry of the file with the daily routines: a pack with one routine, and the stages it is for. */
+export interface RoutinePack {
+  stages: string[];
+  /** The suggested days, 0 = Monday. Missing: every day. */
+  days?: number[];
+  pack: { title: string; subjects: { goals: { sections: { steps: { title: string }[] }[] }[] }[] };
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { packsOn } from '../config/flags.ts';
 import { schoolYearOf, toDay, isDay } from '../domain/dates.ts';
-import type { Day, DayRange, OfficialPack } from '../domain/types.ts';
+import type { Day, DayRange, OfficialPack, RoutinePack } from '../domain/types.ts';
 
 /** The device asks for less motion, or calm mode is on for this child. */
 export const reducedMotion = () =>
@@ -63,18 +63,20 @@ const json = async (path: string): Promise<unknown> => {
   if (!r.ok) throw new Error(path);
   return r.json();
 };
-/** The official topics. Empty while switched off, and when the file cannot be loaded. */
-export function useOfficialPacks(): OfficialPack[] {
-  const [packs, setPacks] = useState<OfficialPack[]>([]);
+/** A file of packs. Empty while switched off, and when the file cannot be loaded. */
+function usePacks<T>(name: string): T[] {
+  const [packs, setPacks] = useState<T[]>([]);
   useEffect(() => {
     if (!packsOn()) return;
     // Without the file there are no suggestions and nothing is lost. A unit test checks its content.
-    json('packs/official.json')
-      .then((file) => setPacks(file as OfficialPack[]))
+    json(`packs/${name}.json`)
+      .then((file) => setPacks(file as T[]))
       .catch(() => setPacks([]));
-  }, []);
+  }, [name]);
   return packs;
 }
+export const useOfficialPacks = () => usePacks<OfficialPack>('official');
+export const useRoutinePacks = () => usePacks<RoutinePack>('routines');
 
 /* holiday calendars */
 interface CalendarFile {

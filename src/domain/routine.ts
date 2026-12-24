@@ -35,6 +35,21 @@ export const daysThisWeek = (learnDays: readonly LearnDay[], today: Day): number
   return new Set(learnDays.filter((l) => l.day >= from && l.day <= to).map((l) => l.day)).size;
 };
 
+/**
+ * The days a routine gets, and why a day is closed to it. One for every day also runs on free days.
+ * On chosen days, a single task takes a place in the week plan and several take none.
+ */
+export function routineDays(
+  picked: readonly number[],
+  tasks: number,
+  blocked: readonly ('free' | 'full' | null)[],
+) {
+  const closed = blocked.map((why) =>
+    picked.length === 7 || (why === 'full' && tasks > 1) ? null : why,
+  );
+  return { days: picked.filter((day) => !closed[day]), closed };
+}
+
 /** A running routine of this name, so a pack is not taken over twice. */
 export const hasRoutine = (goals: readonly Goal[], title: string): boolean =>
   goals.some((g) => g.type === 'routine' && g.title === title && !g.doneAt && !g.shelvedIn);

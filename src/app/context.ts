@@ -2,7 +2,15 @@ import { createContext, useContext } from 'react';
 import type { EffectiveStage } from '../config/stages.ts';
 import type { Celebration } from '../domain/celebrate.ts';
 import type { Progress } from '../domain/progress.ts';
-import type { Ctx, DayRange, ID, ProfileData, Subject, Suggestions } from '../domain/types.ts';
+import type {
+  Ctx,
+  DayRange,
+  ID,
+  ProfileData,
+  RoutinePack,
+  Subject,
+  Suggestions,
+} from '../domain/types.ts';
 
 export interface AppState {
   data: ProfileData;
@@ -19,6 +27,8 @@ export interface AppState {
   subject: (id: ID | undefined) => Subject | undefined;
   /** Suggested topics for this child, by subject key. */
   suggestions: ReadonlyMap<string, Suggestions>;
+  /** The suggested daily routines for this child's stage. */
+  routines: readonly RoutinePack[];
   /** Runs a child's action and shows its one celebration, with a short note about the action itself. */
   run: (action: Promise<Celebration | null>, note?: string) => Promise<boolean>;
   switchTo: (id: ID | null) => void;
