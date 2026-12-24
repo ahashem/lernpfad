@@ -39,7 +39,7 @@ it('gives a new child six subjects, resting tests and five routines, without XP'
   expect(xpOf(d)).toBe(0);
 });
 const none = [0, 0, 0, 0, 0, 0, 0];
-const wish = (perWeek: number) => ({ perWeek, picked: undefined, off: false });
+const wish = (perWeek: number) => ({ perWeek, picked: undefined, off: false, several: false });
 const half = [wish(2), wish(3), wish(4)];
 it.each([
   [
@@ -59,6 +59,13 @@ it('counts the days a family chose before it proposes any', () => {
   const chosen = { ...wish(2), picked: [0, 1] };
   const [first, second] = shareDays(none, [wish(5), chosen], 1);
   expect([first!.days, second!.days, first!.blocked[0]]).toEqual([[2, 3, 4], [0, 1], 'full']);
+});
+it('gives every routine with several tasks its days, also in a full week', () => {
+  const wishes = [5, 5, 5].map((perWeek) => ({ ...wish(perWeek), several: true }));
+  const days = (load: (number | null)[]) => shareDays(load, wishes, 1).map((x) => x.days);
+  const school = [0, 1, 2, 3, 4];
+  expect(days([1, 1, 1, 1, 1, 0, 0])).toEqual([school, school, school]);
+  expect(days([null, 0, 0, 0, 0, 0, 0])[0]).toEqual([1, 2, 3, 4]);
 });
 it('doubles nothing, brings a subject back and keeps what was there', async () => {
   const [sub] = data().subjects;
