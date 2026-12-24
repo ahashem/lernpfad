@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useState, type ComponentType } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { attempt, toast, useToast } from '../../app/feedback.ts';
 import { useProfileData, useProfiles, useStoreKind } from '../../db/index.ts';
@@ -21,9 +21,17 @@ const LEGAL: Record<string, 'imprint' | 'privacy'> = {
   '/impressum': 'imprint',
   '/datenschutz': 'privacy',
 };
-const DevTokens = import.meta.env.DEV
-  ? lazy(() => import('../DevTokens/DevTokens.tsx').then((m) => ({ default: m.DevTokens })))
-  : null;
+/** Not in the build: Vite writes DEV in as false there, which drops these pages and what they load. */
+const DEV_PAGES: Record<string, ComponentType<{ onStart: (id: ID) => void }>> = import.meta.env.DEV
+  ? {
+      '/dev/tokens': lazy(() =>
+        import('../DevTokens/DevTokens.tsx').then((m) => ({ default: m.DevTokens })),
+      ),
+      '/dev/start': lazy(() =>
+        import('../DevStart/DevStart.tsx').then((m) => ({ default: m.DevStart })),
+      ),
+    }
+  : {};
 
 interface StartProps {
   path: string;
@@ -93,10 +101,11 @@ function Screen() {
     }
   };
 
-  if (DevTokens && path === '/dev/tokens')
+  const DevPage = DEV_PAGES[path];
+  if (DevPage)
     return (
       <Suspense fallback={null}>
-        <DevTokens />
+        <DevPage onStart={switchTo} />
       </Suspense>
     );
   const legal = LEGAL[path];

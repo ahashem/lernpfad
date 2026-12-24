@@ -15,6 +15,7 @@ Needs Node 22.18 or newer.
 ```sh
 npm ci
 npm run dev        # http://localhost:5173, all design tokens at /#/dev/tokens
+                   # test children with and without packs at /#/dev/start
 npm run check      # format, lint, standards, unused code, types, unit tests
 npm run build      # writes dist/
 npm run size       # checks dist/: 200 KB of JavaScript for the first screen, 500 KB in all

@@ -8,7 +8,7 @@ import { isOver } from '../../domain/progress.ts';
 import type { ID } from '../../domain/types.ts';
 import { t } from '../../i18n/index.ts';
 import shared from '../shared.module.css';
-import { choicesOf, isEveryDay } from './choices.ts';
+import { choicesOf, isEveryDay, partsOf } from './choices.ts';
 import { keyOf, PackList } from './PackList.tsx';
 import { counted } from './PackPreview.tsx';
 import { RowPlan } from './RowPlan.tsx';
@@ -49,13 +49,7 @@ export function AdoptPack({ pack, onDone }: { pack: Pack; onDone: () => void }) 
     { off, picked: days, start: week1, targets },
     { today: ctx.today, perDay: stage.planPerDay },
   );
-  const parts = pack.subjects.map((entry, i) => ({
-    entry,
-    subjectId: targets[i] ?? null,
-    goals: choices
-      .filter((c) => c.subject === i && c.taken)
-      .map(({ goal, plan }) => ({ goal, ...(plan ? { weekdays: plan.days } : {}) })),
-  }));
+  const parts = partsOf(pack, targets, choices);
   const choiceAt = (i: number, j: number) => choices.find((c) => c.key === keyOf(i, j))!;
   const chosen = counted(parts.flatMap((p) => p.goals.map((c) => c.goal)));
   const what = [chosen.slice(0, -1).join(', '), chosen.at(-1)].filter(Boolean).join(t.adopt.and);
