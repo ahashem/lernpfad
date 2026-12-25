@@ -173,6 +173,24 @@ test('from Klasse 5 a child plans the week alone, up to two things a day', async
   await expect(page.getByRole('button', { name: /^Vokabeln Herausgenommen/ })).toBeVisible();
 });
 
+test('a routine without a subject can be changed and deleted', async ({ page }) => {
+  const d = child(9),
+    over = { type: 'routine', repeat: 'daily', title: 'Gebete', subjectId: undefined } as const;
+  d.goals = [goal('r', [section('Gebete', [step('Fajr', 1)])], over)];
+  await open(page, [d]);
+  await page.getByRole('link', { name: 'Meine Ziele' }).click();
+  await page.getByRole('button', { name: 'Gebete bearbeiten' }).click();
+  await page.getByRole('textbox', { name: 'Titel' }).fill('Gebet');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.getByRole('button', { name: 'Gebet bearbeiten' }).click();
+  await page.getByRole('button', { name: 'Löschen' }).click();
+  await page
+    .getByRole('dialog', { name: 'Löschen' })
+    .getByRole('button', { name: 'Löschen' })
+    .click();
+  await expect(page.getByRole('button', { name: 'Gebet bearbeiten' })).toBeHidden();
+});
+
 test('a routine on chosen weekdays is listed only on those days', async ({ page }) => {
   await open(page, [child(9)]);
   await page.getByRole('link', { name: 'Meine Ziele' }).click();

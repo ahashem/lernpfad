@@ -37,7 +37,7 @@ export function GoalEditor({
         ...makeGoal(
           {
             profileId: data.profile.id,
-            subjectId: subjectId ?? data.subjects.find((x) => !x.archived)?.id ?? '',
+            subjectId: subjectId ?? data.subjects.find((x) => !x.archived)?.id,
             type: newType ?? stage.firstGoal,
             title: '',
             date: null,
@@ -115,12 +115,12 @@ export function GoalEditor({
           <button type="button" className={shared.btn} onClick={leave}>
             {t.common.cancel}
           </button>
-          <button type="submit" className={shared.primary} disabled={!sub}>
+          <button type="submit" className={shared.primary}>
             {t.common.save}
           </button>
         </div>
       </form>
-      {goal && sub && <GoalActions goal={goal} subject={sub} changed={changed} onClose={onClose} />}
+      {goal && <GoalActions goal={goal} subject={sub} changed={changed} onClose={onClose} />}
       {asking && (
         <Dialog title={t.editor.discard} centered onClose={() => setAsking(false)}>
           <p>{t.editor.discardAsk}</p>
