@@ -116,24 +116,46 @@ const startPage = (): Plugin => ({
   },
 });
 /**
- * Response headers in the format of Cloudflare's static hosting. Pages keep its default there:
- * the browser asks for a new version on each visit.
+ * Response headers for Hostinger, whose LiteSpeed server reads .htaccess. A folder's file adds to
+ * the one above it. Outside assets/, the browser asks for a new version on each visit.
  */
-const HEADERS = `/*
-  Content-Security-Policy: ${CSP}; frame-ancestors 'none'
-  Referrer-Policy: no-referrer
-  Strict-Transport-Security: max-age=31536000
-  X-Content-Type-Options: nosniff
-/schemas/*
-  Access-Control-Allow-Origin: *
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
-`;
+const HTACCESS = {
+  '.htaccess': `<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "${CSP}; frame-ancestors 'none'"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header set Cache-Control "no-cache"
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # LiteSpeed ends TLS before it and reports HTTPS as off, so the forwarded scheme decides.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # www is another address with its own data, so it leads to the one address.
+  RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+</IfModule>
+`,
+  'assets/.htaccess': `<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
+`,
+  'schemas/.htaccess': `<IfModule mod_headers.c>
+  Header set Access-Control-Allow-Origin "*"
+</IfModule>
+`,
+};
 const headers = (): Plugin => ({
   name: 'lernpfad-headers',
   apply: 'build',
   generateBundle() {
-    this.emitFile({ type: 'asset', fileName: '_headers', source: HEADERS });
+    for (const [fileName, source] of Object.entries(HTACCESS))
+      this.emitFile({ type: 'asset', fileName, source });
   },
 });
 /** Search engines should not list a site without an owner, such as staging. */
@@ -163,9 +185,6 @@ const legalWarning = (): Plugin => ({
     for (const [name, value] of Object.entries(siteConfig))
       if (!value.trim())
         this.warn(`site.config.ts: "${name}" is empty. Set its build variable before publishing.`);
-    // Only Cloudflare builds the public site: it must never go out with an empty imprint.
-    if (process.env.WORKERS_CI && !siteConfig.owner.trim())
-      this.error('LERNPFAD_OWNER is missing. The public site needs an imprint.');
   },
 });
 

@@ -64,7 +64,7 @@ const react = '^react(-dom)?(/|$)';
 const dexie = '^dexie';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dev-dist', '.wrangler', 'coverage', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'dev-dist', 'coverage', 'playwright-report', 'test-results'] },
   js.configs.recommended,
   {
     linterOptions: { reportUnusedDisableDirectives: 'error' },
