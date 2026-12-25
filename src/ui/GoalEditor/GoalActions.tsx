@@ -21,7 +21,8 @@ export function GoalActions({
   onClose,
 }: {
   goal: Goal;
-  subject: Subject;
+  /** Undefined for a goal without a subject, such as a daily routine. */
+  subject: Subject | undefined;
   /** The editor holds changes that are not saved yet. */
   changed: boolean;
   onClose: (saved?: ID) => void;
@@ -31,28 +32,27 @@ export function GoalActions({
   const [asking, setAsking] = useState(false),
     [linking, setLinking] = useState(false);
   const closed = goal.doneAt !== undefined || goal.shelvedIn !== undefined;
-  const exportFile = () =>
-    void attempt(
-      saveFile(
-        `${fileSafe(goal.title)}.${APP_NAME.toLowerCase()}.json`,
-        exportPath(goal, subject, data.profile),
-      ),
-    );
+  // A path file names its subject, so a goal without one is only shared once packs are on.
+  const exportFile =
+    subject &&
+    (() =>
+      void attempt(
+        saveFile(
+          `${fileSafe(goal.title)}.${APP_NAME.toLowerCase()}.json`,
+          exportPath(goal, subject, data.profile),
+        ),
+      ));
+  // With packs on, a file leaves the device only after the same preview as a link.
+  const share = shareOn() ? () => setLinking(true) : exportFile;
   return (
     <>
       <section className={s.more}>
-        <p className={shared.help}>{words.exportNote}</p>
+        {share && <p className={shared.help}>{words.exportNote}</p>}
         {changed && <p className={shared.help}>{t.editor.saveFirst}</p>}
         <div className={shared.row}>
           {/* Homework is not part of a pack, so it cannot be shared once packs are on. */}
-          {!(shareOn() && goal.type === 'homework') && (
-            <button
-              type="button"
-              className={shared.btn}
-              disabled={changed}
-              // With packs on, a file leaves the device only after the same preview as a link.
-              onClick={shareOn() ? () => setLinking(true) : exportFile}
-            >
+          {share && !(shareOn() && goal.type === 'homework') && (
+            <button type="button" className={shared.btn} disabled={changed} onClick={share}>
               {shareOn() ? t.share.button : t.editor.export}
             </button>
           )}
