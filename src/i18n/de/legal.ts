@@ -32,7 +32,7 @@ const privacy = (who: Owner): LegalSection[] => [
       [
         'Was du hier einträgst, bleibt auf deinem Gerät. Ich kann es nicht sehen.',
         'Nimm einen Spitznamen, nicht deinen ganzen Namen.',
-        'Damit die Seite zu dir kommt, braucht eine Firma kurz die Internet-Adresse deines Geräts. Die Firma heißt Cloudflare.',
+        'Damit die Seite zu dir kommt, braucht eine Firma kurz die Internet-Adresse deines Geräts. Die Firma heißt Hostinger.',
         'In einer Sicherung steht alles, was du eingetragen hast. Gib die Datei nur Menschen, denen du vertraust.',
         ...(shareOn()
           ? [
@@ -88,12 +88,11 @@ const privacy = (who: Owner): LegalSection[] => [
   {
     title: 'Was beim Laden der Website passiert',
     blocks: [
-      'Die Website liegt bei Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA. Beim Aufruf, und später bei der Suche nach einer neuen Version, verarbeitet Cloudflare technische Daten. Dazu gehören die IP-Adresse, der Zeitpunkt, die abgerufene Datei und Angaben zu Browser und Betriebssystem.',
+      'Die Website liegt bei Hostinger International Ltd., 61 Lordou Vironos str., 6023 Larnaca, Zypern. Ihr Server steht in Frankfurt am Main. Beim Aufruf, und später bei der Suche nach einer neuen Version, verarbeitet Hostinger technische Daten. Dazu gehören die IP-Adresse, das Land, der Zeitpunkt, die abgerufene Datei und Angaben zu Browser und Betriebssystem.',
       'Ohne diese Daten kann die Website nicht ausgeliefert und nicht vor Angriffen geschützt werden. Darin liegt mein berechtigtes Interesse (Art. 6 Abs. 1 Buchstabe f DSGVO).',
-      'Cloudflare verarbeitet die Daten in meinem Auftrag. Der Vertrag steht unter www.cloudflare.com/cloudflare-customer-dpa, die Datenschutzerklärung von Cloudflare unter www.cloudflare.com/privacypolicy.',
-      'Cloudflare kann die Daten auch in den USA verarbeiten. Das Unternehmen ist nach eigenen Angaben nach dem EU-US-Datenschutzrahmen zertifiziert, für den ein Angemessenheitsbeschluss der EU-Kommission gilt. Fällt die Zertifizierung weg, gelten laut Vertrag die Standardvertragsklauseln der EU.',
-      'Cloudflare speichert Protokolldaten nach eigenen Angaben für begrenzte Zeit und nennt keine feste Frist.',
-      'Im Verwaltungsbereich von Cloudflare kann ich Zahlen zu den Aufrufen und Angaben zu abgewehrten Angriffen sehen. Darunter können IP-Adressen sein.',
+      'Hostinger verarbeitet die Daten in meinem Auftrag. Der Vertrag steht unter www.hostinger.com/legal/dpa, die Datenschutzerklärung von Hostinger unter www.hostinger.com/legal/privacy-policy.',
+      'Hostinger setzt weitere Dienstleister ein, auch außerhalb der EU. Verlassen Daten dabei die EU, gelten laut Vertrag die Standardvertragsklauseln der EU.',
+      'Im Verwaltungsbereich von Hostinger kann ich die Protokolle der Aufrufe 7 Tage lang sehen, mit IP-Adressen. Wie lange Hostinger selbst sie aufbewahrt, nennt das Unternehmen nicht.',
     ],
   },
   ...(who.email

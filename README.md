@@ -21,7 +21,7 @@ npm run size       # checks dist/: 200 KB of JavaScript for the first screen, 50
 npm run e2e        # browser tests against dist/, so build first
 ```
 
-To set the build variables on your own machine, copy [.env.example](.env.example) to `.env` and remove the `#` before what you want to change. Git ignores `.env`. A variable set in the shell, on GitHub or on Cloudflare wins over the file. `npm run dev` and `npm run build` read it; restart `npm run dev` after a change. The unit tests do not read it, but the browser tests run the app with it.
+To set the build variables on your own machine, copy [.env.example](.env.example) to `.env` and remove the `#` before what you want to change. Git ignores `.env`. A variable set in the shell, on GitHub or on Hostinger wins over the file. `npm run dev` and `npm run build` read it; restart `npm run dev` after a change. The unit tests do not read it, but the browser tests run the app with it.
 
 ### Test children
 
@@ -33,7 +33,7 @@ The browser tests need `npx playwright install chromium webkit` once. To use a C
 
 | | Staging | Production, later |
 |---|---|---|
-| Host | GitHub Pages | Cloudflare |
+| Host | GitHub Pages | Hostinger |
 | Address | `https://ahashem.github.io/lernpfad/` | own domain |
 
 Both run the same app with the same pages.
@@ -44,43 +44,36 @@ Every merge into `main` publishes it once the checks have passed. For that, the 
 
 Only the settings differ from production: staging has no `LERNPFAD_OWNER`. So the imprint and the privacy page say that the details are missing, and a `noindex` tag asks search engines not to list the site. It is still open to everyone who has the address, so do not give it to other families.
 
-**Year packs:** suggested topics for Klasse 5 to 10 Gymnasium, Klasse 5 and 6 Grundschule, and Klasse 7 to 10 ISS (Berlin) and Oberschule or Gesamtschule (Brandenburg) are on in every build. Settings has a page “Pakete” that lists them. The same page offers up to four daily routines (“Alltag”) for each Klasse; they are in `public/packs/routines.json`. To switch the year packs and these routines off, set `LERNPFAD_PACKS` to `false`: for staging as a repository variable under Settings > Secrets and variables > Actions > Variables, followed by “Re-run all jobs” on the latest “Publish staging” run; on Cloudflare as a build variable.
+**Year packs:** suggested topics for Klasse 5 to 10 Gymnasium, Klasse 5 and 6 Grundschule, and Klasse 7 to 10 ISS (Berlin) and Oberschule or Gesamtschule (Brandenburg) are on in every build. Settings has a page “Pakete” that lists them. The same page offers up to four daily routines (“Alltag”) for each Klasse; they are in `public/packs/routines.json`. To switch the year packs and these routines off, set `LERNPFAD_PACKS` to `false`: for staging as a repository variable under Settings > Secrets and variables > Actions > Variables, followed by “Re-run all jobs” on the latest “Publish staging” run; on Hostinger as an environment variable.
 
 **Trying sharing by link:** off by default. To switch it on, set the repository variable `LERNPFAD_SHARE` to `true` in the same place, or locally with `LERNPFAD_SHARE=true npm run dev`. It adds “Als Link teilen” to a saved goal, opens such links, and adds its paragraph to the privacy text.
 
 **Muslim daily routine pack:** on in every build. It stands with the other daily routines on the page “Pakete”, and nothing is added to a child until a parent takes it over. The lists are in `public/packs/muslim.json`. It has its own switch: set `LERNPFAD_MUSLIM_PACK` to `false` in the same places. `LERNPFAD_PACKS` does not switch it off.
 
-**What GitHub cannot do:** it ignores `dist/_headers`. The page itself still sets the content security policy and the referrer rule. Lost are `frame-ancestors` (other sites can show the app in a frame), `nosniff`, our own `Strict-Transport-Security` and the long caching.
+**What GitHub cannot do:** it ignores `dist/.htaccess`. The page itself still sets the content security policy and the referrer rule. Lost are `frame-ancestors` (other sites can show the app in a frame), `nosniff`, our own `Strict-Transport-Security` and the long caching.
 
 **One storage area for each account:** browsers treat all of `ahashem.github.io` as one site. Publish no other project there, because its scripts could read the children's data.
 
 **The data stays with this address.** Whoever wants to keep test data for production saves a backup here and loads it there. Do not enter the production domain in the Pages settings: GitHub would then redirect this address, and the data here could no longer be saved.
 
-### Production on Cloudflare, later
+### Production on Hostinger
 
-Once connected, Cloudflare builds and publishes every merge into `main` as static files. GitHub needs no secrets for that. `wrangler.jsonc` holds the settings of the site, `vite.config.ts` the response headers. The test addresses that Cloudflare offers are switched off, because browser data belongs to the exact address. To try the site with its real headers, run `npm run build && npm run serve` and open http://localhost:4173.
+Hostinger builds every push to `main` itself with `npm run build` and serves `dist/` from its server in Frankfurt, the same way as [mitgeschichten.com](https://mitgeschichten.com/). Tests run only in the pull request checks; Hostinger does not run them. `vite.config.ts` writes the response headers into `.htaccess` files, which Hostinger's LiteSpeed server reads. The domain is registered at Namecheap, which also keeps its DNS and email; Hostinger only serves the site. The Cloudflare setup that came first is kept on the branch `park/cloudflare`.
 
-**Setting up Cloudflare once**
+**Setting up Hostinger once**
 
-1. Under Workers & Pages, import this repository with the name `lernpfad`, the build command `npm run build` and the deploy command `npx wrangler deploy`. Switch off builds for other branches, because each would get a public address.
-2. Add the build variables `LERNPFAD_OWNER` (name and postal address in one line) and `LERNPFAD_EMAIL`. They fill the imprint and the privacy page; a Cloudflare build fails while the name is missing. The email is optional, and its section on the privacy page appears only with it. This repository is public, so they must never be committed. A change shows up with the next build.
-3. Add the domain to the same account and set it up so that the site keeps its promises:
-
-   | Setting | Value | Why |
-   |---|---|---|
-   | Web Analytics | off | no tracking |
-   | Network Error Logging | off | browsers would report to another address |
-   | Bot Fight Mode | off | it sets a cookie |
-   | Always Use HTTPS | on | `http://` is another address with its own data, and cannot work offline |
-   | Browser Cache TTL | Respect Existing Headers | the default of 4 hours delays updates |
+1. In hPanel, add a website as a Node.js app and import this repository from GitHub: branch `main`, framework Vite, Node.js 24, build script `build`, output directory `dist`. Turn on automatic deployment.
+2. Add the environment variables `LERNPFAD_OWNER` (name and postal address in one line) and `LERNPFAD_EMAIL`, then build again. They fill the imprint and the privacy page. The email is optional, and its section on the privacy page appears only with it. This repository is public, so they must never be committed. A change shows up with the next build.
+3. Check that the site has no second address: no temporary `hostingersite.com` address and no previews of pull requests. Each would be its own address with its own data. Hostinger's CDN stays off: it needs Hostinger's name servers.
 
 **Going live** is a pull request of its own:
 
-1. Check that the privacy page (`src/i18n/de/legal.ts`) still matches what the app and Cloudflare do.
-2. Add the final address to `wrangler.jsonc`: `"routes": [{ "pattern": "example.org", "custom_domain": true }]`.
-3. After the merge, check that the live site sends no `NEL`, `Report-To` or `Set-Cookie` header and asks no other server, before anyone gets the address.
+1. Check that the privacy page (`src/i18n/de/legal.ts`) still matches what the app and Hostinger do, and that the build has `LERNPFAD_OWNER`. Without it the imprint is empty and the build only warns.
+2. In hPanel, connect the domain to the website. At Namecheap, set the `A` record of `@` to the address hPanel shows, and point `www` to the same place, so that it can lead to the address without `www`. Leave the mail records alone.
+3. In hPanel, install the free SSL certificate and turn on the HTTPS redirect.
+4. Check that the live site sends `Content-Security-Policy`, `Strict-Transport-Security` and `nosniff`, sends no `NEL`, `Report-To` or `Set-Cookie` header, and asks no other server, before anyone gets the address.
 
-**Another host** works too: upload `dist/` to any static host with HTTPS. Paths are relative, so any folder works. If the host needs an absolute path, build with `LERNPFAD_BASE=/some/path/`. If it does not read `dist/_headers`, set the same headers there.
+**Another host** works too: upload `dist/` to any static host with HTTPS. Paths are relative, so any folder works. If the host needs an absolute path, build with `LERNPFAD_BASE=/some/path/`. If it does not read `.htaccess`, set the same headers there.
 
 After an update, open pages show "Neue Version verfügbar" with a button. They never reload by themselves.
 

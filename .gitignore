@@ -7,4 +7,3 @@ playwright-report
 *.local
 .env*
 !.env.example
-.wrangler
